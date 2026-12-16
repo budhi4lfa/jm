@@ -1,0 +1,54 @@
+<?= $this->extend('Layouts/admin') ?>
+<?= $this->section('dashboard') ?>
+<?php
+$contentPath = 'admin/' . \Config\AdminContent::path($resource);
+$homepageList = in_array($resource, ['homepage', 'kategori', 'produk'], true);
+?>
+<header class="admin-heading admin-panel-head"><div><p class="admin-muted">Kontrol website</p><h1><?= esc($definition['label']) ?></h1></div>
+    <?php if ($resource !== 'tentang' || $total === 0): ?><a class="btn jm-btn jm-btn-primary" href="<?= esc(site_url($contentPath . '/tambah'), 'attr') ?>"><i class="bi bi-plus-lg" aria-hidden="true"></i> Tambah <?= esc($definition['label']) ?></a><?php endif ?>
+</header>
+<?php if ($homepageList): ?><?= $this->include('Admin/Components/homepage_tabs') ?><?php endif ?>
+<?php if ($resource === 'cabang'): ?><?= $this->include('Admin/Components/about_tabs') ?><?php endif ?>
+<?php if (in_array($resource, ['promo', 'banner-promo'], true)): ?><?= $this->include('Admin/Components/promo_tabs') ?><?php endif ?>
+<?php if ($resource === 'banner-promo'): ?><p class="admin-muted">Atur banner paling atas halaman Promo. Urutan terkecil tampil lebih dahulu. Slide tanpa gambar tetap tampil rapi menggunakan teks dan background.</p><p><a class="btn jm-btn jm-btn-secondary" href="<?= esc(site_url('admin/promo/banner-carousel/pengaturan'), 'attr') ?>">Atur putar otomatis</a> <a class="text-link" href="<?= esc(site_url('promo'), 'attr') ?>">Lihat halaman Promo ↗</a></p><?php endif ?>
+<?php if ($homepageList || $resource === 'layanan'): ?><div class="homepage-editor"><?php endif ?>
+<section class="admin-panel">
+    <?php if ($resource === 'layanan'): ?>
+        <div class="admin-panel-head"><h2>Pengaturan Hero Layanan</h2><a class="text-link" href="<?= esc(site_url(isset($servicesHero['id']) ? 'admin/homepage/edit/' . $servicesHero['id'] : 'admin/homepage/tambah?bagian=services_hero'), 'attr') ?>"><?= isset($servicesHero['id']) ? 'Edit hero' : 'Tambah hero' ?></a></div>
+    <?php endif ?>
+    <form class="admin-search" method="get">
+        <div class="admin-field"><label for="q">Cari <?= esc(strtolower($definition['label'])) ?></label><input class="form-control" id="q" name="q" value="<?= esc($search, 'attr') ?>" maxlength="80" type="search"></div>
+        <?php if (isset($definition['fields']['is_active'])): ?><div class="admin-field"><label for="active">Status</label><select id="active" name="active" class="form-select"><option value="">Semua</option><option value="1"<?= $active === '1' ? ' selected' : '' ?>>Aktif</option><option value="0"<?= $active === '0' ? ' selected' : '' ?>>Nonaktif</option></select></div><?php endif ?>
+        <button class="btn jm-btn jm-btn-primary" type="submit">Cari</button><a class="text-link" href="<?= esc(site_url($resource === 'homepage' ? 'admin/homepage/bagian' : $contentPath), 'attr') ?>">Reset</a>
+    </form>
+    <?php if ($resource === 'homepage'): ?><p class="admin-muted">Kelola hero, CTA vendor, keunggulan, banner promo, dan banner layanan. Urutan terkecil tampil lebih dahulu.</p><?php endif ?>
+    <?php if ($resource === 'promo'): ?><p class="admin-muted">Promo tampil di website saat aktif dan berada dalam periode yang ditentukan.</p><?php endif ?>
+    <?php if ($resource === 'tentang'): ?><p class="admin-muted">Profil utama digunakan bersama oleh halaman Tentang Kami, navbar, dan footer.</p><?php endif ?>
+    <?php if ($resource === 'cabang'): ?><p class="admin-muted">Tambahkan hanya cabang dengan data yang benar. Cabang aktif tampil pada halaman Tentang Kami sesuai urutan terkecil. Lokasi awal disalin dari profil perusahaan yang sudah tersimpan.</p><?php endif ?>
+    <?php if ($rows === []): ?><p class="admin-empty">Belum ada data yang sesuai. Tambahkan konten atau ubah pencarian.</p>
+    <?php elseif ($resource === 'promo'): ?>
+    <div class="admin-promo-grid">
+        <?php foreach ($rows as $row): ?>
+            <article class="admin-panel">
+                <div><span class="admin-badge <?= $row['is_active'] ? 'admin-tone-approved' : 'admin-tone-pending_review' ?>"><?= $row['is_active'] ? 'Aktif' : 'Nonaktif' ?></span></div>
+                <h2><?= esc($row['title']) ?></h2>
+                <p class="admin-muted clamp-copy preserve-lines"><?= esc($row['description']) ?></p>
+                <p class="admin-muted"><?= esc(jm_promo_period($row)) ?></p>
+                <div class="admin-actions"><a class="text-link" href="<?= esc(site_url($contentPath . '/edit/' . $row['id']), 'attr') ?>">Edit</a><a class="text-link" href="<?= esc(site_url($contentPath . '/hapus/' . $row['id']), 'attr') ?>">Hapus</a></div>
+            </article>
+        <?php endforeach ?>
+    </div>
+    <?php else: ?>
+    <div class="admin-table-scroll" tabindex="0" role="region" aria-label="Daftar konten"><table class="admin-table">
+        <thead><tr><th>Judul / Nama</th><th>Informasi</th><th>Status</th><th>Tindakan</th></tr></thead>
+        <tbody><?php foreach ($rows as $row): ?><tr>
+            <th scope="row"><?= esc($row[$definition['name']]) ?></th>
+            <td><?php if ($resource === 'homepage'): ?><?= esc($row['section_key'] . ' / ' . $row['item_key']) ?><?php elseif ($resource === 'banner-promo'): ?><?= esc(['auto' => 'Gradien bawaan', 'gradient' => 'Gradien pilihan', 'photo' => 'Foto background'][$row['background_mode']] ?? 'Gradien bawaan') ?><small class="d-block admin-muted">Teks <?= $row['text_position'] === 'right' ? 'kanan' : 'kiri' ?></small><?php elseif ($resource === 'promo'): ?><?= esc(jm_promo_period($row)) ?><?php elseif ($resource === 'cabang'): ?><?= esc($row['address']) ?><?php if ($row['opening_hours']): ?><small class="d-block admin-muted"><?= esc($row['opening_hours']) ?></small><?php endif ?><?php else: ?><?= esc($row['slug'] ?? 'Profil utama') ?><?php endif ?></td>
+            <td><span class="admin-badge <?= ($row['is_active'] ?? 1) ? 'admin-tone-approved' : 'admin-tone-pending_review' ?>"><?= ($row['is_active'] ?? 1) ? 'Aktif' : 'Nonaktif' ?></span><?php if (isset($row['display_order'])): ?><small class="d-block admin-muted">Urutan <?= (int) $row['display_order'] ?></small><?php endif ?></td>
+            <td><div class="admin-actions"><a class="text-link" href="<?= esc(site_url($contentPath . '/edit/' . $row['id']), 'attr') ?>">Edit</a><?php if ($resource !== 'tentang'): ?><a class="text-link" href="<?= esc(site_url($contentPath . '/hapus/' . $row['id']), 'attr') ?>">Hapus</a><?php endif ?></div></td>
+        </tr><?php endforeach ?></tbody>
+    </table></div><?php endif ?>
+    <?= $this->include('Admin/Components/pagination') ?>
+</section>
+<?php if ($homepageList || $resource === 'layanan'): ?><?= $this->include('Admin/Components/homepage_preview') ?></div><?php endif ?>
+<?= $this->endSection() ?>

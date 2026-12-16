@@ -1,0 +1,11 @@
+<?= $this->extend('Layouts/admin') ?>
+<?= $this->section('dashboard') ?>
+<header class="admin-heading"><h1>Hapus <?= esc($definition['label']) ?></h1></header>
+<section class="admin-panel">
+    <p>Hapus <strong><?= esc($row[$definition['name']]) ?></strong>? Konten akan dihapus dari database dan website publik. Aktivitas penghapusan tetap tercatat.</p>
+    <form method="post" action="<?= esc(site_url($contentPath . '/hapus/' . $row['id']), 'attr') ?>" class="admin-actions" data-admin-submit>
+        <?= csrf_field() ?><input type="hidden" name="record_version" value="<?= (int) $row['record_version'] ?>">
+        <button class="btn jm-btn jm-btn-primary" type="submit">Ya, hapus konten</button><a class="btn jm-btn jm-btn-secondary" href="<?= esc(site_url($contentPath), 'attr') ?>">Batal</a>
+    </form>
+</section>
+<?= $this->endSection() ?>

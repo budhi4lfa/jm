@@ -1,0 +1,240 @@
+<?php
+
+namespace App\Controllers\Admin;
+
+use App\Models\AdminContentModel;
+use App\Models\PublicContentModel;
+use App\Services\AdminContent;
+use CodeIgniter\HTTP\ResponseInterface;
+use InvalidArgumentException;
+use Throwable;
+use Config\AdminContent as ContentConfig;
+
+class Content extends Manage
+{
+    public function homepage(): ResponseInterface
+    {
+        $hero = db_connect()->table('homepage_contents')->where('section_key', 'hero')->where('item_key', 'main')
+            ->get()->getRowArray();
+
+        return $this->editView('homepage', AdminContentModel::definition('homepage'), $hero ?? [
+            'section_key' => 'hero', 'item_key' => 'main', 'is_active' => 1,
+        ], heroEditor: true);
+    }
+
+    public function image(string $resource, string $id, string $field): ResponseInterface
+    {
+        $definition = AdminContentModel::definition($resource);
+        $row = $this->found(model(AdminContentModel::class)->record($resource, (int) $id));
+        $key = $row[$field] ?? '';
+        if (($definition['fields'][$field][1] ?? '') !== 'image' || ! is_string($key) || ! jm_media_key_is_valid($key)) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+        $root = realpath(WRITEPATH . 'uploads/media');
+        $path = realpath(WRITEPATH . 'uploads/media/' . $key);
+        if ($root === false || $path === false || dirname($path) !== $root || ! is_file($path)
+            || ! in_array((new \finfo(FILEINFO_MIME_TYPE))->file($path), ['image/jpeg', 'image/png', 'image/webp'], true)) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+
+        return $this->response->download($path, null, true)->inline()->setHeader('Cache-Control', 'private, no-store')->setHeader('X-Content-Type-Options', 'nosniff');
+    }
+
+    public function savedPreview(string $resource): ResponseInterface
+    {
+        $content = model(PublicContentModel::class);
+        $data = ['profile' => $content->profile(), 'isHomepagePreview' => true];
+        if ($resource === 'tentang') {
+            $view = 'about';
+            $data += ['pageTitle' => 'Tentang Kami', 'strengths' => $content->section('strength'), 'branches' => $content->branches()];
+        } else {
+            $view = 'services';
+            $data += ['pageTitle' => 'Layanan', 'hero' => $content->section('services_hero')[0] ?? [], 'services' => $content->services()];
+        }
+
+        return $this->response->setBody(view('Public/' . $view, $data + ['activePage' => $view], ['saveData' => false]));
+    }
+
+    public function index(string $resource): ResponseInterface
+    {
+        $definition = AdminContentModel::definition($resource);
+        $search = $this->text($this->request->getGet('q'));
+        $active = $this->text($this->request->getGet('active'));
+        $active = in_array($active, ['0', '1'], true) ? $active : '';
+        $result = model(AdminContentModel::class)->listing($resource, $search, $active, max(1, (int) $this->text($this->request->getGet('page'))));
+
+        return $this->render('Admin/content_list', $result + compact('resource', 'definition', 'search', 'active') + [
+            'pageTitle' => 'Kelola ' . $definition['label'],
+            'servicesHero' => $resource === 'layanan' ? db_connect()->table('homepage_contents')->where('section_key', 'services_hero')->where('item_key', 'main')->get()->getRowArray() : null,
+        ]);
+    }
+
+    public function previewAbout(): ResponseInterface
+    {
+        $old = db_connect()->table('company_profiles')->where('profile_key', 'main')->get()->getRowArray();
+        if ((int) $this->text($this->request->getPost('preview_id')) !== (int) ($old['id'] ?? 0)) {
+            return $this->response->setStatusCode(404)->setJSON(['token' => csrf_hash()]);
+        }
+        [$data] = (new AdminContent(db_connect()))->validate('tentang', $this->request->getPost(), $old);
+        $profile = array_replace($old ?? [], $data);
+        $profile['hero_background_key'] = $old['hero_background_key'] ?? null;
+        $profile['draft_hero_image'] = $this->request->getPost('preview_image') === '1';
+        if ($this->request->getPost('remove_hero_background_key') === '1' && ! $profile['draft_hero_image']) {
+            $profile['hero_background_key'] = null;
+        }
+        if ($profile['hero_background_key'] !== null && jm_media_url('about-hero', $profile['hero_background_key']) !== null) {
+            $profile['preview_hero_image_url'] = site_url('admin/tentang/gambar/' . $old['id'] . '/hero_background_key');
+        }
+        $content = model(PublicContentModel::class);
+        $html = view('Public/about', [
+            'profile' => $profile, 'branches' => $content->branches(), 'strengths' => $content->section('strength'),
+            'pageTitle' => 'Pratinjau Tentang Kami', 'activePage' => 'about', 'isHomepagePreview' => true,
+        ], ['saveData' => false]);
+        return $this->response->setJSON(['html' => $html, 'token' => csrf_hash()]);
+    }
+
+    public function previewCarousel(string $id = '0'): ResponseInterface
+    {
+        $old = (int) $id ? $this->found(model(AdminContentModel::class)->record('banner-promo', (int) $id)) : [];
+        $slide = $old + ['title' => 'Promo Jember Mart', 'description' => '', 'image_alt' => '', 'background_mode' => 'auto', 'text_position' => 'left', 'button_label' => 'Jelajahi', 'button_target' => 'list'];
+        if ($this->request->is('post')) {
+            [$data] = (new AdminContent(db_connect()))->validate('banner-promo', $this->request->getPost(), $old ?: null);
+            $slide = array_replace($slide, $data);
+        }
+        foreach (['image_key' => 'resolved_image', 'background_key' => 'resolved_background'] as $field => $resolved) {
+            $slide[$field] = $old[$field] ?? null;
+            $slide['draft_' . $field] = $this->request->is('post') && $this->request->getPost('preview_' . $field) === '1';
+            if ($this->request->is('post') && $this->request->getPost('remove_' . $field) === '1' && ! $slide['draft_' . $field]) $slide[$field] = null;
+            if ($slide[$field] !== null && jm_media_url('promo-slide', $slide[$field]) !== null) {
+                $slide[$resolved] = site_url('admin/promo/banner-carousel/gambar/' . $id . '/' . $field);
+            }
+        }
+        $html = view('Admin/carousel_preview_document', ['slides' => [$slide], 'promos' => model(PublicContentModel::class)->promos(), 'carouselSettings' => []], ['saveData' => false]);
+        return $this->request->is('post') ? $this->response->setJSON(['html' => $html, 'token' => csrf_hash()]) : $this->response->setBody($html);
+    }
+
+    public function form(string $resource, string $id = '0'): ResponseInterface
+    {
+        $definition = AdminContentModel::definition($resource);
+        $row = (int) $id ? $this->found(model(AdminContentModel::class)->record($resource, (int) $id)) : [];
+        if ($resource === 'homepage' && $row === [] && $this->request->getGet('bagian') === 'services_hero') {
+            $row = ['section_key' => 'services_hero', 'item_key' => 'main', 'is_active' => 1];
+        }
+        if ($resource === 'tentang' && $row === []) {
+            $main = db_connect()->table('company_profiles')->where('profile_key', 'main')->get()->getRowArray();
+            if ($main !== null) {
+                if ($this->request->getUri()->getRoutePath() === 'admin/tentang') {
+                    return $this->editView($resource, $definition, $main);
+                }
+                return redirect()->to(site_url('admin/tentang/edit/' . $main['id']), 303);
+            }
+        }
+        foreach (['starts_at', 'ends_at'] as $key) {
+            if (isset($row[$key])) {
+                $row[$key] = (new \DateTimeImmutable($row[$key], new \DateTimeZone('UTC')))
+                    ->setTimezone(new \DateTimeZone('Asia/Jakarta'))->format('Y-m-d\TH:i');
+            }
+        }
+
+        return $this->editView($resource, $definition, $row);
+    }
+
+    public function save(string $resource, string $id = '0'): ResponseInterface
+    {
+        $definition = AdminContentModel::definition($resource);
+        $old = (int) $id ? $this->found(model(AdminContentModel::class)->record($resource, (int) $id)) : null;
+        $input = $this->request->getPost();
+        $service = new AdminContent(db_connect());
+        [$data, $errors] = $service->validate($resource, $input, $old);
+        $row = ($old ?? []) + ['record_version' => 1];
+        foreach ($definition['fields'] as $key => [$label, $type]) {
+            if ($type !== 'image') {
+                $row[$key] = $this->text($input[$key] ?? ($type === 'checkbox' ? '0' : ''), 13000);
+            }
+        }
+        $row['record_version'] = $this->version();
+        if (in_array($resource, ['tentang', 'cabang'], true) && array_key_exists('map_coordinates', $input)) {
+            $row['map_coordinates'] = $this->text($input['map_coordinates'], 100);
+        }
+        $newImages = [];
+        try {
+            // Preserve image keys from the database, never accept storage paths from a form.
+            if ($errors === []) {
+                foreach ($definition['fields'] as $key => [$label, $type]) {
+                    if ($type !== 'image') {
+                        continue;
+                    }
+                    $file = $this->request->getFile($key);
+                    $data[$key] = $old[$key] ?? null;
+                    if ($file !== null && $file->getError() !== UPLOAD_ERR_NO_FILE) {
+                        try {
+                            $data[$key] = $service->image($file, $resource, $key, $data['section_key'] ?? '');
+                            $newImages[] = $data[$key];
+                        } catch (InvalidArgumentException $error) {
+                            $errors[$key] = $error->getMessage();
+                        }
+                    } elseif ($this->request->getPost('remove_' . $key) === '1') {
+                        $data[$key] = null;
+                    }
+                }
+                if ($resource === 'promo' && empty($data['banner_key'])) {
+                    $errors['banner_key'] = 'Banner promo wajib diunggah.';
+                }
+            }
+            if ($errors === []) {
+                $service->save($resource, $data, $old, $this->version(), $this->actor());
+                session()->setFlashdata('admin_notice', 'Perubahan berhasil disimpan.');
+
+                return redirect()->to(site_url('admin/' . ContentConfig::path($resource === 'pengaturan-carousel' ? 'banner-promo' : $resource)), 303);
+            }
+        } catch (InvalidArgumentException $error) {
+            $errors['_form'] = $error->getMessage();
+        } catch (Throwable $error) {
+            log_message('error', 'Admin content save failed ({class}).', ['class' => $error::class]);
+            $errors['_form'] = 'Perubahan gagal disimpan. Periksa keunikan data dan coba lagi.';
+        }
+        foreach ($newImages as $key) {
+            @unlink(WRITEPATH . 'uploads/media/' . $key);
+        }
+
+        return $this->editView($resource, $definition, $row, $errors, 422);
+    }
+
+    public function confirm(string $resource, string $id): ResponseInterface
+    {
+        $definition = AdminContentModel::definition($resource);
+        $row = $this->found(model(AdminContentModel::class)->record($resource, (int) $id));
+        if ($resource === 'tentang') {
+            return redirect()->to(site_url('admin/tentang'), 303);
+        }
+
+        return $this->render('Admin/confirm_delete', compact('resource', 'definition', 'row') + [
+            'pageTitle' => 'Hapus konten', 'contentPath' => 'admin/' . ContentConfig::path($resource),
+        ]);
+    }
+
+    public function delete(string $resource, string $id): ResponseInterface
+    {
+        $this->found(model(AdminContentModel::class)->record($resource, (int) $id));
+        try {
+            (new AdminContent(db_connect()))->delete($resource, (int) $id, $this->version(), $this->actor());
+            session()->setFlashdata('admin_notice', 'Konten berhasil dihapus.');
+        } catch (InvalidArgumentException $error) {
+            session()->setFlashdata('admin_error', $error->getMessage());
+        } catch (Throwable $error) {
+            log_message('error', 'Admin content delete failed ({class}).', ['class' => $error::class]);
+            session()->setFlashdata('admin_error', 'Konten gagal dihapus. Data mungkin masih digunakan.');
+        }
+
+        return redirect()->to(site_url('admin/' . ContentConfig::path($resource)), 303);
+    }
+
+    private function editView(string $resource, array $definition, array $row, array $errors = [], int $status = 200, bool $heroEditor = false): ResponseInterface
+    {
+        return $this->render('Admin/content_form', compact('resource', 'definition', 'row', 'errors', 'heroEditor') + [
+            'pageTitle' => $heroEditor ? 'CMS · Kelola Homepage' : (isset($row['id']) ? 'Edit ' : 'Tambah ') . $definition['label'],
+            'categories' => db_connect()->table('product_categories')->select('id, name, is_active')->orderBy('name')->get()->getResultArray(),
+            'carouselPromoOptions' => $resource === 'banner-promo' ? db_connect()->table('promos')->select('id, title, is_active')->orderBy('title')->get()->getResultArray() : [],
+        ], $status);
+    }
+}

@@ -1,0 +1,252 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\AdminContentModel;
+use CodeIgniter\HTTP\Files\UploadedFile;
+use InvalidArgumentException;
+use RuntimeException;
+
+class AdminContent extends AdminWrite
+{
+    public function validate(string $resource, array $input, ?array $old): array
+    {
+        helper('public_site');
+        $definition = AdminContentModel::definition($resource);
+        if ($resource === 'banner-promo') {
+            foreach (['gradient_start', 'gradient_end'] as $key) {
+                $color = $input[$key] ?? '';
+                $input[$key] = is_string($color) && preg_match('/\A#[0-9a-fA-F]{6}\z/', trim($color)) ? strtolower(trim($color)) : '';
+            }
+        }
+        if ($resource === 'promo') {
+            $input['card_background_mode'] ??= $old['card_background_mode'] ?? 'auto';
+            $color = $input['card_background_color'] ?? $old['card_background_color'] ?? '';
+            // Discard arbitrary CSS; an empty or invalid color uses the default gradient.
+            $input['card_background_color'] = is_string($color) && preg_match('/\A#[0-9a-fA-F]{6}\z/', trim($color))
+                ? strtolower(trim($color)) : '';
+        }
+        $data = $rules = [];
+        if ($resource === 'tentang') {
+            $input['hero_background_mode'] ??= $old['hero_background_mode'] ?? 'auto';
+            $input['hero_gradient_angle'] = ($input['hero_gradient_angle'] ?? '') === '' ? ($old['hero_gradient_angle'] ?? '125') : $input['hero_gradient_angle'];
+            $input['hero_gradient_angle'] = is_int($input['hero_gradient_angle']) ? (string) $input['hero_gradient_angle'] : $input['hero_gradient_angle'];
+            foreach (['hero_gradient_start', 'hero_gradient_end'] as $key) {
+                $color = $input[$key] ?? $old[$key] ?? '';
+                $input[$key] = is_string($color) && preg_match('/\A#[0-9a-fA-F]{6}\z/', trim($color)) ? strtolower(trim($color)) : '';
+            }
+        }
+        if ($resource === 'latar-produk') {
+            $input['background_mode'] ??= $old['background_mode'] ?? 'auto';
+            $color = $input['background_color'] ?? $old['background_color'] ?? '';
+            $input['background_color'] = is_string($color) && preg_match('/\A#[0-9a-fA-F]{6}\z/', trim($color))
+                ? strtolower(trim($color)) : '';
+        }
+        foreach ($definition['fields'] as $key => [$label, $type, $rule]) {
+            if ($type === 'image') {
+                continue;
+            }
+            $value = $input[$key] ?? ($type === 'checkbox' ? '0' : '');
+            $data[$key] = is_string($value) ? trim(mb_scrub($value, 'UTF-8')) : '';
+            $rules[$key] = ['label' => $label, 'rules' => $rule];
+        }
+        if (isset($data['slug']) && $data['slug'] === '') {
+            $data['slug'] = $old['slug'] ?? $this->availableSlug($resource, $data[$definition['name']], $definition);
+        }
+        $locationError = null;
+        if (in_array($resource, ['tentang', 'cabang'], true) && array_key_exists('map_coordinates', $input)) {
+            $point = is_string($input['map_coordinates']) ? trim($input['map_coordinates']) : '';
+            if ($point === '' && is_string($input['map_coordinates'])) {
+                $data['latitude'] = $data['longitude'] = '';
+            } elseif (strlen($point) <= 100 && preg_match('/\A([+-]?\d{1,3}(?:\.\d+)?)\s*,\s*([+-]?\d{1,3}(?:\.\d+)?)\z/', $point, $matches)
+                && abs((float) $matches[1]) <= 90 && abs((float) $matches[2]) <= 180) {
+                $data['latitude'] = number_format((float) $matches[1], 6, '.', '');
+                $data['longitude'] = number_format((float) $matches[2], 6, '.', '');
+            } else {
+                $locationError = 'Tempel dua angka lokasi dari Google Maps, dipisahkan koma. Contoh: -8.172357, 113.700302. Gunakan titik untuk angka desimal.';
+            }
+        }
+        $validation = service('validation', null, false);
+        $messages = [
+            'required' => '{field} wajib diisi.',
+            'max_length' => '{field} maksimal {param} karakter.',
+            'in_list' => 'Pilih {field} yang tersedia.',
+            'regex_match' => 'Format {field} belum sesuai. Periksa petunjuk di bawah kolom.',
+            'integer' => '{field} harus berupa angka bulat.',
+            'is_natural_no_zero' => 'Pilih {field} yang tersedia.',
+            'valid_email' => 'Masukkan alamat email yang benar.',
+            'valid_date' => 'Pilih tanggal dan jam yang benar untuk {field}.',
+            'decimal' => '{field} harus berupa angka dengan titik desimal.',
+            'greater_than_equal_to' => '{field} minimal {param}.',
+            'less_than_equal_to' => '{field} maksimal {param}.',
+        ];
+        $validation->setRules($rules, array_fill_keys(array_keys($rules), $messages));
+        $validation->run($data);
+        $errors = $validation->getErrors();
+        if ($resource === 'banner-promo') {
+            foreach (['gradient_start', 'gradient_end'] as $key) $data[$key] = $data[$key] === '' ? null : $data[$key];
+            if ($data['button_target'] === 'list') {
+                $data['promo_id'] = null;
+                unset($errors['promo_id']);
+            } elseif (! isset($errors['promo_id']) && ($data['promo_id'] === '' || ! $this->db->table('promos')->where('id', $data['promo_id'])->countAllResults())) {
+                $errors['promo_id'] = 'Pilih promo tujuan yang tersedia.';
+            }
+        }
+        if ($resource === 'tentang') {
+            foreach (['hero_gradient_start', 'hero_gradient_end'] as $key) {
+                $data[$key] = $data[$key] === '' ? null : $data[$key];
+            }
+        }
+        if ($resource === 'latar-produk') {
+            $data['background_color'] = $data['background_color'] === '' ? null : $data['background_color'];
+        }
+        if ($resource === 'homepage') {
+            if (($data['section_key'] ?? '') !== 'strength' && $data['item_key'] !== 'main') {
+                $errors['item_key'] = 'Gunakan kunci main untuk bagian ini.';
+            }
+            if (($data['cta_label'] === '') !== ($data['cta_url'] === '') || ($data['cta_url'] !== '' && jm_cta_url($data['cta_url']) === null)) {
+                $errors['cta_url'] = 'Isi teks dan tujuan tombol bersama-sama. Gunakan path lokal, contoh /layanan.';
+            }
+        }
+        if (isset($data['slug'])) {
+            $duplicate = $this->db->table($definition['table'])->where('slug', $data['slug'])->where('id !=', $old['id'] ?? 0)->countAllResults();
+            if ($duplicate) {
+                $errors['slug'] = 'Alamat tautan ini sudah digunakan. Pilih nama lain atau kosongkan agar dibuat otomatis.';
+            } elseif (isset($errors['slug'])) {
+                $errors['slug'] = 'Gunakan huruf kecil, angka, dan tanda hubung. Contoh: promo-akhir-tahun. Anda juga bisa mengosongkan kolom ini.';
+            }
+        }
+        if ($resource === 'homepage' && $this->db->table($definition['table'])->where('section_key', $data['section_key'])
+            ->where('item_key', $data['item_key'])->where('id !=', $old['id'] ?? 0)->countAllResults()) {
+            $errors['item_key'] = 'Kombinasi bagian dan kunci item sudah digunakan.';
+        }
+        if (isset($data['category_id']) && ! $this->db->table('product_categories')->where('id', $data['category_id'])->countAllResults()) {
+            $errors['category_id'] = 'Pilih kategori yang tersedia.';
+        }
+        if ($resource === 'promo') {
+            $data['card_background_color'] = $data['card_background_color'] === '' ? null : $data['card_background_color'];
+            if (! isset($errors['starts_at']) && ! isset($errors['ends_at'])) {
+                $zone = new \DateTimeZone('Asia/Jakarta');
+                $start = new \DateTimeImmutable($data['starts_at'], $zone);
+                $end = new \DateTimeImmutable($data['ends_at'], $zone);
+                if ($end <= $start) {
+                    $errors['ends_at'] = 'Akhir promo harus sesudah awal promo.';
+                } else {
+                    $data['starts_at'] = $start->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+                    $data['ends_at'] = $end->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+                }
+            }
+        }
+        if (in_array($resource, ['tentang', 'cabang'], true)) {
+            if ($locationError !== null) {
+                $errors['map_coordinates'] = $locationError;
+            }
+            if (($data['latitude'] === '') !== ($data['longitude'] === '')) {
+                $errors['latitude'] = 'Isi kedua angka titik lokasi bersama-sama, atau kosongkan keduanya.';
+            }
+            foreach (['latitude', 'longitude'] as $key) {
+                $data[$key] = $data[$key] === '' ? null : $data[$key];
+            }
+            if ($resource === 'tentang') {
+                $data['profile_key'] = 'main';
+            }
+        }
+
+        return [$data, $errors];
+    }
+
+    private function availableSlug(string $resource, string $title, array $definition): string
+    {
+        helper('text');
+        $base = strtolower(convert_accented_characters(strip_tags($title)));
+        $base = trim(preg_replace('/[^a-z0-9]+/', '-', $base), '-');
+        $limit = $resource === 'kategori' ? 120 : 180;
+        $base = rtrim(substr($base !== '' ? $base : $resource, 0, $limit), '-');
+        $slug = $base;
+        $suffix = 1;
+        while ($this->db->table($definition['table'])->where('slug', $slug)->countAllResults()) {
+            $ending = '-' . ++$suffix;
+            $slug = rtrim(substr($base, 0, $limit - strlen($ending)), '-') . $ending;
+        }
+
+        return $slug;
+    }
+
+    public function image(UploadedFile $upload, string $resource = 'homepage', string $field = 'image_key', string $section = ''): string
+    {
+        $mime = $upload->getMimeType();
+        $extensions = ['image/jpeg' => ['jpg', 'jpeg'], 'image/png' => ['png'], 'image/webp' => ['webp']];
+        if (! $upload->isValid() || $upload->hasMoved() || $upload->getSize() < 1 || $upload->getSize() > 3 * 1024 * 1024
+            || ! isset($extensions[$mime]) || ! in_array(strtolower($upload->getClientExtension()), $extensions[$mime], true)) {
+            throw new InvalidArgumentException('Gunakan JPG, PNG, atau WebP yang valid, maksimal 3 MB.');
+        }
+        $size = @getimagesize($upload->getTempName());
+        if ($size === false || $size['mime'] !== $mime || $size[0] * $size[1] > 40_000_000) {
+            throw new InvalidArgumentException('Gambar tidak valid atau resolusinya terlalu besar.');
+        }
+        $quality = \Config\AdminContent::imageRequirements($resource, $field, $section);
+        if ($size[0] < $quality['width'] || $size[1] < $quality['height']) {
+            throw new InvalidArgumentException('Resolusi gambar terlalu kecil (' . $size[0] . ' × ' . $size[1] . '). Gunakan minimal ' . $quality['width'] . ' × ' . $quality['height'] . ' piksel. Pilih berkas asli berkualitas tinggi, bukan gambar kecil yang diperbesar.');
+        }
+        $key = bin2hex(random_bytes(16)) . '.' . $extensions[$mime][0];
+        $folder = WRITEPATH . 'uploads/media';
+        if (! is_dir($folder) && ! mkdir($folder, 0700, true) && ! is_dir($folder)) {
+            throw new RuntimeException('Direktori gambar tidak dapat dibuat.');
+        }
+        if (! $upload->move($folder, $key)) {
+            throw new RuntimeException('Gambar gagal disimpan.');
+        }
+
+        return $key;
+    }
+
+    public function save(string $resource, array $data, ?array $old, int $version, int $admin): int
+    {
+        if (in_array($resource, ['latar-produk', 'pengaturan-carousel'], true) && (int) ($old['id'] ?? 0) !== 1) {
+            throw new InvalidArgumentException('Pengaturan ini hanya dapat diperbarui.');
+        }
+        return $this->transaction(function () use ($resource, $data, $old, $version, $admin): int {
+            $definition = AdminContentModel::definition($resource);
+            $now = gmdate('Y-m-d H:i:s');
+            $query = $this->db->table($definition['table']);
+            if ($old === null) {
+                if (! $query->insert($data + ['created_at' => $now, 'updated_at' => $now])) {
+                    throw new RuntimeException('Konten gagal ditambahkan.');
+                }
+                $id = (int) $this->db->insertID();
+            } else {
+                $id = (int) $old['id'];
+                $query->where('id', $id)->where('record_version', $version)
+                    ->update($data + ['record_version' => $version + 1, 'updated_at' => $now]);
+                if ($this->db->affectedRows() !== 1) {
+                    throw new InvalidArgumentException('Konten telah berubah. Muat ulang halaman sebelum menyimpan.');
+                }
+            }
+            $this->audit($admin, $old === null ? 'create' : 'update', $definition['table'], $id, $definition['label'] . ' disimpan.');
+
+            return $id;
+        });
+    }
+
+    public function delete(string $resource, int $id, int $version, int $admin): void
+    {
+        if (in_array($resource, ['tentang', 'latar-produk', 'pengaturan-carousel'], true)) {
+            throw new InvalidArgumentException($resource === 'tentang' ? 'Profil utama hanya dapat diperbarui.' : 'Pengaturan latar Produk hanya dapat diperbarui.');
+        }
+        $this->transaction(function () use ($resource, $id, $version, $admin): void {
+            $definition = AdminContentModel::definition($resource);
+            if ($resource === 'kategori') {
+                foreach (['products', 'vendor_products'] as $table) {
+                    if ($this->db->table($table)->where('category_id', $id)->countAllResults()) {
+                        throw new InvalidArgumentException('Kategori masih digunakan produk. Nonaktifkan kategori atau pindahkan produk terlebih dahulu.');
+                    }
+                }
+            }
+            $this->db->table($definition['table'])->where('id', $id)->where('record_version', $version)->delete();
+            if ($this->db->affectedRows() !== 1) {
+                throw new InvalidArgumentException('Konten telah berubah atau sudah dihapus. Muat ulang daftar.');
+            }
+            $this->audit($admin, 'delete', $definition['table'], $id, $definition['label'] . ' dihapus.');
+        });
+    }
+}

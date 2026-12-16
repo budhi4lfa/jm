@@ -1,0 +1,86 @@
+const navToggle = document.querySelector('.nav-toggle');
+const publicNav = document.querySelector('#public-nav');
+
+document.querySelectorAll('.about-hero-photo').forEach(image => {
+    const fallback = () => { image.hidden = true; const hero = image.closest('.about-hero'); hero.dataset.aboutBackground = 'auto'; hero.dataset.aboutOverlay = '0'; };
+    image.addEventListener('error', fallback);
+    if (image.getAttribute('src') && image.complete && image.naturalWidth === 0) fallback();
+});
+
+document.querySelectorAll('.products-section-photo').forEach((image) => {
+    const fallback = () => { image.hidden = true; image.closest('.products-section').dataset.productsBackground = 'auto'; };
+    image.addEventListener('error', fallback);
+    if (image.getAttribute('src') && image.complete && image.naturalWidth === 0) fallback();
+});
+
+document.querySelectorAll('.home-promo-card .promo-card-photo').forEach((image) => {
+    const fallback = () => { image.hidden = true; image.closest('.home-promo-card').dataset.background = 'auto'; };
+    image.addEventListener('error', fallback);
+    if (image.complete && image.naturalWidth === 0) fallback();
+});
+
+document.querySelectorAll('.category-visual img').forEach((image) => {
+    image.addEventListener('error', () => { image.hidden = true; });
+    image.addEventListener('load', () => { image.hidden = false; });
+    if (image.getAttribute('src') && image.complete && image.naturalWidth === 0) image.hidden = true;
+});
+
+if (navToggle && publicNav) {
+    const mobile = window.matchMedia('(max-width: 780px)');
+
+    const updateNavigation = (expanded) => {
+        navToggle.hidden = !mobile.matches;
+        navToggle.setAttribute('aria-expanded', String(expanded));
+        publicNav.hidden = mobile.matches && !expanded;
+    };
+
+    updateNavigation(false);
+    mobile.addEventListener('change', () => updateNavigation(false));
+    navToggle.addEventListener('click', () => updateNavigation(publicNav.hidden));
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && mobile.matches && !publicNav.hidden) {
+            updateNavigation(false);
+            navToggle.focus();
+        }
+    });
+}
+
+const contactForm = document.querySelector('[data-contact-mailto]');
+
+if (contactForm) {
+    const fields = [...contactForm.querySelectorAll('input[required], textarea[required]')];
+    const status = contactForm.querySelector('[data-contact-status]');
+    const reopen = contactForm.querySelector('[data-contact-reopen]');
+    contactForm.noValidate = true;
+    const validate = (field) => {
+        const label = {name: 'nama lengkap', email: 'email', message: 'pesan'}[field.name];
+        let error = '';
+        if (!field.value.trim()) error = `Silakan isi ${label} Anda.`;
+        else if (field.validity.typeMismatch) error = 'Masukkan alamat email yang valid, misalnya nama@contoh.com.';
+        else if (field.value.length > field.maxLength) error = `Isi ${label} maksimal ${field.maxLength} karakter.`;
+        const hint = document.getElementById(`${field.id}-error`);
+        hint.textContent = error;
+        hint.hidden = !error;
+        field.setAttribute('aria-invalid', String(Boolean(error)));
+        return !error;
+    };
+    fields.forEach(field => field.addEventListener('input', () => {
+        if (field.getAttribute('aria-invalid') === 'true') validate(field);
+        status.hidden = true;
+    }));
+    contactForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const invalid = fields.filter(field => !validate(field));
+        if (invalid.length) { status.hidden = true; invalid[0].focus(); return; }
+        const formData = new FormData(contactForm);
+        const name = String(formData.get('name')).trim();
+        const email = String(formData.get('email')).trim();
+        const message = String(formData.get('message')).trim();
+        const body = `Nama: ${name}\nEmail: ${email}\n\n${message}`;
+
+        const mailto = `${contactForm.dataset.contactMailto}?subject=${encodeURIComponent('Pesan dari website Jember Mart')}&body=${encodeURIComponent(body)}`;
+        reopen.href = mailto;
+        status.hidden = false;
+        window.location.href = mailto;
+    });
+}

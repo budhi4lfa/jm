@@ -1,0 +1,16 @@
+<?php $banner = jm_media_url('promo', $promo['banner_key']); ?>
+<article class="surface-card promo-card active-promo-card">
+    <a class="card-visual promo-visual active-promo-visual" href="<?= esc(url_to('public.promo', $promo['slug']), 'attr') ?>" aria-label="Lihat promo <?= esc($promo['title'], 'attr') ?>" data-has-image="<?= $banner !== null ? '1' : '0' ?>">
+        <span class="active-promo-fallback" aria-hidden="true"><i class="bi bi-tags"></i><span>Jember Mart</span></span>
+        <?php if ($banner !== null): ?>
+            <img src="<?= esc($banner, 'attr') ?>" alt="" loading="lazy" width="640" height="360">
+        <?php endif ?>
+    </a>
+    <div class="card-copy">
+        <span class="status-label"><span aria-hidden="true"></span>Aktif</span>
+        <h3><a href="<?= esc(url_to('public.promo', $promo['slug']), 'attr') ?>"><?= esc($promo['title']) ?></a></h3>
+        <p class="promo-period"><i class="bi bi-calendar3" aria-hidden="true"></i> <?= esc(jm_promo_period($promo)) ?></p>
+        <p class="clamp-copy"><?= esc($promo['description']) ?></p>
+        <a class="btn jm-btn active-promo-detail" href="<?= esc(url_to('public.promo', $promo['slug']), 'attr') ?>">Lihat detail <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+</article>

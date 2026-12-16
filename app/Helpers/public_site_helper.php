@@ -1,0 +1,172 @@
+<?php
+
+function jm_media_key_is_valid(string $key): bool
+{
+    return preg_match('/\A[a-z0-9][a-z0-9_-]{0,119}\.(?:jpe?g|png|webp)\z/i', $key) === 1;
+}
+
+function jm_media_url(string $kind, ?string $key): ?string
+{
+    if ($key === null || ! jm_media_key_is_valid($key) || ! is_file(WRITEPATH . 'uploads/media/' . $key)) {
+        return null;
+    }
+
+    return url_to('public.media', $kind, $key);
+}
+
+function jm_cta_url(?string $url): ?string
+{
+    if ($url === null || preg_match('~\A/(?!/)[a-z0-9/_-]*(?:\#[a-z0-9_-]+)?\z~i', $url) !== 1) {
+        return null;
+    }
+
+    return site_url(ltrim($url, '/'));
+}
+
+function jm_promo_period(array $promo): string
+{
+    $utc = new DateTimeZone('UTC');
+    $local = new DateTimeZone('Asia/Jakarta');
+    $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    $format = static function (string $timestamp) use ($utc, $local, $months): string {
+        $day = (new DateTimeImmutable($timestamp, $utc))->setTimezone($local);
+
+        return $day->format('j') . ' ' . $months[(int) $day->format('n') - 1] . ' ' . $day->format('Y');
+    };
+    $start = $format($promo['starts_at']);
+    $end = $format($promo['ends_at']);
+
+    return $start === $end ? $start : $start . ' – ' . $end;
+}
+
+function jm_promo_card_background(array $promo): array
+{
+    $result = ['mode' => 'auto', 'color' => null, 'image' => null, 'ink' => '#ffffff'];
+    if (($promo['card_background_mode'] ?? '') === 'photo') {
+        $image = jm_media_url('promo-card', $promo['card_background_key'] ?? null);
+        if ($image !== null) {
+            $result['mode'] = 'photo';
+            $result['image'] = $image;
+        }
+    } elseif (($promo['card_background_mode'] ?? '') === 'color') {
+        $color = $promo['card_background_color'] ?? '';
+        if (preg_match('/\A#[0-9a-fA-F]{6}\z/', $color)) {
+            $channels = array_map(static function ($hex): float {
+                $value = hexdec($hex) / 255;
+                return $value <= 0.04045 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4;
+            }, str_split(substr($color, 1), 2));
+            $luminance = 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
+            $result = ['mode' => 'color', 'color' => strtolower($color), 'image' => null,
+                'ink' => $luminance > 0.179 ? '#000000' : '#ffffff'];
+        }
+    }
+    return $result;
+}
+
+function jm_contact_email(?string $email): ?string
+{
+    return $email !== null && filter_var($email, FILTER_VALIDATE_EMAIL) !== false ? $email : null;
+}
+
+function jm_carousel_background(array $slide): array
+{
+    $result = jm_about_background([
+        'hero_background_mode' => ($slide['background_mode'] ?? '') === 'gradient' ? 'gradient' : 'auto',
+        'hero_gradient_start' => $slide['gradient_start'] ?? null, 'hero_gradient_end' => $slide['gradient_end'] ?? null,
+        'hero_gradient_angle' => $slide['gradient_angle'] ?? 125,
+    ]);
+    if (($slide['background_mode'] ?? '') === 'photo') {
+        $image = jm_media_url('promo-slide-bg', $slide['background_key'] ?? null);
+        if ($image !== null || ! empty($slide['draft_background_key'])) {
+            $result = array_replace($result, ['mode' => 'photo', 'image' => $image, 'overlay' => true]);
+        }
+    }
+    return $result;
+}
+
+function jm_about_background(array $profile): array
+{
+    $default = ['mode' => 'auto', 'gradient' => 'linear-gradient(125deg, #c91632 0%, #8a1028 48%, #151014 100%)', 'ink' => '#ffffff', 'overlay' => false, 'image' => null];
+    if (($profile['hero_background_mode'] ?? '') === 'photo') {
+        $image = jm_media_url('about-hero', $profile['hero_background_key'] ?? null);
+        if ($image !== null || ! empty($profile['draft_hero_image'])) {
+            return array_replace($default, ['mode' => 'photo', 'overlay' => true, 'image' => $image]);
+        }
+    }
+    if (($profile['hero_background_mode'] ?? '') !== 'gradient') {
+        return $default;
+    }
+    $start = $profile['hero_gradient_start'] ?? '';
+    $end = $profile['hero_gradient_end'] ?? '';
+    $angle = filter_var($profile['hero_gradient_angle'] ?? 125, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 360]]);
+    if (! is_string($start) || ! is_string($end) || ! preg_match('/\A#[0-9a-fA-F]{6}\z/', $start) || ! preg_match('/\A#[0-9a-fA-F]{6}\z/', $end) || $angle === false) {
+        return $default;
+    }
+    $a = array_map('hexdec', str_split(substr($start, 1), 2));
+    $b = array_map('hexdec', str_split(substr($end, 1), 2));
+    $darkContrast = $lightContrast = INF;
+    // Check the gradient between its endpoints, including colors behind the text.
+    for ($sample = 0; $sample <= 16; $sample++) {
+        $channels = [];
+        for ($channel = 0; $channel < 3; $channel++) {
+            $value = ($a[$channel] + ($b[$channel] - $a[$channel]) * $sample / 16) / 255;
+            $channels[] = $value <= 0.04045 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4;
+        }
+        $luminance = .2126 * $channels[0] + .7152 * $channels[1] + .0722 * $channels[2];
+        $darkContrast = min($darkContrast, ($luminance + .05) / .05);
+        $lightContrast = min($lightContrast, 1.05 / ($luminance + .05));
+    }
+    return array_replace($default, [
+        'mode' => 'gradient', 'gradient' => 'linear-gradient(' . $angle . 'deg, ' . strtolower($start) . ', ' . strtolower($end) . ')',
+        'ink' => $darkContrast >= 4.5 ? '#000000' : '#ffffff',
+        'overlay' => $darkContrast < 4.5 && $lightContrast < 4.5,
+    ]);
+}
+
+function jm_products_section_background(array $settings): array
+{
+    $mode = $settings['background_mode'] ?? 'auto';
+    if ($mode === 'color') {
+        // Reuse the same safe color and contrast calculation as the promo card.
+        return jm_promo_card_background(['card_background_mode' => 'color', 'card_background_color' => $settings['background_color'] ?? '']);
+    }
+    $result = ['mode' => 'auto', 'color' => null, 'image' => null, 'ink' => '#ffffff'];
+    if ($mode === 'photo') {
+        $image = jm_media_url('produk-latar', $settings['image_key'] ?? null);
+        if ($image !== null || ! empty($settings['draft_image'])) {
+            $result['mode'] = 'photo';
+            $result['image'] = $image;
+        }
+    }
+    return $result;
+}
+
+function jm_mailto_url(string $email): string
+{
+    return 'mailto:' . str_replace('%40', '@', rawurlencode($email));
+}
+
+function jm_contact_phone(?string $phone): ?string
+{
+    $number = preg_replace('/[^0-9+]/', '', $phone ?? '');
+
+    return preg_match('/\A\+?[0-9]{6,20}\z/', $number) === 1 ? $number : null;
+}
+
+function jm_branch_map(array $branch): array
+{
+    $latitude = $branch['latitude'] ?? null;
+    $longitude = $branch['longitude'] ?? null;
+    $location = trim($branch['address'] ?? '');
+    $embed = null;
+    if (is_numeric($latitude) && is_numeric($longitude) && abs((float) $latitude) <= 90 && abs((float) $longitude) <= 180) {
+        $location = $latitude . ',' . $longitude;
+    }
+    if ($location !== '') {
+        $embed = 'https://www.google.com/maps?' . http_build_query(['q' => $location, 'z' => 16, 't' => 'm', 'hl' => 'id', 'output' => 'embed']);
+    }
+    return [
+        'embed' => $embed,
+        'directions' => $location === '' ? null : 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($location),
+    ];
+}

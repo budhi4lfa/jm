@@ -1,0 +1,38 @@
+.promo-carousel { border: 1px solid #e3e6ed; border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 8px 32px rgb(29 35 44 / 5%); }
+.promo-carousel-track { display: grid; touch-action: pan-y; }
+.promo-carousel-slide { grid-area: 1 / 1; position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: center; gap: clamp(1.5rem, 4vw, 3.5rem); padding: clamp(1.5rem, 4vw, 3.5rem); min-height: 360px; background: var(--slide-gradient); color: var(--slide-ink, #fff); }
+.promo-carousel-slide.has-main-image { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.promo-carousel-slide[hidden], .promo-carousel [hidden] { display: none; }
+.promo-carousel[data-ready] .promo-carousel-slide[hidden] { display: grid !important; visibility: hidden; pointer-events: none; }
+.promo-carousel-slide[data-overlay="1"]::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgb(0 0 0 / 62%); }
+.promo-carousel-background { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.promo-carousel-copy { min-width: 0; max-width: 46rem; }
+.public-site .promo-carousel-title, .promo-carousel-title { color: var(--slide-ink, #fff); font-size: clamp(2rem, 3.7vw, 3.4rem); font-weight: 750; line-height: 1.13; letter-spacing: -.03em; margin: 0 0 1.1rem; overflow-wrap: anywhere; }
+.promo-carousel-description { margin: 0 0 1.6rem; color: inherit; line-height: 1.75; max-width: 55ch; overflow-wrap: anywhere; }
+.promo-carousel .promo-carousel-cta { background: #fff; color: #951329; border: 1px solid #e1d7da; gap: .75rem; min-height: 46px; font-weight: 700; }
+.promo-carousel-cta:hover { background: #fbeef1; color: #751020; }
+.promo-carousel-media { min-width: 0; margin: 0; display: flex; align-items: center; justify-content: center; }
+.promo-carousel-media img { display: block; width: 100%; height: auto; max-height: 340px; object-fit: contain; border-radius: 14px; }
+.promo-carousel-slide[data-text-position="right"].has-main-image .promo-carousel-copy { grid-column: 2; grid-row: 1; }
+.promo-carousel-slide[data-text-position="right"].has-main-image .promo-carousel-media { grid-column: 1; grid-row: 1; }
+.promo-carousel-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .85rem; padding: .85rem 1.25rem; background: #fff; }
+.promo-carousel-arrows, .promo-carousel-dots { display: flex; align-items: center; gap: .5rem; }
+.promo-carousel-controls button { border: 1px solid #dfe3e9; color: #93132a; background: #fff; border-radius: 10px; min-width: 44px; min-height: 44px; font: inherit; cursor: pointer; }
+.promo-carousel-controls button:hover { background: #fbeef1; border-color: #b91830; }
+.promo-carousel-dots { flex-wrap: wrap; justify-content: center; }
+.promo-carousel-dots button { min-width: 28px; min-height: 44px; border: 0; position: relative; background: transparent; }
+.promo-carousel-dots button::before { content: ""; display: block; width: 8px; height: 8px; border-radius: 50%; margin: auto; background: #8a919f; }
+.promo-carousel-dots button[aria-current]::before { width: 22px; border-radius: 5px; background: #b91830; }
+.promo-carousel-controls .promo-carousel-pause { padding-inline: .85rem; font-size: .85rem; }
+.promo-carousel :is(a, button):focus-visible { outline: 3px solid #b91830; outline-offset: 4px; box-shadow: 0 0 0 6px #fff; }
+.promo-carousel-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.promo-carousel[data-ready] .promo-carousel-slide:not([hidden]) .promo-carousel-copy { animation: promo-slide-enter 220ms ease; }
+@keyframes promo-slide-enter { from { opacity: .5; } to { opacity: 1; } }
+@media (max-width: 780px) {
+    .promo-carousel-slide, .promo-carousel-slide.has-main-image { grid-template-columns: minmax(0, 1fr); min-height: 280px; padding: 1.5rem; gap: 1.5rem; }
+    .promo-carousel-slide[data-text-position="right"].has-main-image :is(.promo-carousel-copy, .promo-carousel-media) { grid-column: auto; grid-row: auto; }
+    .promo-carousel-media img { max-height: 250px; }
+    .promo-carousel-title { font-size: 2rem; }
+    .promo-carousel-controls { gap: .5rem; padding: .6rem .8rem; }
+}
+@media (prefers-reduced-motion: reduce) { .promo-carousel[data-ready] .promo-carousel-slide:not([hidden]) .promo-carousel-copy { animation: none; } }

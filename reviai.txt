@@ -1,0 +1,33 @@
+revisi:
+1. Bagian halaman tentang kami lokasi perusahaan ditambah sesuai beberapa cabang di JM.
+
+2. DI bagian kontak kami ditambahkan/disambungkan dengan WA Binis JM
+
+3.Bagian beranda, dipaling Bawah Ajukan produk dihapus saja, kemudian diganti dengan beberapa PROMO yang terbaru.
+
+4. Tambahkan button "Jelajahi" di bagian Promo teratas di halaman Promo yang mengarahkan ke beberapa promo di bawahnya.
+
+Revisi 2 :
+1. Bagian Halaman Layanan, saya ingin Ketika klik tahap dua tidak scrolling keatas   
+
+2. dibagian card halaman promo teratas, dijadiin carousel
+
+3. Kasih gradien merrah hitam di tentang Jember Mart
+
+4. du Tentang Jember Mart, Ketika di hover ditambahkan animasi bagian profil perusahaan, seperti sejarah perusahaan, Misi, dll.
+
+5. Gambar maps diubah sesuai dengan gambar maps pada umumnya.
+
+6. Di homepage bagian card promo tamahkan gradient / foto sesuai promo yg aktif.
+
+Revisi 3 :
+1. Pesan email langsung ke admin, rentang spam
+2. ditambahkan animasi yang cocok & menarik untuk halaman jembermart
+3. Kasih jeda pada carousel promo
+
+Yg belum :
+
+1. Stok asset gambar
+2. 
+
+
