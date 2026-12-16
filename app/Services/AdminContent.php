@@ -15,6 +15,7 @@ class AdminContent extends AdminWrite
         $definition = AdminContentModel::definition($resource);
         if ($resource === 'banner-promo') {
             $input['text_animation'] ??= $old['text_animation'] ?? 'none';
+            $input['duration_seconds'] ??= (string) ($old['duration_seconds'] ?? '');
             foreach (['gradient_start', 'gradient_end'] as $key) {
                 $color = $input[$key] ?? '';
                 $input[$key] = is_string($color) && preg_match('/\A#[0-9a-fA-F]{6}\z/', trim($color)) ? strtolower(trim($color)) : '';
@@ -86,6 +87,7 @@ class AdminContent extends AdminWrite
         $errors = $validation->getErrors();
         if ($resource === 'banner-promo') {
             foreach (['gradient_start', 'gradient_end'] as $key) $data[$key] = $data[$key] === '' ? null : $data[$key];
+            $data['duration_seconds'] = $data['duration_seconds'] === '' ? null : $data['duration_seconds'];
             if ($data['button_target'] === 'list') {
                 $data['promo_id'] = null;
                 unset($errors['promo_id']);

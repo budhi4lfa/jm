@@ -35,12 +35,13 @@ class AdminContent extends BaseConfig
     public const RESOURCES = [
         'pengaturan-carousel' => ['table' => 'promo_carousel_settings', 'label' => 'Pengaturan Carousel', 'name' => 'autoplay', 'fields' => [
             'autoplay' => ['Geser otomatis', 'checkbox', 'required|in_list[0,1]'],
-            'interval_seconds' => ['Durasi per slide (detik)', 'number', 'required|integer|greater_than_equal_to[3]|less_than_equal_to[15]'],
+            'interval_seconds' => ['Durasi umum per slide (detik)', 'number', 'required|integer|greater_than_equal_to[3]|less_than_equal_to[15]'],
         ]],
         'banner-promo' => ['table' => 'promo_slides', 'label' => 'Banner Carousel', 'name' => 'title', 'fields' => [
             'title' => ['Judul slide', 'text', 'required|max_length[180]'],
             'description' => ['Deskripsi singkat', 'textarea', 'permit_empty|max_length[12000]'],
             'text_animation' => ['Animasi teks', 'text', 'required|in_list[none,fade-up,words,blur,typewriter,marker]'],
+            'duration_seconds' => ['Durasi slide (detik)', 'number', 'permit_empty|integer|greater_than_equal_to[3]|less_than_equal_to[15]'],
             'image_key' => ['Gambar utama', 'image', ''],
             'image_alt' => ['Teks alternatif gambar', 'text', 'permit_empty|max_length[255]'],
             'background_mode' => ['Background slide', 'text', 'required|in_list[auto,gradient,photo]'],

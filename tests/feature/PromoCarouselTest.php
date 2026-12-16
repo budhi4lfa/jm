@@ -136,6 +136,22 @@ final class PromoCarouselTest extends CIUnitTestCase
         }
         $this->assertSame('blur', $this->slide()['text_animation']);
     }
+    public function testEachSlideCanHaveItsOwnDuration(): void
+    {
+        $path = 'admin/promo/banner-carousel';
+        foreach (['2', '16', '4.5', 'abc'] as $invalid) $this->send('content_editor', $path . '/tambah', $this->fields(['duration_seconds' => $invalid]))->assertStatus(422);
+        $this->send('reviewer', $path . '/tambah', $this->fields(['duration_seconds' => '8']))->assertStatus(403);
+        $this->assertSame(0, $this->db->table('promo_slides')->countAllResults());
+        $this->send('content_editor', $path . '/tambah', $this->fields(['duration_seconds' => '8']))->assertStatus(303);
+        $row = $this->slide(); $this->assertSame(8, (int) $row['duration_seconds']);
+        $this->assertStringContainsString('data-duration="8000"', $this->get('promo')->getBody());
+        $this->send('content_editor', $path . '/edit/' . $row['id'], $this->fields())->assertStatus(303); // field absent keeps the saved value
+        $this->assertSame(8, (int) $this->slide()['duration_seconds']);
+        $this->send('content_editor', $path . '/edit/' . $row['id'], $this->fields(['duration_seconds' => '', 'record_version' => '2']))->assertStatus(303);
+        $this->assertNull($this->slide()['duration_seconds']);
+        $html = $this->get('promo')->getBody();
+        $this->assertStringNotContainsString('data-duration', $html); $this->assertStringContainsString('data-interval="5000"', $html);
+    }
     public function testAnimationMigrationKeepsSlidesAndSavedSettings(): void
     {
         $service = new AdminContent($this->db);

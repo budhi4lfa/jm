@@ -7,12 +7,13 @@ document.querySelectorAll('[data-promo-carousel]').forEach(carousel => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let current = 0, timer, hovered = false, touched = false, focused = false, paused = motion.matches, start;
     const autoplay = carousel.dataset.autoplay === '1' && slides.length > 1;
-    const interval = Math.min(15000, Math.max(3000, Number(carousel.dataset.interval) || 5000));
-    const playText = () => window.jmPlaySlideText?.(slides[current], interval);
+    // A slide without its own duration follows the shared setting.
+    const interval = () => Math.min(15000, Math.max(3000, Number(slides[current].dataset.duration) || Number(carousel.dataset.interval) || 5000));
+    const playText = () => window.jmPlaySlideText?.(slides[current], interval());
     const schedule = () => {
         clearTimeout(timer);
         if (autoplay && !paused && !hovered && !touched && !focused && !motion.matches && !document.hidden) {
-            timer = setTimeout(() => show(current + 1, false), interval);
+            timer = setTimeout(() => show(current + 1, false), interval());
         }
     };
     const show = (index, announce = true) => {

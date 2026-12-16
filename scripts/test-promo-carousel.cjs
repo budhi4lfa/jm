@@ -78,5 +78,8 @@ assert.equal(ui.selectors['[data-carousel-pause]'].disabled, true);
 for (const [interval, delay] of [[3000, 3000], [15000, 15000], [1000, 3000], [60000, 15000], ['x', 5000]]) {
     ui = setup({autoplay: true, interval}); assert.equal([...ui.timers.values()][0].delay, delay, 'configured duration');
 }
+ui = setup({autoplay: true}); ui.slides[1].dataset.duration = '9000';
+ui.tick(); assert.equal([...ui.timers.values()][0].delay, 9000, 'own slide duration');
+ui.tick(); assert.equal([...ui.timers.values()][0].delay, 5000, 'shared duration when the slide has none');
 ui = setup({autoplay: true, reduced: true}); assert.equal(ui.timers.size, 0, 'reduced motion at startup');
 console.log('PASS: carousel arrows, indicators, keyboard/focus, swipe thresholds/cancellation, single slide, autoplay/pause/hover/focus/background tab and reduced motion.');
