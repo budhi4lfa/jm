@@ -43,7 +43,7 @@ class Content extends Manage
     public function savedPreview(string $resource): ResponseInterface
     {
         $content = model(PublicContentModel::class);
-        $data = ['profile' => $content->profile(), 'isHomepagePreview' => true];
+        $data = ['profile' => $content->profile(), 'isHomepagePreview' => true, 'titleAnimations' => $content->titleAnimations()];
         if ($resource === 'tentang') {
             $view = 'about';
             $data += ['pageTitle' => 'Tentang Kami', 'strengths' => $content->section('strength'), 'branches' => $content->branches()];
@@ -88,7 +88,7 @@ class Content extends Manage
         $content = model(PublicContentModel::class);
         $html = view('Public/about', [
             'profile' => $profile, 'branches' => $content->branches(), 'strengths' => $content->section('strength'),
-            'pageTitle' => 'Pratinjau Tentang Kami', 'activePage' => 'about', 'isHomepagePreview' => true,
+            'pageTitle' => 'Pratinjau Tentang Kami', 'activePage' => 'about', 'isHomepagePreview' => true, 'titleAnimations' => $content->titleAnimations(),
         ], ['saveData' => false]);
         return $this->response->setJSON(['html' => $html, 'token' => csrf_hash()]);
     }

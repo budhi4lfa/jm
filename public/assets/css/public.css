@@ -380,14 +380,24 @@ section[id] { scroll-margin-top: 6rem; }
 .error-code { color: var(--jm-red-dark); font-size: 1.1rem; font-weight: 750; }
 .error-links { display: flex; flex-wrap: wrap; gap: 0 1.4rem; margin-top: 1.4rem; }
 .error-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--jm-red-dark); font-weight: 650; }
-/* Page titles: fade up once, then a red marker sweeps behind one word. */
+/* Page title animations, chosen per page in the admin. Each one plays once. */
 .title-marker { padding-inline: .12em; background: linear-gradient(var(--jm-red), var(--jm-red)) 0 100% / 100% 88% no-repeat; color: #fff; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.about-hero .title-marker { background-image: linear-gradient(#f93650, #f93650); color: inherit; }
+.about-hero .title-marker, .title-animation-demo.is-dark .title-marker { background-image: linear-gradient(#f93650, #f93650); color: inherit; }
+.title-word { display: inline-block; max-width: 100%; }
 @media (prefers-reduced-motion: no-preference) {
-    html:not(.homepage-preview-document) .title-reveal { animation: title-fade-up 650ms cubic-bezier(.2, .7, .2, 1) both; }
-    html:not(.homepage-preview-document) .title-reveal .title-marker { animation: title-marker-sweep 700ms cubic-bezier(.6, 0, .2, 1) 450ms both; }
-    html:not(.homepage-preview-document) .title-reveal.is-waiting { animation: none; opacity: 0; }
-    html:not(.homepage-preview-document) .title-reveal.is-waiting .title-marker { animation: none; }
+    .title-reveal:is([data-title-animation="fade-up"], [data-title-animation="fade-marker"]) { animation: title-fade-up 650ms cubic-bezier(.2, .7, .2, 1) both; }
+    .title-reveal[data-title-animation="blur"] { animation: title-blur 800ms ease-out both; }
+    .title-reveal[data-title-animation="reveal"] { animation: title-curtain 850ms cubic-bezier(.6, 0, .2, 1) backwards; }
+    .title-reveal .title-marker { animation: title-marker-sweep 700ms cubic-bezier(.6, 0, .2, 1) 250ms both; }
+    .title-reveal[data-title-animation="fade-marker"] .title-marker { animation-delay: 450ms; }
+    .title-reveal .title-word { animation: title-fade-up 450ms cubic-bezier(.2, .7, .2, 1) var(--title-delay, 0ms) both; }
+    .title-reveal .title-letter { animation: title-type 1ms step-end var(--title-delay, 0ms) backwards, title-caret var(--title-step, 50ms) var(--title-delay, 0ms); }
+    .title-reveal.is-waiting { opacity: 0; }
+    :is(.homepage-preview-document .title-reveal, .title-reveal.is-waiting), :is(.homepage-preview-document .title-reveal, .title-reveal.is-waiting) * { animation: none !important; }
 }
 @keyframes title-fade-up { from { opacity: 0; transform: translateY(.6em); } }
+@keyframes title-blur { from { opacity: 0; filter: blur(12px); } }
+@keyframes title-curtain { from { clip-path: inset(-.3em 100% -.3em -.3em); } to { clip-path: inset(-.3em); } }
 @keyframes title-marker-sweep { from { background-size: 0 88%; color: inherit; } }
+@keyframes title-type { from { opacity: 0; } }
+@keyframes title-caret { from, to { box-shadow: .06em 0 0 currentColor; } }

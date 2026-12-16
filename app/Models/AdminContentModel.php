@@ -17,13 +17,22 @@ class AdminContentModel extends Model
 
     public function record(string $resource, int $id): ?array
     {
-        return $this->db->table(self::definition($resource)['table'])->where('id', $id)->get()->getRowArray();
+        $query = $this->db->table(self::definition($resource)['table'])->where('id', $id);
+        if ($resource === 'homepage') {
+            $query->where('section_key !=', \Config\TitleAnimation::SECTION);
+        }
+
+        return $query->get()->getRowArray();
     }
 
     public function listing(string $resource, string $search, string $active, int $page): array
     {
         $definition = self::definition($resource);
         $query = $this->db->table($definition['table']);
+        if ($resource === 'homepage') {
+            // Title animations share this table but have their own page.
+            $query->where('section_key !=', \Config\TitleAnimation::SECTION);
+        }
         if ($search !== '') {
             $query->like($definition['name'], $search);
         }

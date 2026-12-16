@@ -94,6 +94,6 @@ class HomepagePreview extends Manage
 
     private function page(array $data): string
     {
-        return view('Public/home', $data + ['pageTitle' => 'Pratinjau Beranda', 'activePage' => 'home', 'isHomepagePreview' => true], ['saveData' => false]);
+        return view('Public/home', $data + ['pageTitle' => 'Pratinjau Beranda', 'activePage' => 'home', 'isHomepagePreview' => true, 'titleAnimations' => model(PublicContentModel::class)->titleAnimations()], ['saveData' => false]);
     }
 }

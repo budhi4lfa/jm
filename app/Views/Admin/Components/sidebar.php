@@ -11,6 +11,7 @@ if ($canEditContent) {
         'admin/promo' => ['Kelola Promo', 'bi-percent'],
         'admin/tentang' => ['Halaman Tentang', 'bi-info-circle'],
         'admin/layanan' => ['Halaman Layanan', 'bi-tools'],
+        'admin/animasi-judul' => ['Animasi Judul', 'bi-magic'],
     ];
 }
 if (AdminModel::can($admin, 'admin_users')) {

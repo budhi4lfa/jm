@@ -47,6 +47,12 @@ class PublicContentModel extends Model
             ->get()->getResultArray();
     }
 
+    /** @return array<string, string> page => title animation */
+    public function titleAnimations(): array
+    {
+        return \Config\TitleAnimation::resolve($this->section(\Config\TitleAnimation::SECTION)[0]['body'] ?? null);
+    }
+
     public function categories(): array
     {
         return $this->categoryQuery()->orderBy('display_order')->orderBy('id')->get()->getResultArray();

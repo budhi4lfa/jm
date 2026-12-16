@@ -41,6 +41,32 @@ function jm_marked_title(string $title, string $word = ''): string
     return esc(substr($title, 0, $offset)) . '<span class="title-marker">' . esc($marked) . '</span>' . esc(substr($title, $offset + strlen($marked)));
 }
 
+/** Heading with the chosen title animation. The markup stays readable without CSS or scripts. */
+function jm_animated_title(string $tag, string $title, string $effect, string $word = '', string $id = '', string $class = ''): string
+{
+    $title = trim($title);
+    $label = $style = '';
+    if ($effect === 'words' || $effect === 'typewriter') {
+        $tokens = $effect === 'words' ? preg_split('/(\s+)/u', $title, -1, PREG_SPLIT_DELIM_CAPTURE) : mb_str_split($title);
+        $count = count(array_filter($tokens, static fn (string $token): bool => trim($token) !== ''));
+        // Long titles speed up, so the whole title is readable within about two seconds.
+        $step = min($effect === 'words' ? 90 : 50, (int) (1800 / max(1, $count)));
+        $content = '';
+        $index = 0;
+        foreach ($tokens as $token) {
+            $content .= trim($token) === '' ? esc($token)
+                : '<span class="title-' . ($effect === 'words' ? 'word' : 'letter') . '" style="--title-delay:' . $step * $index++ . 'ms">' . esc($token) . '</span>';
+        }
+        $style = ' style="--title-step:' . $step . 'ms"';
+        // Screen readers get the whole title instead of separate letters.
+        $label = $effect === 'typewriter' ? ' aria-label="' . esc($title, 'attr') . '"' : '';
+    } else {
+        $content = in_array($effect, ['marker', 'fade-marker'], true) ? jm_marked_title($title, $word) : esc($title);
+    }
+
+    return '<' . $tag . ($id === '' ? '' : ' id="' . $id . '"') . ' class="' . trim($class . ' title-reveal') . '" data-title-animation="' . esc($effect) . '"' . $style . $label . '>' . $content . '</' . $tag . '>';
+}
+
 function jm_cta_url(?string $url): ?string
 {
     if ($url === null || preg_match('~\A/(?!/)[a-z0-9/_-]*(?:\#[a-z0-9_-]+)?\z~i', $url) !== 1) {

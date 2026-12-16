@@ -70,7 +70,7 @@ class Application extends BaseController
         return $this->noStore($this->response)->setBody(view('Public/services', [
             'pageTitle' => 'Layanan', 'activePage' => 'services', 'guideStep' => $guideStep,
             'profile' => $content->profile(), 'hero' => $content->section('services_hero')[0] ?? [],
-            'services' => $content->services(),
+            'services' => $content->services(), 'titleAnimations' => $content->titleAnimations(),
         ], ['saveData' => false]));
     }
 

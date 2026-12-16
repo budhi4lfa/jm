@@ -58,6 +58,7 @@ class Website extends BaseController
             'pageTitle' => $title,
             'activePage' => $activePage ?? $template,
             'profile' => model(PublicContentModel::class)->profile(),
+            'titleAnimations' => model(PublicContentModel::class)->titleAnimations(),
         ], ['saveData' => false]);
     }
 }

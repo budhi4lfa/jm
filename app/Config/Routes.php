@@ -21,6 +21,8 @@ $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], static functio
     $routes->get('dashboard', 'Dashboard::index', ['as' => 'admin.dashboard', 'filter' => 'adminAuth:dashboard']);
     $routes->get('aktivitas', 'Activity::index', ['as' => 'admin.activity', 'filter' => 'adminAuth:activity']);
     $routes->get('homepage', 'Content::homepage', ['filter' => 'adminAuth:content']);
+    $routes->get('animasi-judul', 'TitleAnimations::index', ['filter' => 'adminAuth:content']);
+    $routes->post('animasi-judul', 'TitleAnimations::save', ['filter' => 'adminAuth:content']);
     $routes->get('homepage/bagian', 'Content::index/homepage', ['filter' => 'adminAuth:content']);
     $routes->get('homepage/preview', 'HomepagePreview::index', ['as' => 'admin.homepage.preview', 'filter' => 'adminAuth:content']);
     $routes->post('homepage/preview', 'HomepagePreview::renderDraft', ['filter' => 'adminAuth:content']);

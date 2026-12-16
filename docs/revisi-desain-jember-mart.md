@@ -414,3 +414,9 @@ Migration `2026-12-17-090001_AddPromoSlideTextAnimation` menambah kolom `promo_s
 Durasi juga dapat diisi per slide (3–15 detik) pada form slide. Jika kosong, slide mengikuti durasi umum di Atur geser otomatis. Migration `2026-12-17-100001_AddPromoSlideDuration` menambah kolom `promo_slides.duration_seconds` yang boleh kosong.
 
 Tombol panah dan tombol putar/jeda otomatis dihapus dari carousel publik. Navigasi manual memakai titik, geser di ponsel, atau panah keyboard.
+
+## Animasi judul halaman — 17 Desember 2026
+
+Menu admin **Animasi Judul** (`/admin/animasi-judul`, izin `content`) mengatur animasi judul Beranda, Promo Aktif, Tentang Kami, dan Layanan. Pilihan: fade up + marker, marker, fade up, word stagger, blur in, reveal, typewriter, dan tanpa animasi. Setiap halaman punya rekomendasi dan contoh langsung. Sebelum pernah disimpan, semua halaman memakai fade up + marker.
+
+Pengaturan disimpan sebagai satu baris `homepage_contents` (`section_key = title_animation`, JSON di `body`), sehingga tidak perlu migration. Baris ini tidak muncul di daftar Bagian halaman. Penyimpanan tetap memakai CSRF, `record_version`, dan catatan aktivitas. Daftar efek ada di `app/Config/TitleAnimation.php`.

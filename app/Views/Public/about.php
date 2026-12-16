@@ -22,7 +22,7 @@ $aboutHeroImage = $profile['preview_hero_image_url'] ?? $aboutBackground['image'
 <section class="jm-section centered-hero about-hero" id="tentang-jember-mart" aria-labelledby="about-heading" data-about-background="<?= esc($aboutBackground['mode'], 'attr') ?>" data-about-overlay="<?= $aboutBackground['overlay'] ? '1' : '0' ?>" style="--about-gradient:<?= esc($aboutBackground['gradient'], 'attr') ?>;--about-ink:<?= $aboutBackground['ink'] ?>">
     <?php if ($aboutBackground['mode'] === 'photo'): ?><img class="about-hero-photo"<?= $aboutHeroImage !== null ? ' src="' . esc($aboutHeroImage, 'attr') . '"' : '' ?> alt="" width="1920" height="1080" fetchpriority="high"<?= ! empty($profile['draft_hero_image']) ? ' data-draft-image' : '' ?>><?php endif ?>
     <div class="jm-container">
-        <h1 id="about-heading" class="title-reveal">Tentang <?= jm_marked_title($company) ?></h1>
+        <?= jm_animated_title('h1', 'Tentang ' . $company, $titleAnimations['about'] ?? \Config\TitleAnimation::DEFAULT, '', 'about-heading') ?>
         <?php if ($description !== ''): ?>
             <div class="about-description">
                 <?php foreach ($descriptionParagraphs as $paragraph): ?><p><?= esc(preg_replace('/\s+/u', ' ', trim($paragraph))) ?></p><?php endforeach ?>
