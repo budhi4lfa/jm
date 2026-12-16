@@ -105,7 +105,7 @@ final class AboutAppearanceTest extends CIUnitTestCase
         $preview = $this->send('content_editor', 'admin/preview/tentang', $fields);
         $preview->assertStatus(200);
         $html = json_decode($preview->getJSON(), true)['html'];
-        $this->assertStringContainsString('Tentang Nama Draf', $html);
+        $this->assertStringContainsString('Tentang Nama Draf', strip_tags($html));
         $this->assertStringContainsString('data-about-background="gradient"', $html);
         $this->assertStringContainsString('company-profile-card', $html);
         $this->assertSame($old, $this->profile());

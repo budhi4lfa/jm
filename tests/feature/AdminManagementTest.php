@@ -470,7 +470,7 @@ final class AdminManagementTest extends CIUnitTestCase
         ]);
         $result->assertStatus(200);
         $payload = json_decode($result->getJSON(), true);
-        $this->assertStringContainsString('Judul draf homepage', $payload['html']);
+        $this->assertStringContainsString('Judul draf homepage', strip_tags($payload['html']));
         $this->assertStringContainsString('Coba Layanan', $payload['html']);
         $this->assertStringContainsString('data-draft-image', $payload['html']);
         $this->assertSame($hero['title'], $this->db->table('homepage_contents')->where('id', $hero['id'])->get()->getRowArray()['title']);

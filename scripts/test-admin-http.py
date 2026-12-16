@@ -471,7 +471,7 @@ def about_appearance_journey():
     lower_sections = before[before.index(b'<section class="jm-section section-soft" id="lokasi"'):]
     draft_fields = form(path) | fields | {'preview_id': str(original['id']), 'hero_background_mode': 'gradient', 'hero_gradient_start': '#fff0cc', 'hero_gradient_end': '#ffffff', 'hero_gradient_angle': '90', 'display_name': 'Nama Draf QA'}
     status, body, _, _ = post('admin/preview/tentang', draft_fields)
-    assert status == 200 and 'Tentang Nama Draf QA' in json.loads(body)['html']
+    assert status == 200 and 'Tentang Nama Draf <span class="title-marker">QA</span>' in json.loads(body)['html']
     assert saved()['display_name'] == original['display_name'] and saved()['hero_background_mode'] == 'auto'
     for start, end, ink, overlay in [('#fff0cc', '#ffffff', '#000000', '0'), ('#200000', '#000000', '#ffffff', '0'), ('#ffffff', '#000000', '#ffffff', '1')]:
         edit({'hero_background_mode': 'gradient', 'hero_gradient_start': start, 'hero_gradient_end': end, 'hero_gradient_angle': '45'})

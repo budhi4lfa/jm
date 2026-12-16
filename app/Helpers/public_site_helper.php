@@ -27,6 +27,20 @@ function jm_meta_text(?string $text, int $limit = 160): string
     return rtrim($space === false ? $cut : mb_substr($cut, 0, $space), ' ,.;:') . '…';
 }
 
+/** Escaped title with the preferred word (or else the last word) wrapped in the red marker. */
+function jm_marked_title(string $title, string $word = ''): string
+{
+    $title = trim($title);
+    if ($word === '' || preg_match('/(?<![\p{L}\p{N}])' . preg_quote($word, '/') . '(?![\p{L}\p{N}])/iu', $title, $match, PREG_OFFSET_CAPTURE) !== 1) {
+        if (preg_match('/\S+\z/u', $title, $match, PREG_OFFSET_CAPTURE) !== 1) {
+            return esc($title);
+        }
+    }
+    [$marked, $offset] = $match[0];
+
+    return esc(substr($title, 0, $offset)) . '<span class="title-marker">' . esc($marked) . '</span>' . esc(substr($title, $offset + strlen($marked)));
+}
+
 function jm_cta_url(?string $url): ?string
 {
     if ($url === null || preg_match('~\A/(?!/)[a-z0-9/_-]*(?:\#[a-z0-9_-]+)?\z~i', $url) !== 1) {

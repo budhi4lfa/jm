@@ -74,4 +74,14 @@ final class ServicesGuideTest extends CIUnitTestCase
         $this->assertStringNotContainsString('data-vendor-guide', $html);
         $this->withSession([])->get('layanan?tahap[]=4')->assertSee('Tahap 1 dari 4');
     }
+
+    public function testTitlesMarkOneWordAndStayEscaped(): void
+    {
+        helper('public_site');
+        $this->assertSame('<span class="title-marker">Layanan</span> Lengkap', jm_marked_title('Layanan Lengkap', 'layanan'));
+        $this->assertSame('Promo <span class="title-marker">Aktif</span>', jm_marked_title('Promo Aktif', 'Mart'));
+        $this->assertSame('', jm_marked_title(' '));
+        $this->assertSame('A &amp; <span class="title-marker">&lt;b&gt;</span>', jm_marked_title('A & <b>'));
+        $this->get('layanan')->assertSee('title-marker');
+    }
 }

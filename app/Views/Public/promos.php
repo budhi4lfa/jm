@@ -19,7 +19,7 @@ $banner = jm_media_url('bagian', $hero['image_key'] ?? null) ?? jm_media_url('pr
 
 <section class="jm-section" id="promo-aktif" aria-labelledby="active-promo-heading">
     <div class="jm-container">
-        <h2 id="active-promo-heading" class="section-title">Promo Aktif</h2>
+        <h2 id="active-promo-heading" class="section-title title-reveal"><?= jm_marked_title('Promo Aktif') ?></h2>
         <p class="active-promos-intro">Temukan penawaran yang sedang berlangsung. Lihat detail untuk informasi dan ketentuan setiap promo.</p>
         <?php if ($promos === []): ?>
             <div class="empty-state active-promos-empty"><span class="active-promos-empty-icon" aria-hidden="true"><i class="bi bi-tags"></i></span><p>Belum ada promo aktif saat ini.</p><p class="active-promos-empty-hint">Silakan kunjungi halaman ini kembali untuk melihat penawaran berikutnya.</p></div>

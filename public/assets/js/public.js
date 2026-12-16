@@ -25,6 +25,20 @@ document.querySelectorAll('.category-visual img').forEach((image) => {
     if (image.getAttribute('src') && image.complete && image.naturalWidth === 0) image.hidden = true;
 });
 
+// Titles below the fold wait until they are scrolled into view.
+if ('IntersectionObserver' in window) {
+    const titles = new IntersectionObserver((entries) => entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.remove('is-waiting');
+        titles.unobserve(entry.target);
+    }), {threshold: .5});
+    document.querySelectorAll('.title-reveal').forEach((title) => {
+        if (title.getBoundingClientRect().top < window.innerHeight) return;
+        title.classList.add('is-waiting');
+        titles.observe(title);
+    });
+}
+
 if (navToggle && publicNav) {
     const mobile = window.matchMedia('(max-width: 780px)');
 

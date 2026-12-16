@@ -5,7 +5,7 @@
 <section class="jm-container split-hero services-hero" aria-labelledby="service-heading">
     <div class="hero-copy">
         <p class="section-eyebrow">Jember Mart</p>
-        <h1 id="service-heading"><?= esc($hero['title'] ?? 'Layanan Lengkap untuk Mitra Ritel Anda') ?></h1>
+        <h1 id="service-heading" class="title-reveal"><?= jm_marked_title($hero['title'] ?? 'Layanan Lengkap untuk Mitra Ritel Anda', 'Layanan') ?></h1>
         <p class="hero-lead preserve-lines"><?= esc($hero['body'] ?? 'Jelajahi layanan yang tersedia dan informasi kemitraan untuk calon vendor.') ?></p>
         <div class="button-row">
             <a class="btn jm-btn jm-btn-primary" href="#daftar-layanan">Lihat layanan</a>
