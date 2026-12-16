@@ -11,7 +11,7 @@ if ($carouselSlides === []) {
 $carouselPromos = array_column($promos ?? [], null, 'id');
 ?>
 <section class="jm-container promo-page-hero" aria-label="Banner Promo Jember Mart">
-    <div class="promo-carousel" data-promo-carousel data-autoplay="<?= ! empty($carouselSettings['autoplay']) ? '1' : '0' ?>" data-interval="<?= min(30, max(5, (int) ($carouselSettings['interval_seconds'] ?? 7))) * 1000 ?>" role="region" aria-roledescription="carousel" aria-label="Pilihan promo">
+    <div class="promo-carousel" data-promo-carousel data-autoplay="<?= ! empty($carouselSettings['autoplay']) ? '1' : '0' ?>" data-interval="<?= min(15, max(3, (int) ($carouselSettings['interval_seconds'] ?? 5))) * 1000 ?>"<?= ! empty($textStill) ? ' data-text-still' : '' ?> role="region" aria-roledescription="carousel" aria-label="Pilihan promo">
         <div class="promo-carousel-track">
             <?php foreach ($carouselSlides as $index => $slide):
                 $background = jm_carousel_background($slide);
@@ -21,12 +21,14 @@ $carouselPromos = array_column($promos ?? [], null, 'id');
                 $hasPromo = ($slide['button_target'] ?? '') === 'promo' && $targetPromo !== null;
                 $href = $hasPromo ? url_to('public.promo', $targetPromo['slug']) : '#promo-aktif';
                 $label = ($slide['button_target'] ?? '') === 'promo' && ! $hasPromo ? 'Jelajahi' : ($slide['button_label'] ?? 'Jelajahi');
+                $animation = in_array($slide['text_animation'] ?? '', ['fade-up', 'words', 'blur', 'typewriter', 'marker'], true) ? $slide['text_animation'] : 'none';
+                $slideTitle = esc($slide['title'] ?: 'Promo Jember Mart');
                 $hasMain = $mainImage !== null || ! empty($slide['draft_image_key']);
             ?>
-            <article class="promo-carousel-slide<?= $hasMain ? ' has-main-image' : '' ?>" data-carousel-slide data-text-position="<?= ($slide['text_position'] ?? '') === 'right' ? 'right' : 'left' ?>" data-background="<?= $background['mode'] ?>" data-overlay="<?= $background['overlay'] ? '1' : '0' ?>" style="--slide-gradient:<?= esc($background['gradient'], 'attr') ?>;--slide-ink:<?= $background['ink'] ?>" role="group" aria-roledescription="slide" aria-label="<?= ($index + 1) . ' dari ' . count($carouselSlides) ?>"<?= $index > 0 ? ' hidden inert' : '' ?>>
+            <article class="promo-carousel-slide<?= $hasMain ? ' has-main-image' : '' ?>" data-carousel-slide data-text-position="<?= ($slide['text_position'] ?? '') === 'right' ? 'right' : 'left' ?>" data-text-animation="<?= $animation ?>" data-background="<?= $background['mode'] ?>" data-overlay="<?= $background['overlay'] ? '1' : '0' ?>" style="--slide-gradient:<?= esc($background['gradient'], 'attr') ?>;--slide-ink:<?= $background['ink'] ?>" role="group" aria-roledescription="slide" aria-label="<?= ($index + 1) . ' dari ' . count($carouselSlides) ?>"<?= $index > 0 ? ' hidden inert' : '' ?>>
                 <?php if ($background['mode'] === 'photo'): ?><img class="promo-carousel-background"<?= $backgroundImage !== null ? ' src="' . esc($backgroundImage, 'attr') . '"' : '' ?> alt="" width="1920" height="1080"<?= $index > 0 ? ' loading="lazy"' : '' ?><?= ! empty($slide['draft_background_key']) ? ' data-draft-field="background_key"' : '' ?>><?php endif ?>
                 <div class="promo-carousel-copy">
-                    <<?= $index === 0 ? 'h1' : 'h2' ?> class="promo-carousel-title"><?= esc($slide['title'] ?: 'Promo Jember Mart') ?></<?= $index === 0 ? 'h1' : 'h2' ?>>
+                    <<?= $index === 0 ? 'h1' : 'h2' ?> class="promo-carousel-title"><?= $animation === 'marker' ? '<span class="promo-marker">' . $slideTitle . '</span>' : $slideTitle ?></<?= $index === 0 ? 'h1' : 'h2' ?>>
                     <?php if (trim($slide['description'] ?? '') !== ''): ?><p class="promo-carousel-description preserve-lines"><?= esc($slide['description']) ?></p><?php endif ?>
                     <a class="btn jm-btn promo-carousel-cta" href="<?= esc($href, 'attr') ?>"><?= esc($label ?: 'Jelajahi') ?> <span aria-hidden="true"><?= $hasPromo ? '→' : '↓' ?></span></a>
                 </div>

@@ -12,7 +12,7 @@
 <script src="<?= esc(base_url('assets/js/promo-preview.js?v=' . filemtime(FCPATH . 'assets/js/promo-preview.js')), 'attr') ?>" defer></script>
 <?php endif ?>
 <script src="<?= esc(base_url('assets/js/admin.js?v=' . filemtime(FCPATH . 'assets/js/admin.js')), 'attr') ?>" defer></script>
-<?php if (($resource ?? '') === 'banner-promo'): ?><script src="<?= esc(base_url('assets/js/carousel-editor.js?v=' . filemtime(FCPATH . 'assets/js/carousel-editor.js')), 'attr') ?>" defer></script><?php endif ?>
+<?php if (($resource ?? '') === 'banner-promo'): ?><script src="<?= esc(base_url('assets/js/promo-text-animation.js?v=' . filemtime(FCPATH . 'assets/js/promo-text-animation.js')), 'attr') ?>" defer></script><script src="<?= esc(base_url('assets/js/carousel-editor.js?v=' . filemtime(FCPATH . 'assets/js/carousel-editor.js')), 'attr') ?>" defer></script><?php endif ?>
 <?php if (($resource ?? '') === 'tentang'): ?><script src="<?= esc(base_url('assets/js/about-background.js?v=' . filemtime(FCPATH . 'assets/js/about-background.js')), 'attr') ?>" defer></script><?php endif ?>
 <?php if (($resource ?? '') === 'latar-produk'): ?><script src="<?= esc(base_url('assets/js/products-background.js?v=' . filemtime(FCPATH . 'assets/js/products-background.js')), 'attr') ?>" defer></script><?php endif ?>
 <script src="<?= esc(base_url('assets/js/homepage-preview.js?v=' . filemtime(FCPATH . 'assets/js/homepage-preview.js')), 'attr') ?>" defer></script>

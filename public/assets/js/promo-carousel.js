@@ -5,12 +5,14 @@ document.querySelectorAll('[data-promo-carousel]').forEach(carousel => {
     const pause = carousel.querySelector('[data-carousel-pause]');
     const status = carousel.querySelector('[data-carousel-status]');
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let current = 0, timer, hovered = false, focused = false, paused = motion.matches, start;
+    let current = 0, timer, hovered = false, touched = false, focused = false, paused = motion.matches, start;
     const autoplay = carousel.dataset.autoplay === '1' && slides.length > 1;
+    const interval = Math.min(15000, Math.max(3000, Number(carousel.dataset.interval) || 5000));
+    const playText = () => window.jmPlaySlideText?.(slides[current], interval);
     const schedule = () => {
         clearTimeout(timer);
-        if (autoplay && !paused && !hovered && !focused && !motion.matches && !document.hidden) {
-            timer = setTimeout(() => show(current + 1, false), Math.max(5000, Number(carousel.dataset.interval) || 7000));
+        if (autoplay && !paused && !hovered && !touched && !focused && !motion.matches && !document.hidden) {
+            timer = setTimeout(() => show(current + 1, false), interval);
         }
     };
     const show = (index, announce = true) => {
@@ -20,7 +22,7 @@ document.querySelectorAll('[data-promo-carousel]').forEach(carousel => {
         dots.forEach((dot, i) => { if (i === current) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current'); });
         if (transferFocus) slides[current].querySelector('a')?.focus({preventScroll: true});
         if (announce) status.textContent = `Slide ${current + 1} dari ${slides.length}`;
-        schedule();
+        playText(); schedule();
     };
     carousel.querySelectorAll('.promo-carousel-media img').forEach(image => {
         const fallback = () => { image.closest('figure').hidden = true; image.closest('[data-carousel-slide]').classList.remove('has-main-image'); };
@@ -32,6 +34,7 @@ document.querySelectorAll('[data-promo-carousel]').forEach(carousel => {
         image.addEventListener('error', fallback);
         if (image.complete && image.naturalWidth === 0) fallback();
     });
+    playText();
     if (slides.length < 2) return;
     carousel.dataset.ready = 'true';
     controls.hidden = false;
@@ -52,11 +55,15 @@ document.querySelectorAll('[data-promo-carousel]').forEach(carousel => {
     const updatePause = () => { pause.textContent = motion.matches ? 'Putar otomatis nonaktif' : paused ? 'Putar otomatis' : 'Jeda otomatis'; pause.disabled = motion.matches; pause.setAttribute('aria-pressed', String(paused || motion.matches)); };
     pause.hidden = !autoplay;
     pause.addEventListener('click', () => { paused = !paused; updatePause(); schedule(); });
-    carousel.addEventListener('mouseenter', () => { hovered = true; schedule(); });
-    carousel.addEventListener('mouseleave', () => { hovered = false; schedule(); });
-    carousel.addEventListener('focusin', () => { focused = true; schedule(); });
-    carousel.addEventListener('focusout', () => { queueMicrotask(() => { focused = carousel.contains(document.activeElement); schedule(); }); });
-    motion.addEventListener('change', () => { if (motion.matches) paused = true; updatePause(); schedule(); });
+    // Only a real mouse hovers: taps also emit mouseenter, but never a matching mouseleave.
+    carousel.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') { hovered = true; schedule(); } });
+    carousel.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') { hovered = false; schedule(); } });
+    carousel.addEventListener('touchstart', () => { touched = true; schedule(); }, {passive: true});
+    ['touchend', 'touchcancel'].forEach(name => carousel.addEventListener(name, event => { touched = event.touches.length > 0; schedule(); }));
+    // Keyboard focus pauses; a clicked or tapped arrow must not keep the carousel stopped.
+    carousel.addEventListener('focusin', event => { focused = event.target.matches(':focus-visible'); schedule(); });
+    carousel.addEventListener('focusout', () => { queueMicrotask(() => { focused = carousel.contains(document.activeElement) && document.activeElement.matches(':focus-visible'); schedule(); }); });
+    motion.addEventListener('change', () => { if (motion.matches) paused = true; updatePause(); playText(); schedule(); });
     document.addEventListener('visibilitychange', schedule);
     updatePause(); schedule();
 });

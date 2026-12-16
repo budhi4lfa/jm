@@ -241,3 +241,4 @@
 .about-color-inputs input[type="color"] { width: 52px; height: 46px; padding: .2rem; border: 1px solid #cbd2df; border-radius: .5rem; background: #fff; flex-shrink: 0; }
 [data-about-editor] [hidden] { display: none; }
 [data-carousel-editor] [hidden] { display: none; }
+.admin-text-button { display: block; border: 0; background: none; padding: .55rem 0; min-height: 44px; color: var(--jm-red-dark); font: inherit; font-weight: 690; text-decoration: underline; text-underline-offset: .18em; }

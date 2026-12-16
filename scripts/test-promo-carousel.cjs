@@ -3,20 +3,21 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('public/assets/js/promo-carousel.js', 'utf8');
-function setup({count = 3, autoplay = false, reduced = false} = {}) {
+function setup({count = 3, autoplay = false, reduced = false, interval = 5000} = {}) {
     const eventNode = () => ({listeners: {}, hidden: false, attributes: {}, dataset: {},
+        matches() { return true; },
         addEventListener(name, fn) { (this.listeners[name] ??= []).push(fn); },
         emit(name, data = {}) { for (const fn of this.listeners[name] ?? []) fn(data); },
         setAttribute(k, v) { this.attributes[k] = v; }, removeAttribute(k) { delete this.attributes[k]; }});
     const document = eventNode(); document.hidden = false; document.activeElement = null;
     const slides = Array.from({length: count}, (_, index) => {
         const slide = eventNode(); slide.hidden = index !== 0;
-        slide.anchor = {focus(options) { document.activeElement = this; this.focusOptions = options; }};
+        slide.anchor = {matches: () => true, focus(options) { document.activeElement = this; this.focusOptions = options; }};
         slide.contains = element => element === slide.anchor;
         slide.querySelector = () => slide.anchor;
         return slide;
     });
-    const root = eventNode(); root.dataset = {autoplay: autoplay ? '1' : '0', interval: '5000'};
+    const root = eventNode(); root.dataset = {autoplay: autoplay ? '1' : '0', interval: String(interval)};
     const selectors = Object.fromEntries(['controls', 'prev', 'next', 'pause', 'status'].map(key => [`[data-carousel-${key}]`, eventNode()]));
     selectors['[data-carousel-controls]'].hidden = true;
     const dots = slides.map(() => eventNode());
@@ -60,9 +61,13 @@ ui = setup({count: 1, autoplay: true}); assert.equal(ui.selectors['[data-carouse
 ui = setup({autoplay: true}); assert.equal(ui.timers.size, 1); assert.equal([...ui.timers.values()][0].delay, 5000);
 ui.tick(); assert.equal(ui.current(), 1);
 assert.equal(ui.selectors['[data-carousel-status]'].textContent, undefined, 'autoplay does not repeatedly announce');
-ui.root.emit('mouseenter'); assert.equal(ui.timers.size, 0, 'pause on hover');
-ui.root.emit('mouseleave'); assert.equal(ui.timers.size, 1);
-ui.document.activeElement = ui.slides[1].anchor; ui.root.emit('focusin'); assert.equal(ui.timers.size, 0, 'pause on focus');
+ui.root.emit('pointerenter', {pointerType: 'mouse'}); assert.equal(ui.timers.size, 0, 'pause on hover');
+ui.root.emit('pointerleave', {pointerType: 'mouse'}); assert.equal(ui.timers.size, 1);
+ui.root.emit('touchstart', {touches: [{}]}); assert.equal(ui.timers.size, 0, 'pause while touched');
+ui.root.emit('touchend', {touches: []}); assert.equal(ui.timers.size, 1, 'resume after touch');
+ui.root.emit('pointerenter', {pointerType: 'touch'}); assert.equal(ui.timers.size, 1, 'a tap is not a hover');
+ui.root.emit('focusin', {target: {matches: () => false}}); assert.equal(ui.timers.size, 1, 'a tapped button does not stop autoplay');
+ui.document.activeElement = ui.slides[1].anchor; ui.root.emit('focusin', {target: ui.slides[1].anchor}); assert.equal(ui.timers.size, 0, 'pause on focus');
 ui.document.activeElement = null; ui.root.emit('focusout'); assert.equal(ui.timers.size, 1);
 ui.selectors['[data-carousel-pause]'].emit('click'); assert.equal(ui.timers.size, 0, 'manual pause');
 ui.selectors['[data-carousel-pause]'].emit('click'); assert.equal(ui.timers.size, 1, 'manual resume');
@@ -70,5 +75,8 @@ ui.document.hidden = true; ui.document.emit('visibilitychange'); assert.equal(ui
 ui.document.hidden = false; ui.document.emit('visibilitychange'); assert.equal(ui.timers.size, 1);
 ui.motion.matches = true; ui.motion.emit('change'); assert.equal(ui.timers.size, 0, 'reduced motion stops rotation');
 assert.equal(ui.selectors['[data-carousel-pause]'].disabled, true);
+for (const [interval, delay] of [[3000, 3000], [15000, 15000], [1000, 3000], [60000, 15000], ['x', 5000]]) {
+    ui = setup({autoplay: true, interval}); assert.equal([...ui.timers.values()][0].delay, delay, 'configured duration');
+}
 ui = setup({autoplay: true, reduced: true}); assert.equal(ui.timers.size, 0, 'reduced motion at startup');
 console.log('PASS: carousel arrows, indicators, keyboard/focus, swipe thresholds/cancellation, single slide, autoplay/pause/hover/focus/background tab and reduced motion.');

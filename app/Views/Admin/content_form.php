@@ -30,7 +30,7 @@ if ($heroEditor) {
 <?php if ($livePreviewEditor): ?><div class="homepage-editor"><?php elseif ($resource === 'promo'): ?><div class="promo-editor"><?php endif ?>
 <section class="admin-panel">
     <?php if ($heroEditor): ?><h2>Banner Utama Beranda</h2><?php endif ?>
-    <?php if ($resource === 'pengaturan-carousel'): ?><p class="admin-muted">Putar otomatis nonaktif secara bawaan. Pilih jeda 5–30 detik. Pengunjung dapat menjeda; putaran berhenti saat pointer atau fokus berada pada carousel, tab tidak terlihat, atau reduced motion aktif.</p><?php endif ?>
+    <?php if ($resource === 'pengaturan-carousel'): ?><p class="admin-muted">Berlaku untuk seluruh slide di halaman Promo. Durasi per slide 3–15 detik. Geser otomatis berhenti sementara saat kursor berada di atas carousel, saat disentuh di ponsel, atau saat pengunjung menekan tombol jeda. Pengunjung yang mengaktifkan “kurangi gerakan” di perangkatnya tidak melihat geser otomatis maupun animasi teks.</p><?php endif ?>
     <p class="admin-muted">Kolom bertanda * wajib diisi. Pengaturan opsional boleh dikosongkan.</p>
     <?php if ($errors !== []): ?><div class="admin-error" role="alert"><strong>Periksa data berikut:</strong><ul><?php foreach ($errors as $error): ?><li><?= esc($error) ?></li><?php endforeach ?></ul><p>Pilih ulang berkas gambar bila ada unggahan.</p></div><?php endif ?>
     <form method="post" enctype="multipart/form-data" action="<?= esc(site_url($formAction), 'attr') ?>" class="admin-edit-form" data-admin-submit<?= $livePreviewEditor ? ' data-home-editor' : '' ?><?= $resource === 'promo' ? ' data-promo-editor' : '' ?><?= $resource === 'latar-produk' ? ' data-products-background-editor' : '' ?><?= $resource === 'tentang' ? ' data-about-editor data-preview-image-field="hero_background_key"' : '' ?><?= $resource === 'banner-promo' ? ' data-carousel-editor' : '' ?>>
@@ -72,7 +72,7 @@ if ($heroEditor) {
                         <select class="form-select" name="icon_name" id="icon_name"><?php foreach ($icons as $icon => $caption): ?><option value="<?= esc($icon, 'attr') ?>"<?= $value === $icon ? ' selected' : '' ?>><?= esc($caption) ?></option><?php endforeach ?></select>
                     <?php else: ?>
                         <?php preg_match('/max_length\[(\d+)\]/', $rule, $max); ?>
-                        <input class="form-control" type="<?= esc($type, 'attr') ?>" id="<?= esc($key, 'attr') ?>" name="<?= esc($key, 'attr') ?>" value="<?= esc((string) $value, 'attr') ?>"<?= $required ?><?= isset($max[1]) ? ' maxlength="' . (int) $max[1] . '"' : '' ?><?= $type === 'number' ? ' min="0" max="99999" step="1"' : '' ?>>
+                        <input class="form-control" type="<?= esc($type, 'attr') ?>" id="<?= esc($key, 'attr') ?>" name="<?= esc($key, 'attr') ?>" value="<?= esc((string) $value, 'attr') ?>"<?= $required ?><?= isset($max[1]) ? ' maxlength="' . (int) $max[1] . '"' : '' ?><?= $type === 'number' ? ($key === 'interval_seconds' ? ' min="3" max="15" step="1"' : ' min="0" max="99999" step="1"') : '' ?>>
                     <?php endif ?>
                     <?php if ($key === 'item_key'): ?><small class="admin-muted">Gunakan main untuk hero dan CTA. Keunggulan memakai kunci unik, contoh pelayanan.</small><?php endif ?>
                     <?php if ($key === 'cta_url'): ?><small class="admin-muted">Halaman yang dibuka saat tombol diklik. Isi /promo untuk Promo atau /layanan#form-pengajuan untuk formulir vendor. Isi juga teks tombol di atas.</small><?php endif ?>

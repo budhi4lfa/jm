@@ -10,7 +10,7 @@ $homepageList = in_array($resource, ['homepage', 'kategori', 'produk'], true);
 <?php if ($homepageList): ?><?= $this->include('Admin/Components/homepage_tabs') ?><?php endif ?>
 <?php if ($resource === 'cabang'): ?><?= $this->include('Admin/Components/about_tabs') ?><?php endif ?>
 <?php if (in_array($resource, ['promo', 'banner-promo'], true)): ?><?= $this->include('Admin/Components/promo_tabs') ?><?php endif ?>
-<?php if ($resource === 'banner-promo'): ?><p class="admin-muted">Atur banner paling atas halaman Promo. Urutan terkecil tampil lebih dahulu. Slide tanpa gambar tetap tampil rapi menggunakan teks dan background.</p><p><a class="btn jm-btn jm-btn-secondary" href="<?= esc(site_url('admin/promo/banner-carousel/pengaturan'), 'attr') ?>">Atur putar otomatis</a> <a class="text-link" href="<?= esc(site_url('promo'), 'attr') ?>">Lihat halaman Promo ↗</a></p><?php endif ?>
+<?php if ($resource === 'banner-promo'): ?><p class="admin-muted">Atur banner paling atas halaman Promo. Urutan terkecil tampil lebih dahulu. Slide tanpa gambar tetap tampil rapi menggunakan teks dan background.</p><p><a class="btn jm-btn jm-btn-secondary" href="<?= esc(site_url('admin/promo/banner-carousel/pengaturan'), 'attr') ?>">Atur geser otomatis</a> <a class="text-link" href="<?= esc(site_url('promo'), 'attr') ?>">Lihat halaman Promo ↗</a></p><?php endif ?>
 <?php if ($homepageList || $resource === 'layanan'): ?><div class="homepage-editor"><?php endif ?>
 <section class="admin-panel">
     <?php if ($resource === 'layanan'): ?>

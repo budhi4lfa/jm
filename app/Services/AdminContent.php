@@ -14,6 +14,7 @@ class AdminContent extends AdminWrite
         helper('public_site');
         $definition = AdminContentModel::definition($resource);
         if ($resource === 'banner-promo') {
+            $input['text_animation'] ??= $old['text_animation'] ?? 'none';
             foreach (['gradient_start', 'gradient_end'] as $key) {
                 $color = $input[$key] ?? '';
                 $input[$key] = is_string($color) && preg_match('/\A#[0-9a-fA-F]{6}\z/', trim($color)) ? strtolower(trim($color)) : '';

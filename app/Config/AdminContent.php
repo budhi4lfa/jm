@@ -34,12 +34,13 @@ class AdminContent extends BaseConfig
     // Label, input type, validation rules. Only these fields reach the database.
     public const RESOURCES = [
         'pengaturan-carousel' => ['table' => 'promo_carousel_settings', 'label' => 'Pengaturan Carousel', 'name' => 'autoplay', 'fields' => [
-            'autoplay' => ['Putar slide otomatis', 'checkbox', 'required|in_list[0,1]'],
-            'interval_seconds' => ['Jeda antar-slide (detik)', 'number', 'required|integer|greater_than_equal_to[5]|less_than_equal_to[30]'],
+            'autoplay' => ['Geser otomatis', 'checkbox', 'required|in_list[0,1]'],
+            'interval_seconds' => ['Durasi per slide (detik)', 'number', 'required|integer|greater_than_equal_to[3]|less_than_equal_to[15]'],
         ]],
         'banner-promo' => ['table' => 'promo_slides', 'label' => 'Banner Carousel', 'name' => 'title', 'fields' => [
             'title' => ['Judul slide', 'text', 'required|max_length[180]'],
             'description' => ['Deskripsi singkat', 'textarea', 'permit_empty|max_length[12000]'],
+            'text_animation' => ['Animasi teks', 'text', 'required|in_list[none,fade-up,words,blur,typewriter,marker]'],
             'image_key' => ['Gambar utama', 'image', ''],
             'image_alt' => ['Teks alternatif gambar', 'text', 'permit_empty|max_length[255]'],
             'background_mode' => ['Background slide', 'text', 'required|in_list[auto,gradient,photo]'],

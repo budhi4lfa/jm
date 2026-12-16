@@ -41,7 +41,7 @@ try {
     $check($db->fieldExists('record_version', 'admins'), 'record versions');
     $check($db->fieldExists('hero_background_mode', 'company_profiles') && $db->fieldExists('hero_background_key', 'company_profiles'), 'about hero background columns');
     $check($db->tableExists('promo_slides') && $db->tableExists('promo_carousel_settings'), 'promo carousel tables');
-    $check((int) $db->table('promo_carousel_settings')->where('id', 1)->get()->getRowArray()['autoplay'] === 0, 'autoplay disabled by default');
+    $check((int) $db->table('promo_carousel_settings')->where('id', 1)->get()->getRowArray()['autoplay'] === 1, 'autoplay enabled by default');
     $productsBackground = $db->table('homepage_product_backgrounds')->where('id', 1)->get()->getRowArray();
     $check($productsBackground !== null && $productsBackground['background_mode'] === 'auto' && $productsBackground['image_key'] === null, 'default singleton products section background');
     $seed = new \App\Database\Seeds\ContentSeeder($config, $db);

@@ -563,6 +563,8 @@ def carousel_journey():
     assert post(settings_path, form(settings_path) | {'record_version': '1', 'autoplay': '1', 'interval_seconds': '5'})[0] == 200
     assert b'data-autoplay="1" data-interval="5000"' in request('promo', opener=anonymous)[1]
     assert post(settings_path, form(settings_path) | {'record_version': '2', 'autoplay': '1', 'interval_seconds': '2'})[0] == 422
+    assert post(edit_path, form(edit_path) | chosen | {'record_version': str(database_row('SELECT record_version FROM db_promo_slides WHERE id=?', (row['id'],))[0]), 'text_animation': 'marker'})[0] == 200
+    assert b'data-text-animation="marker"' in request('promo', opener=anonymous)[1]
     assert post(path + '/tambah', defaults)[0] == 403
     for role in ['reviewer', 'content_editor']:
         actor = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))

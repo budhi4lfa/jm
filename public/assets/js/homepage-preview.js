@@ -13,6 +13,7 @@ if (preview) {
     let changed = false;
     let objectUrl;
     let carouselUrls = {};
+    let animateText = true;
     let heightObserver;
 
     function categoryImageFallbacks() {
@@ -76,6 +77,10 @@ if (preview) {
             if (image) { image.hidden = false; image.src = objectUrl; }
         }
         categoryImageFallbacks();
+        if (editor?.hasAttribute('data-carousel-editor')) {
+            const slide = frame.contentDocument?.querySelector('.promo-carousel:not([data-text-still]) [data-carousel-slide]');
+            if (slide) window.jmPlaySlideText?.(slide);
+        }
         if (preview.dataset.previewSection) {
             frame.contentDocument?.fonts.ready.then(fit);
             frame.contentDocument?.querySelectorAll('img').forEach(image => image.addEventListener('load', fit, {once: true}));
@@ -111,6 +116,9 @@ if (preview) {
                 const input = editor.elements.namedItem(key);
                 if (!input.disabled && input.validity.valid && input.files[0]) { carouselFiles[key] = input.files[0]; fields.set(`preview_${key}`, '1'); }
             }
+            // Typing in other fields must not replay the text animation.
+            if (carouselEditor && animateText) fields.set('preview_animate', '1');
+            animateText = false;
             label.textContent = 'Memperbarui…';
             pending = (async () => {
                 try {
@@ -141,6 +149,11 @@ if (preview) {
             clearTimeout(timer);
             timer = setTimeout(renderPreview, 280);
         };
+        if (carouselEditor) {
+            animateText = false;
+            editor.elements.namedItem('text_animation').addEventListener('change', () => { animateText = true; });
+            editor.querySelector('[data-animation-replay]').addEventListener('click', () => { animateText = true; queuePreview(); });
+        }
         editor.addEventListener('input', queuePreview);
         if (editor.hasAttribute('data-products-background-editor') || editor.hasAttribute('data-about-editor') || carouselEditor) editor.addEventListener('change', queuePreview);
         // Wait for token rotation before saving or logging out.

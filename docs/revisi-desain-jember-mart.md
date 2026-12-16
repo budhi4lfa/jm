@@ -404,3 +404,9 @@ Perubahan hanya pada kartu/grid dan aset pendukungnya. Background seluruh bagian
 Foto produk **Mie goreng** pada database asli masih berupa tangkapan layar informasi kontak/footer perusahaan. Berkas ini tetap dipertahankan sesuai permintaan. Admin perlu menggantinya dengan foto produk yang benar melalui **Homepage → Produk Unggulan** (`/admin/homepage/produk`). Tidak ada penggantian otomatis atau informasi produk baru yang dikarang.
 
 File yang diubah/ditambahkan: `app/Views/Public/home.php` (grid/partial kartu), `app/Views/Public/Components/product_card.php` (baru), `app/Views/Layouts/public.php` (aset kartu berversi), `public/assets/css/product-cards.css` (baru), `public/assets/js/product-cards.js` (baru), `public/assets/js/homepage-preview.js` (fallback foto kartu dalam preview), serta dokumen ini. Background Produk, kategori, Promo, carousel, Layanan, Panduan, Maps, navigasi, footer, dan alur vendor tidak diubah.
+
+## Animasi teks dan geser otomatis carousel Promo — 17 Desember 2026
+
+Setiap slide memiliki pilihan **Animasi teks** (tanpa animasi, fade up, word stagger, blur in, typewriter, marker highlight) untuk judul dan deskripsi. Animasi diputar setiap kali slide tampil. **Atur geser otomatis** berlaku untuk seluruh carousel: aktif/nonaktif dan durasi 3–15 detik, bawaan aktif 5 detik (menggantikan bawaan lama nonaktif 5–30 detik). Geser otomatis berhenti sementara saat kursor di atas carousel, saat disentuh, saat fokus keyboard berada di dalamnya, dan saat tab tidak terlihat. Reduced motion mematikan animasi dan geser otomatis.
+
+Migration `2026-12-17-090001_AddPromoSlideTextAnimation` menambah kolom `promo_slides.text_animation` (bawaan `none`) dan menerapkan bawaan baru pada `promo_carousel_settings` hanya jika admin belum pernah menyimpannya. Pratinjau admin memutar animasi saat pilihannya diganti atau tombol **Putar ulang di pratinjau** ditekan, bukan setiap kali mengetik.

@@ -109,7 +109,8 @@ class Content extends Manage
                 $slide[$resolved] = site_url('admin/promo/banner-carousel/gambar/' . $id . '/' . $field);
             }
         }
-        $html = view('Admin/carousel_preview_document', ['slides' => [$slide], 'promos' => model(PublicContentModel::class)->promos(), 'carouselSettings' => []], ['saveData' => false]);
+        $html = view('Admin/carousel_preview_document', ['slides' => [$slide], 'promos' => model(PublicContentModel::class)->promos(), 'carouselSettings' => [],
+            'textStill' => $this->request->is('post') && $this->request->getPost('preview_animate') !== '1'], ['saveData' => false]);
         return $this->request->is('post') ? $this->response->setJSON(['html' => $html, 'token' => csrf_hash()]) : $this->response->setBody($html);
     }
 

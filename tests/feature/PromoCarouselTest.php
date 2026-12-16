@@ -75,12 +75,11 @@ final class PromoCarouselTest extends CIUnitTestCase
         $this->assertSame([], $errors); $this->assertNull($data['gradient_start']); $this->assertNull($data['promo_id']);
         $this->assertSame('auto', jm_carousel_background($data)['mode']);
         $this->assertSame('auto', jm_carousel_background(['background_mode' => 'photo', 'background_key' => 'missing.png'])['mode']);
-        foreach (['4', '31'] as $interval) { [, $errors] = $service->validate('pengaturan-carousel', ['autoplay' => '1', 'interval_seconds' => $interval], null); $this->assertArrayHasKey('interval_seconds', $errors); }
+        foreach (['2', '16', '4.5', ''] as $interval) { [, $errors] = $service->validate('pengaturan-carousel', ['autoplay' => '1', 'interval_seconds' => $interval], null); $this->assertArrayHasKey('interval_seconds', $errors); }
     }
     public function testOrderingFallbackAndInternalPromoLink(): void
     {
         $service = new AdminContent($this->db);
-        $this->assertSame(0, (int) (new PublicContentModel($this->db))->carouselSettings()['autoplay']);
         $this->get('promo')->assertStatus(200);
         foreach ([['title' => 'Second', 'display_order' => '2'], ['title' => 'First', 'display_order' => '1'], ['title' => 'Hidden', 'is_active' => '0']] as $row) {
             [$data] = $service->validate('banner-promo', $this->fields($row), null); $service->save('banner-promo', $data, null, 1, $this->admins['super_admin']);
@@ -93,6 +92,60 @@ final class PromoCarouselTest extends CIUnitTestCase
         $this->assertStringContainsString('href="' . site_url('promo/target') . '"', $this->get('promo')->getBody());
         $this->db->table('promos')->where('id', $promo)->delete();
         $html = $this->get('promo')->getBody(); $this->assertStringNotContainsString('href="' . site_url('promo/target') . '"', $html); $this->assertStringContainsString('href="#promo-aktif">Jelajahi', $html);
+    }
+    public function testAutoplayDefaultsAndSettingsPermissions(): void
+    {
+        $path = 'admin/promo/banner-carousel/pengaturan';
+        $this->assertStringContainsString('data-autoplay="1" data-interval="5000"', $this->get('promo')->getBody());
+        $fields = ['autoplay' => '1', 'interval_seconds' => '8', 'record_version' => '1'];
+        $this->send('reviewer', $path, $fields)->assertStatus(403);
+        foreach (['2', '16'] as $interval) $this->send('content_editor', $path, ['interval_seconds' => $interval] + $fields)->assertStatus(422);
+        $this->send('content_editor', $path, $fields)->assertStatus(303);
+        $this->assertStringContainsString('data-autoplay="1" data-interval="8000"', $this->get('promo')->getBody());
+        $this->send('super_admin', $path, $fields)->assertStatus(422); // stale version
+        $this->send('super_admin', $path, ['interval_seconds' => '3', 'record_version' => '2'])->assertStatus(303); // unchecked box is not posted
+        $this->assertStringContainsString('data-autoplay="0" data-interval="3000"', $this->get('promo')->getBody());
+        $this->assertSame(2, $this->db->table('admin_activity_logs')->where('entity_type', 'promo_carousel_settings')->countAllResults());
+        $hash = csrf_hash();
+        $this->expectException(\CodeIgniter\Security\Exceptions\SecurityException::class);
+        $this->withSession([csrf_token() => $hash, 'jembermart_admin_auth' => ['id' => $this->admins['super_admin'], 'version' => 1, 'last_activity' => time(), 'expires' => time() + 3600]])->post($path, $fields);
+    }
+    public function testTextAnimationIsValidatedSavedAndRendered(): void
+    {
+        $path = 'admin/promo/banner-carousel';
+        foreach (['wrong', '', 'fade-up" onload="x'] as $invalid) $this->send('content_editor', $path . '/tambah', $this->fields(['text_animation' => $invalid]))->assertStatus(422);
+        $this->assertSame(0, $this->db->table('promo_slides')->countAllResults());
+        $this->send('content_editor', $path . '/tambah', $this->fields())->assertStatus(303);
+        $row = $this->slide(); $this->assertSame('none', $row['text_animation']);
+        foreach (['fade-up', 'words', 'blur', 'typewriter', 'marker', 'none'] as $index => $animation) {
+            $this->send('content_editor', $path . '/edit/' . $row['id'], $this->fields(['title' => 'Harga <b>hemat</b>', 'text_animation' => $animation, 'record_version' => (string) ($index + 1)]))->assertStatus(303);
+            $html = $this->get('promo')->getBody();
+            $this->assertStringContainsString('data-text-animation="' . $animation . '"', $html);
+            $this->assertStringContainsString('Harga &lt;b&gt;hemat&lt;/b&gt;', $html);
+            $this->assertSame($animation === 'marker', str_contains($html, '<span class="promo-marker">'));
+        }
+        // A form without the field keeps the saved choice.
+        $this->db->table('promo_slides')->where('id', $row['id'])->update(['text_animation' => 'blur']);
+        $this->send('content_editor', $path . '/edit/' . $row['id'], $this->fields(['record_version' => '7']))->assertStatus(303);
+        $this->assertSame('blur', $this->slide()['text_animation']);
+        foreach (['1' => false, '0' => true] as $animate => $still) {
+            $preview = $this->send('content_editor', $path . '/preview/' . $row['id'], $this->fields(['text_animation' => 'words', 'preview_animate' => (string) $animate]));
+            $html = json_decode($preview->getJSON(), true)['html'];
+            $this->assertStringContainsString('data-text-animation="words"', $html);
+            $this->assertSame($still, str_contains($html, 'data-text-still'));
+        }
+        $this->assertSame('blur', $this->slide()['text_animation']);
+    }
+    public function testAnimationMigrationKeepsSlidesAndSavedSettings(): void
+    {
+        $service = new AdminContent($this->db);
+        [$data] = $service->validate('banner-promo', $this->fields(['title' => 'Tetap ada']), null); $service->save('banner-promo', $data, null, 1, $this->admins['super_admin']);
+        $this->db->table('promo_carousel_settings')->where('id', 1)->update(['autoplay' => 0, 'interval_seconds' => 9, 'record_version' => 2]);
+        $before = $this->slide();
+        $migration = new \App\Database\Migrations\AddPromoSlideTextAnimation(\Config\Database::forge('tests')); $migration->down(); $migration->up();
+        $this->assertEquals($before, $this->slide());
+        $settings = $this->db->table('promo_carousel_settings')->get()->getRowArray();
+        $this->assertSame([0, 9], [(int) $settings['autoplay'], (int) $settings['interval_seconds']]);
     }
     public function testMigrationCopiesExistingHeroWithoutChangingOldTables(): void
     {

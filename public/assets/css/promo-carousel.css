@@ -36,3 +36,26 @@
     .promo-carousel-controls { gap: .5rem; padding: .6rem .8rem; }
 }
 @media (prefers-reduced-motion: reduce) { .promo-carousel[data-ready] .promo-carousel-slide:not([hidden]) .promo-carousel-copy { animation: none; } }
+/* Text animation per slide. CSS restarts it each time [hidden] is removed. */
+.promo-marker { background: linear-gradient(#f93650, #f93650) 0 62% / 100% 74% no-repeat; padding-right: .12em; }
+.promo-typed.is-typing { box-shadow: .07em 0 0 currentColor; }
+.promo-untyped { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+    .promo-carousel:not([data-text-still]) .promo-carousel-slide:not([hidden]) {
+        &[data-text-animation="fade-up"] :is(.promo-carousel-title, .promo-carousel-description) { animation: promo-text-up 650ms cubic-bezier(.2, .7, .2, 1) both; }
+        &[data-text-animation="blur"] :is(.promo-carousel-title, .promo-carousel-description) { animation: promo-text-blur 800ms ease-out both; }
+        &[data-text-animation="marker"] .promo-marker { animation: promo-marker-sweep 800ms cubic-bezier(.6, 0, .2, 1) 250ms both; }
+        &[data-text-animation="marker"] .promo-carousel-description { animation: promo-text-fade 500ms ease-out both; }
+        &[data-text-animation] .promo-carousel-description { animation-delay: 180ms; }
+        &[data-text-animation="marker"] .promo-carousel-description { animation-delay: 650ms; }
+        & .promo-word { display: inline-block; max-width: 100%; animation: promo-text-up 450ms cubic-bezier(.2, .7, .2, 1) var(--word-delay, 0ms) both; }
+    }
+}
+/* Hold the text back until the script splits it, but reveal it if the script never runs. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .promo-carousel-slide:is([data-text-animation="words"], [data-text-animation="typewriter"]):not([data-text-ready]) :is(.promo-carousel-title, .promo-carousel-description) { animation: promo-text-fade 1ms 3s both; }
+}
+@keyframes promo-text-up { from { opacity: 0; transform: translateY(.6em); } }
+@keyframes promo-text-blur { from { opacity: 0; filter: blur(12px); } }
+@keyframes promo-text-fade { from { opacity: 0; } }
+@keyframes promo-marker-sweep { from { background-size: 0 74%; } }
