@@ -77,7 +77,8 @@ class Filters extends BaseFilters
     public array $globals = [
         'before' => [
             // 'honeypot',
-            'csrf',
+            // Public photos are GET only; skipping CSRF there avoids starting a session per photo.
+            'csrf' => ['except' => ['media/*']],
             // 'invalidchars',
         ],
         'after' => [
