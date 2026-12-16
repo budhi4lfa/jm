@@ -85,7 +85,9 @@ final class PromoCarouselTest extends CIUnitTestCase
             [$data] = $service->validate('banner-promo', $this->fields($row), null); $service->save('banner-promo', $data, null, 1, $this->admins['super_admin']);
         }
         $model = new PublicContentModel($this->db); $this->assertSame(['First', 'Second'], array_column($model->promoSlides(), 'title'));
-        $html = $this->get('promo')->getBody(); $this->assertStringContainsString('hidden inert', $html); $this->assertStringNotContainsString('>Hidden<', $html);
+        $html = $this->get('promo')->getBody(); $this->assertStringContainsString('hidden inert', $html); $this->assertStringContainsString('data-carousel-index="1"', $html);
+        foreach (['data-carousel-prev', 'data-carousel-next', 'data-carousel-pause'] as $removed) $this->assertStringNotContainsString($removed, $html);
+        $this->assertStringNotContainsString('>Hidden<', $html);
         $now = gmdate('Y-m-d H:i:s');
         $this->db->table('promos')->insert(['title' => 'Target', 'slug' => 'target', 'description' => 'Uji', 'banner_key' => 'missing.png', 'starts_at' => '2020-01-01 00:00:00', 'ends_at' => '2099-01-01 00:00:00', 'is_active' => 1, 'created_at' => $now, 'updated_at' => $now]); $promo = $this->db->insertID();
         $this->db->table('promo_slides')->where('title', 'First')->update(['button_target' => 'promo', 'promo_id' => $promo, 'button_label' => 'Lihat penawaran uji']);

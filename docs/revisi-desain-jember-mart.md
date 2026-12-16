@@ -412,3 +412,5 @@ Setiap slide memiliki pilihan **Animasi teks** (tanpa animasi, fade up, word sta
 Migration `2026-12-17-090001_AddPromoSlideTextAnimation` menambah kolom `promo_slides.text_animation` (bawaan `none`) dan menerapkan bawaan baru pada `promo_carousel_settings` hanya jika admin belum pernah menyimpannya. Pratinjau admin memutar animasi saat pilihannya diganti atau tombol **Putar ulang di pratinjau** ditekan, bukan setiap kali mengetik.
 
 Durasi juga dapat diisi per slide (3–15 detik) pada form slide. Jika kosong, slide mengikuti durasi umum di Atur geser otomatis. Migration `2026-12-17-100001_AddPromoSlideDuration` menambah kolom `promo_slides.duration_seconds` yang boleh kosong.
+
+Tombol panah dan tombol putar/jeda otomatis dihapus dari carousel publik. Navigasi manual memakai titik, geser di ponsel, atau panah keyboard.

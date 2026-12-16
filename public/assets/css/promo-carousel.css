@@ -15,15 +15,14 @@
 .promo-carousel-media img { display: block; width: 100%; height: auto; max-height: 340px; object-fit: contain; border-radius: 14px; }
 .promo-carousel-slide[data-text-position="right"].has-main-image .promo-carousel-copy { grid-column: 2; grid-row: 1; }
 .promo-carousel-slide[data-text-position="right"].has-main-image .promo-carousel-media { grid-column: 1; grid-row: 1; }
-.promo-carousel-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .85rem; padding: .85rem 1.25rem; background: #fff; }
-.promo-carousel-arrows, .promo-carousel-dots { display: flex; align-items: center; gap: .5rem; }
+.promo-carousel-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .85rem; padding: .85rem 1.25rem; background: #fff; }
+.promo-carousel-dots { display: flex; align-items: center; gap: .5rem; }
 .promo-carousel-controls button { border: 1px solid #dfe3e9; color: #93132a; background: #fff; border-radius: 10px; min-width: 44px; min-height: 44px; font: inherit; cursor: pointer; }
 .promo-carousel-controls button:hover { background: #fbeef1; border-color: #b91830; }
 .promo-carousel-dots { flex-wrap: wrap; justify-content: center; }
 .promo-carousel-dots button { min-width: 28px; min-height: 44px; border: 0; position: relative; background: transparent; }
 .promo-carousel-dots button::before { content: ""; display: block; width: 8px; height: 8px; border-radius: 50%; margin: auto; background: #8a919f; }
 .promo-carousel-dots button[aria-current]::before { width: 22px; border-radius: 5px; background: #b91830; }
-.promo-carousel-controls .promo-carousel-pause { padding-inline: .85rem; font-size: .85rem; }
 .promo-carousel :is(a, button):focus-visible { outline: 3px solid #b91830; outline-offset: 4px; box-shadow: 0 0 0 6px #fff; }
 .promo-carousel-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .promo-carousel[data-ready] .promo-carousel-slide:not([hidden]) .promo-carousel-copy { animation: promo-slide-enter 220ms ease; }

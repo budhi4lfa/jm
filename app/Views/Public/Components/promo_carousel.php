@@ -37,9 +37,7 @@ $carouselPromos = array_column($promos ?? [], null, 'id');
             <?php endforeach ?>
         </div>
         <div class="promo-carousel-controls" data-carousel-controls hidden>
-            <div class="promo-carousel-arrows"><button type="button" data-carousel-prev aria-label="Slide sebelumnya">←</button><button type="button" data-carousel-next aria-label="Slide berikutnya">→</button></div>
             <div class="promo-carousel-dots" aria-label="Pilih slide"><?php foreach ($carouselSlides as $index => $_): ?><button type="button" data-carousel-index="<?= $index ?>" aria-label="Tampilkan slide <?= $index + 1 ?>"<?= $index === 0 ? ' aria-current="true"' : '' ?>></button><?php endforeach ?></div>
-            <button type="button" class="promo-carousel-pause" data-carousel-pause hidden>Jeda otomatis</button>
             <span class="promo-carousel-status" role="status" aria-live="polite" data-carousel-status></span>
         </div>
     </div>

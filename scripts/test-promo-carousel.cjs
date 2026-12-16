@@ -18,7 +18,7 @@ function setup({count = 3, autoplay = false, reduced = false, interval = 5000} =
         return slide;
     });
     const root = eventNode(); root.dataset = {autoplay: autoplay ? '1' : '0', interval: String(interval)};
-    const selectors = Object.fromEntries(['controls', 'prev', 'next', 'pause', 'status'].map(key => [`[data-carousel-${key}]`, eventNode()]));
+    const selectors = Object.fromEntries(['controls', 'status'].map(key => [`[data-carousel-${key}]`, eventNode()]));
     selectors['[data-carousel-controls]'].hidden = true;
     const dots = slides.map(() => eventNode());
     root.querySelectorAll = selector => selector === '[data-carousel-slide]' ? slides : selector === '[data-carousel-index]' ? dots : [];
@@ -37,12 +37,12 @@ function setup({count = 3, autoplay = false, reduced = false, interval = 5000} =
 let ui = setup();
 assert.equal(ui.selectors['[data-carousel-controls]'].hidden, false);
 assert.equal(ui.timers.size, 0, 'autoplay off by default');
-ui.selectors['[data-carousel-next]'].emit('click'); assert.equal(ui.current(), 1);
+ui.dots[1].emit('click'); assert.equal(ui.current(), 1);
 assert.equal(ui.slides[0].inert, true); assert.equal(ui.slides[1].inert, false);
 assert.equal(ui.dots[1].attributes['aria-current'], 'true');
 ui.dots[2].emit('click'); assert.equal(ui.current(), 2);
-ui.selectors['[data-carousel-next]'].emit('click'); assert.equal(ui.current(), 0, 'wrap next');
-ui.selectors['[data-carousel-prev]'].emit('click'); assert.equal(ui.current(), 2, 'wrap previous');
+ui.root.emit('keydown', {key: 'ArrowRight', preventDefault() {}}); assert.equal(ui.current(), 0, 'wrap next');
+ui.root.emit('keydown', {key: 'ArrowLeft', preventDefault() {}}); assert.equal(ui.current(), 2, 'wrap previous');
 let prevented = false;
 ui.document.activeElement = ui.slides[2].anchor;
 ui.root.emit('keydown', {key: 'ArrowRight', preventDefault() { prevented = true; }});
@@ -69,12 +69,10 @@ ui.root.emit('pointerenter', {pointerType: 'touch'}); assert.equal(ui.timers.siz
 ui.root.emit('focusin', {target: {matches: () => false}}); assert.equal(ui.timers.size, 1, 'a tapped button does not stop autoplay');
 ui.document.activeElement = ui.slides[1].anchor; ui.root.emit('focusin', {target: ui.slides[1].anchor}); assert.equal(ui.timers.size, 0, 'pause on focus');
 ui.document.activeElement = null; ui.root.emit('focusout'); assert.equal(ui.timers.size, 1);
-ui.selectors['[data-carousel-pause]'].emit('click'); assert.equal(ui.timers.size, 0, 'manual pause');
-ui.selectors['[data-carousel-pause]'].emit('click'); assert.equal(ui.timers.size, 1, 'manual resume');
 ui.document.hidden = true; ui.document.emit('visibilitychange'); assert.equal(ui.timers.size, 0, 'background tab paused');
 ui.document.hidden = false; ui.document.emit('visibilitychange'); assert.equal(ui.timers.size, 1);
 ui.motion.matches = true; ui.motion.emit('change'); assert.equal(ui.timers.size, 0, 'reduced motion stops rotation');
-assert.equal(ui.selectors['[data-carousel-pause]'].disabled, true);
+ui.motion.matches = false; ui.motion.emit('change'); assert.equal(ui.timers.size, 1, 'rotation resumes when reduced motion is turned off');
 for (const [interval, delay] of [[3000, 3000], [15000, 15000], [1000, 3000], [60000, 15000], ['x', 5000]]) {
     ui = setup({autoplay: true, interval}); assert.equal([...ui.timers.values()][0].delay, delay, 'configured duration');
 }
@@ -82,4 +80,4 @@ ui = setup({autoplay: true}); ui.slides[1].dataset.duration = '9000';
 ui.tick(); assert.equal([...ui.timers.values()][0].delay, 9000, 'own slide duration');
 ui.tick(); assert.equal([...ui.timers.values()][0].delay, 5000, 'shared duration when the slide has none');
 ui = setup({autoplay: true, reduced: true}); assert.equal(ui.timers.size, 0, 'reduced motion at startup');
-console.log('PASS: carousel arrows, indicators, keyboard/focus, swipe thresholds/cancellation, single slide, autoplay/pause/hover/focus/background tab and reduced motion.');
+console.log('PASS: carousel indicators, keyboard/focus, swipe thresholds/cancellation, single slide, autoplay/hover/focus/background tab and reduced motion.');
