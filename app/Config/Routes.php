@@ -36,6 +36,7 @@ $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], static functio
         $routes->get('hapus/(:num)', 'VendorManagement::confirm/$1', ['filter' => 'adminAuth:vendor_manage']);
         $routes->post('hapus/(:num)', 'VendorManagement::archive/$1', ['filter' => 'adminAuth:vendor_manage']);
         $routes->post('pulihkan/(:num)', 'VendorManagement::restore/$1', ['filter' => 'adminAuth:vendor_manage']);
+        $routes->post('kode-revisi/(:num)', 'VendorManagement::renewCode/$1', ['filter' => 'adminAuth:vendor_manage']);
         $routes->get('detail/(:num)', 'Vendors::detail/$1', ['as' => 'admin.vendor.detail']);
         $routes->post('detail/(:num)/status', 'Vendors::status/$1');
         $routes->get('detail/(:num)/dokumen/(:num)', 'Vendors::document/$1/$2', ['as' => 'admin.vendor.document']);

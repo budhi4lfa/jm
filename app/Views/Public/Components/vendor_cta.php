@@ -9,7 +9,7 @@
             <?php if ($ctaImage !== null || ! empty($vendorCta['draft_image'])): ?>
                 <img class="vendor-callout-image"<?= $ctaImage !== null ? ' src="' . esc($ctaImage, 'attr') . '"' : '' ?> alt="" loading="lazy"<?= ! empty($vendorCta['draft_image']) ? ' data-draft-image' : '' ?>>
             <?php endif ?>
-            <a class="btn jm-btn jm-btn-white" href="<?= esc(jm_cta_url($vendorCta['cta_url'] ?? null) ?? url_to('public.vendor'), 'attr') ?>"><?= esc($vendorCta['cta_label'] ?? 'Informasi pengajuan') ?> <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            <a class="btn jm-btn jm-btn-white" href="<?= esc(jm_cta_url($vendorCta['cta_url'] ?? null) ?? url_to('public.vendor'), 'attr') ?>"><?= esc(trim($vendorCta['cta_label'] ?? '') ?: 'Informasi pengajuan') ?> <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
         </div>
     </div>
 </section>

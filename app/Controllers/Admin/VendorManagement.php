@@ -19,7 +19,7 @@ class VendorManagement extends Manage
         foreach ($old['products'] ?? [] as $slot => $product) {
             $products[$slot] = $product;
         }
-        return $this->edit($old, $old['company'] ?? [], $products ?: [[]]);
+        return $this->edit($old, $old['company'] ?? [], $products ?: [[]], (int) ($old['application']['version'] ?? 1));
     }
 
     public function save(string $id = '0'): ResponseInterface
@@ -43,7 +43,7 @@ class VendorManagement extends Manage
             }
         }
         (new VendorFiles(config(VendorPortal::class)))->discardDraft($draft['id']);
-        return $this->edit($old, $draft['company'], $draft['products'], $errors, 422);
+        return $this->edit($old, $draft['company'], $draft['products'], $this->version('version'), $errors, 422);
     }
 
     public function confirm(string $id): ResponseInterface
@@ -61,6 +61,22 @@ class VendorManagement extends Manage
         return $this->archiveAction((int) $id, true);
     }
 
+    public function renewCode(string $id): ResponseInterface
+    {
+        try {
+            $receipt = (new AdminVendorManagement(db_connect()))->renewRevisionCode((int) $id, $this->version('version'), $this->actor());
+            session()->setFlashdata('manual_vendor_receipt', $receipt);
+            session()->setFlashdata('admin_notice', 'Kode revisi baru berhasil dibuat. Kode lama tidak berlaku lagi.');
+        } catch (InvalidArgumentException $error) {
+            session()->setFlashdata('admin_error', $error->getMessage());
+        } catch (Throwable $error) {
+            log_message('error', 'Admin revision code renewal failed ({class}).', ['class' => $error::class]);
+            session()->setFlashdata('admin_error', 'Kode revisi belum dapat dibuat. Coba kembali.');
+        }
+
+        return redirect()->to(url_to('admin.vendor.detail', $id), 303);
+    }
+
     private function archiveAction(int $id, bool $restore): ResponseInterface
     {
         try {
@@ -75,11 +91,13 @@ class VendorManagement extends Manage
         return redirect()->to(url_to('admin.vendors') . ($restore ? '' : '?arsip=1'), 303);
     }
 
-    private function edit(?array $old, array $company, array $products, array $errors = [], int $status = 200): ResponseInterface
+    // $version is the version the admin opened. It is never refreshed on a failed save,
+    // so a second click cannot overwrite changes made by someone else.
+    private function edit(?array $old, array $company, array $products, int $version, array $errors = [], int $status = 200): ResponseInterface
     {
         return $this->render('Admin/vendor_form', [
             'pageTitle' => $old === null ? 'Tambah Pengajuan Vendor' : 'Edit Pengajuan Vendor',
-            'existing' => $old, 'company' => $company, 'products' => $products, 'errors' => $errors,
+            'existing' => $old, 'company' => $company, 'products' => $products, 'version' => $version, 'errors' => $errors,
             'categories' => db_connect()->table('product_categories')->select('id, name, is_active')->orderBy('name')->get()->getResultArray(),
         ], $status);
     }

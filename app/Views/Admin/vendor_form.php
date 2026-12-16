@@ -4,7 +4,7 @@
 <header class="admin-heading"><a class="text-link" href="<?= esc(url_to('admin.vendors'), 'attr') ?>">← Kembali ke pengajuan</a><h1><?= esc($pageTitle) ?></h1><p class="admin-muted">Khusus Super Admin. Data disimpan sebagai pengajuan yang perlu ditinjau. Perubahan data membatalkan keputusan lama dan memulai peninjauan ulang.</p></header>
 <?php if ($errors !== []): ?><div class="admin-error" role="alert"><strong>Periksa data berikut:</strong><ul><?php foreach ($errors as $error): ?><li><?= esc($error) ?></li><?php endforeach ?></ul><p>Jika ada unggahan baru, pilih kembali berkas sebelum menyimpan.</p></div><?php endif ?>
 <form method="post" enctype="multipart/form-data" action="<?= esc(site_url('admin/pengajuan-vendor/' . ($existing === null ? 'tambah' : 'edit/' . $existing['application']['id'])), 'attr') ?>" class="admin-edit-form" data-admin-submit data-vendor-admin-form>
-    <?= csrf_field() ?><input type="hidden" name="version" value="<?= (int) ($existing['application']['version'] ?? 1) ?>">
+    <?= csrf_field() ?><input type="hidden" name="version" value="<?= (int) $version ?>">
     <section class="admin-panel"><h2>1. Identitas perusahaan</h2><p class="admin-muted">Kolom bertanda * wajib diisi. Gunakan email vendor yang benar untuk akses Cek Status.</p><div class="admin-form-grid">
     <?php foreach (VendorForm::COMPANY_FIELDS as $key => $field): [$label, $max] = $field; $required = ($field[2] ?? true) ? ' required' : ''; $type = $field[3] ?? 'text'; ?>
         <div class="admin-field<?= $type === 'textarea' ? ' admin-span' : '' ?>"><label for="company-<?= esc($key, 'attr') ?>"><?= esc($label) ?><?= $required ? ' *' : '' ?></label>

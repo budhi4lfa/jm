@@ -138,6 +138,26 @@ class VendorFiles
         $this->discardDirectory('vendor', $batch);
     }
 
+    /** Files older than this belong to drafts that can no longer be opened. */
+    public function stagingCutoff(): int
+    {
+        return time() - max(86400, $this->config->draftMaxLifetime + 3600);
+    }
+
+    /** Clean abandoned drafts at most once per hour, so no server scheduler is required. */
+    public function pruneOccasionally(): void
+    {
+        if (cache()->get('vendor_staging_pruned') !== null) {
+            return;
+        }
+        cache()->save('vendor_staging_pruned', 1, 3600);
+        try {
+            $this->pruneStaging($this->stagingCutoff());
+        } catch (\Throwable $error) {
+            log_message('error', 'Vendor staging cleanup failed ({class}).', ['class' => $error::class]);
+        }
+    }
+
     public function pruneStaging(int $cutoff): int
     {
         $removed = 0;

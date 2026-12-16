@@ -9,7 +9,8 @@ use Throwable;
 class AdminSession
 {
     private const KEY = 'jembermart_admin_auth';
-    private const DUMMY_HASH = '$2y$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.';
+    // Same cost as real hashes, so unknown emails take as long as known ones.
+    private const DUMMY_HASH = '$2y$' . (PASSWORD_BCRYPT_DEFAULT_COST < 10 ? '0' : '') . PASSWORD_BCRYPT_DEFAULT_COST . '$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.';
 
     public function current(): ?array
     {

@@ -23,7 +23,11 @@ class AdminAccounts extends AdminWrite
             'is_active' => ['label' => 'Status aktif', 'rules' => 'required|in_list[0,1]'],
         ];
         $validation = service('validation', null, false);
-        $validation->setRules($rules)->run($data);
+        $messages = [
+            'required' => '{field} wajib diisi.', 'max_length' => '{field} maksimal {param} karakter.',
+            'valid_email' => 'Masukkan alamat email yang benar.', 'in_list' => 'Pilih {field} yang tersedia.',
+        ];
+        $validation->setRules($rules, array_fill_keys(array_keys($rules), $messages))->run($data);
         $errors = $validation->getErrors();
         if ($creating || $data['password'] !== '' || $data['password_confirm'] !== '') {
             if (mb_strlen($data['password']) < 12 || strlen($data['password']) > 72 || str_contains($data['password'], "\0")) {

@@ -30,8 +30,10 @@
                 <li>NIB, NPWP, profil perusahaan, dan sertifikat jika tersedia</li>
             </ul>
         <?php endif ?>
+        <p class="vendor-hint">Draf tersimpan di peramban ini dan terhapus setelah <?= (int) ($portal->draftLifetime / 3600) ?> jam tanpa aktivitas, atau paling lama <?= (int) ($portal->draftMaxLifetime / 3600) ?> jam sejak dimulai.</p>
         <form action="<?= esc(url_to('vendor.start'), 'attr') ?>" method="post" data-vendor-form>
             <?= csrf_field() ?>
+            <div class="vendor-extra-field" aria-hidden="true"><label>Kosongkan kolom ini <input type="text" name="situs_tambahan" value="" tabindex="-1" autocomplete="off"></label></div>
             <button class="btn jm-btn jm-btn-primary" type="submit"><?= $hasDraft ? 'Lanjutkan draf' : 'Mulai pengajuan' ?> <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
         </form>
         <?php if ($hasReceipt): ?><a class="text-link" href="<?= esc(url_to('vendor.success'), 'attr') ?>">Lihat pengajuan terakhir</a><?php endif ?>

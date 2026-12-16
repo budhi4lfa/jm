@@ -8,8 +8,8 @@ class VendorForm
         'name' => ['Nama perusahaan atau usaha', 180],
         'business_type' => ['Jenis usaha', 100],
         'legal_form' => ['Bentuk badan usaha', 100],
-        'nib' => ['Nomor NIB', 32, false],
-        'npwp' => ['NPWP', 32, false],
+        'nib' => ['Nomor NIB', 32, false, 'nib'],
+        'npwp' => ['NPWP', 32, false, 'npwp'],
         'address' => ['Alamat perusahaan', 2000, true, 'textarea'],
         'province' => ['Provinsi', 100],
         'regency' => ['Kabupaten atau kota', 100],
@@ -112,6 +112,10 @@ class VendorForm
 
             $formatError = match ($field[3] ?? '') {
                 'email' => filter_var($value, FILTER_VALIDATE_EMAIL) === false ? 'Masukkan alamat email yang valid.' : null,
+                'nib' => preg_match('/\A[0-9 .-]+\z/', $value) !== 1 || strlen(preg_replace('/[^0-9]/', '', $value)) !== 13
+                    ? 'NIB harus berisi 13 angka. Kosongkan jika belum ada.' : null,
+                'npwp' => preg_match('/\A[0-9 .-]+\z/', $value) !== 1 || ! in_array(strlen(preg_replace('/[^0-9]/', '', $value)), [15, 16], true)
+                    ? 'NPWP harus berisi 15 atau 16 angka. Kosongkan jika belum ada.' : null,
                 'postal' => preg_match('/\A[0-9]{5}\z/', $value) !== 1 ? 'Kode pos harus berisi lima angka.' : null,
                 'tel' => preg_match('/\A\+?[0-9][0-9 ()-]*[0-9]\z/', $value) !== 1
                     || preg_match('/\A[0-9]{7,20}\z/', preg_replace('/[^0-9]/', '', $value)) !== 1

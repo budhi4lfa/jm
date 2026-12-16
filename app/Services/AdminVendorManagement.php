@@ -33,6 +33,10 @@ class AdminVendorManagement extends AdminWrite
             } catch (InvalidArgumentException $error) {
                 $errors[$field] = $error->getMessage();
                 return null;
+            } catch (\Throwable $error) {
+                log_message('error', 'Admin vendor staging failed ({class}).', ['class' => $error::class]);
+                $errors[$field] = 'Berkas belum dapat disimpan. Silakan coba lagi.';
+                return null;
             }
         };
         $previousCategories = $seen = [];
@@ -166,6 +170,30 @@ class AdminVendorManagement extends AdminWrite
         } finally {
             $files->discardDraft($draft['id']);
         }
+    }
+
+    /** Issue a replacement code. The old code and open Cek Status sessions stop working. */
+    public function renewRevisionCode(int $id, int $version, int $actor): array
+    {
+        $this->requirePermission($actor, 'vendor_manage');
+        $code = strtoupper(bin2hex(random_bytes(16)));
+
+        return $this->transaction(function () use ($id, $version, $actor, $code): array {
+            $row = $this->db->table('vendor_applications')->where('id', $id)->where('deleted_at', null)->get()->getRowArray();
+            if ($row === null || (int) $row['version'] !== $version) {
+                throw new InvalidArgumentException('Pengajuan telah berubah. Muat ulang halaman dan coba lagi.');
+            }
+            $this->db->table('vendor_applications')->where('id', $id)->where('version', $version)->where('deleted_at', null)->update([
+                'revision_code_hash' => password_hash($code, PASSWORD_DEFAULT), 'version' => $version + 1,
+                'access_version' => (int) $row['access_version'] + 1, 'updated_at' => gmdate('Y-m-d H:i:s'),
+            ]);
+            if ($this->db->affectedRows() !== 1) {
+                throw new InvalidArgumentException('Pengajuan telah diperbarui. Muat ulang halaman.');
+            }
+            $this->audit($actor, 'renew_revision_code', 'vendor_application', $id, 'Kode revisi ' . $row['registration_number'] . ' dibuat ulang.');
+
+            return ['registration_number' => $row['registration_number'], 'revision_code' => $code];
+        });
     }
 
     public function archive(int $id, int $version, int $actor, bool $restore = false): void

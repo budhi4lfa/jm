@@ -52,5 +52,6 @@ $next = [1 => 'Lanjut ke produk', 2 => 'Lanjut ke dokumen', 3 => 'Lanjut ke revi
         <?php endif ?>
         <button class="btn jm-btn jm-btn-primary" type="submit" name="intent" value="next"><?= esc($next[$step] ?? 'Kirim pengajuan') ?> <i class="bi <?= $step === 4 ? 'bi-check2' : 'bi-arrow-right' ?>" aria-hidden="true"></i></button>
     </div>
+    <p class="vendor-hint mt-2">Draf terhapus setelah <?= (int) ($portal->draftLifetime / 3600) ?> jam tanpa aktivitas. Tekan tombol lanjut untuk menyimpan isian tahap ini.</p>
     <p class="vendor-progress" role="status" hidden data-vendor-progress>Memproses pengajuan…</p>
 </form>

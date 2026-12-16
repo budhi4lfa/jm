@@ -15,8 +15,8 @@ class PruneVendorDrafts extends BaseCommand
 
     public function run(array $params): void
     {
-        $config = config(VendorPortal::class);
-        $removed = (new VendorFiles($config))->pruneStaging(time() - max(86400, $config->draftLifetime + 3600));
+        $files = new VendorFiles(config(VendorPortal::class));
+        $removed = $files->pruneStaging($files->stagingCutoff());
         CLI::write("Draf sementara yang dibersihkan: {$removed}.");
     }
 }

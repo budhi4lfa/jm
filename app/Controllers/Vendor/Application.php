@@ -21,6 +21,7 @@ class Application extends BaseController
 {
     private const DRAFT = 'vendor_application_draft';
     private const RECEIPT = 'vendor_application_receipt';
+    private const TOO_MANY = 'Terlalu banyak permintaan dari jaringan ini. Data yang sudah tersimpan tetap aman. Coba lagi dalam beberapa menit.';
 
     protected $helpers = ['url', 'form', 'public_site'];
     private VendorPortal $portal;
@@ -43,6 +44,17 @@ class Application extends BaseController
 
     public function start(): ResponseInterface
     {
+        if ($this->draft() === null) {
+            if ($this->isBot()) {
+                return $this->goTo(url_to('public.vendor'));
+            }
+            if (! $this->allow('draft', $this->portal->draftsPerHour)) {
+                session()->setFlashdata('vendor_notice', self::TOO_MANY);
+
+                return $this->goTo(url_to('public.vendor'));
+            }
+            $this->files->pruneOccasionally();
+        }
         $draft = $this->ensureDraft();
 
         return $this->goTo($this->stepUrl($draft['max_step']));
@@ -77,6 +89,7 @@ class Application extends BaseController
                 'id' => bin2hex(random_bytes(16)),
                 'revision_code' => strtoupper(bin2hex(random_bytes(16))),
                 'created_at' => time(),
+                'last_activity' => time(),
                 'max_step' => 1,
                 'company' => [],
                 'products' => [[]],
@@ -88,33 +101,37 @@ class Application extends BaseController
         return $draft;
     }
 
-    public function step(int $step, string $entry = ''): ResponseInterface
+    public function step(int $step): ResponseInterface
     {
         if ($step < 1 || $step > 4) {
             throw PageNotFoundException::forPageNotFound();
         }
         $draft = $this->draft();
         if ($draft === null) {
-            return $this->missingDraft($entry);
+            return $this->missingDraft();
         }
         if ($step > $draft['max_step']) {
-            return $this->goTo($this->stepUrl($draft['max_step'], $entry));
+            return $this->goTo($this->stepUrl($draft['max_step']));
         }
 
-        return $this->renderStep($step, $draft, [], $entry);
+        return $this->renderStep($step, $draft, []);
     }
 
-    public function saveStep(int $step, string $entry = ''): ResponseInterface
+    public function saveStep(int $step): ResponseInterface
     {
         if ($step < 1 || $step > 3) {
             throw PageNotFoundException::forPageNotFound();
         }
         $draft = $this->draft();
         if ($draft === null || ! $this->ownsPost($draft)) {
-            return $this->missingDraft($entry);
+            return $this->missingDraft();
         }
         if ($step > $draft['max_step']) {
-            return $this->goTo($this->stepUrl($draft['max_step'], $entry));
+            return $this->goTo($this->stepUrl($draft['max_step']));
+        }
+
+        if ($this->hasUpload() && ! $this->allow('upload', $this->portal->uploadsPerHour)) {
+            return $this->renderStep($step, $draft, ['submit' => self::TOO_MANY], 429);
         }
 
         $intent = $this->request->getPost('intent');
@@ -143,14 +160,14 @@ class Application extends BaseController
         session()->set(self::DRAFT, $draft);
 
         if ($errors !== []) {
-            return $this->renderStep($step, $draft, $errors, $entry);
+            return $this->renderStep($step, $draft, $errors);
         }
         $destination = $editing ? $step : ($goingBack ? $step - 1 : $step + 1);
 
-        return $this->goTo($this->stepUrl($destination, $entry));
+        return $this->goTo($this->stepUrl($destination));
     }
 
-    public function submit(string $entry = ''): ResponseInterface
+    public function submit(): ResponseInterface
     {
         $receipt = $this->receipt();
         if ($receipt !== null && $this->ownsPost($receipt)) {
@@ -159,13 +176,17 @@ class Application extends BaseController
 
         $draft = $this->draft();
         if ($draft === null || ! $this->ownsPost($draft)) {
-            return $this->missingDraft($entry);
+            return $this->missingDraft();
         }
         if ($draft['max_step'] !== 4) {
-            return $this->goTo($this->stepUrl($draft['max_step'], $entry));
+            return $this->goTo($this->stepUrl($draft['max_step']));
         }
         if ($this->request->getPost('consent') !== '1') {
-            return $this->renderStep(4, $draft, ['consent' => 'Setujui pernyataan kebenaran data sebelum mengirim.'], $entry);
+            return $this->renderStep(4, $draft, ['consent' => 'Setujui pernyataan kebenaran data sebelum mengirim.']);
+        }
+
+        if (! $this->allow('submit', $this->portal->submissionsPerHour)) {
+            return $this->renderStep(4, $draft, ['submit' => self::TOO_MANY], 429);
         }
 
         for ($step = 1; $step <= 3; $step++) {
@@ -174,7 +195,7 @@ class Application extends BaseController
                 $draft['max_step'] = $step;
                 session()->set(self::DRAFT, $draft);
 
-                return $this->renderStep($step, $draft, $errors, $entry);
+                return $this->renderStep($step, $draft, $errors);
             }
         }
 
@@ -183,7 +204,7 @@ class Application extends BaseController
         } catch (Throwable $error) {
             log_message('error', 'Vendor submission failed ({class}).', ['class' => $error::class]);
 
-            return $this->renderStep(4, $draft, ['submit' => 'Pengajuan belum dapat dikonfirmasi. Draf masih tersimpan. Silakan coba kirim lagi.'], $entry);
+            return $this->renderStep(4, $draft, ['submit' => 'Pengajuan belum dapat dikonfirmasi. Draf masih tersimpan. Silakan coba kirim lagi.']);
         }
 
         session()->set(self::RECEIPT, $receipt + ['expires_at' => time() + $this->portal->draftLifetime]);
@@ -349,12 +370,19 @@ class Application extends BaseController
     private function draft(): ?array
     {
         $draft = session()->get(self::DRAFT);
-        if ($draft !== null && $draft['created_at'] + $this->portal->draftLifetime <= time()) {
+        if ($draft === null) {
+            return null;
+        }
+        $now = time();
+        if (($draft['last_activity'] ?? $draft['created_at']) + $this->portal->draftLifetime <= $now
+            || $draft['created_at'] + $this->portal->draftMaxLifetime <= $now) {
             $this->files->discardDraft($draft['id']);
             session()->remove(self::DRAFT);
 
             return null;
         }
+        $draft['last_activity'] = $now;
+        session()->set(self::DRAFT, $draft);
 
         return $draft;
     }
@@ -371,6 +399,30 @@ class Application extends BaseController
         return $receipt;
     }
 
+    /** People never see this field; only automated form fillers complete it. */
+    private function isBot(): bool
+    {
+        $value = $this->request->getPost('situs_tambahan');
+
+        return $value !== null && $value !== '';
+    }
+
+    private function hasUpload(): bool
+    {
+        $found = false;
+        $files = $this->request->getFiles();
+        array_walk_recursive($files, static function ($file) use (&$found): void {
+            $found = $found || ($file instanceof UploadedFile && $file->getError() !== UPLOAD_ERR_NO_FILE);
+        });
+
+        return $found;
+    }
+
+    private function allow(string $action, int $perHour): bool
+    {
+        return service('throttler')->check('vendor_' . $action . '_' . hash('sha256', $this->request->getIPAddress()), $perHour, HOUR);
+    }
+
     private function ownsPost(array $record): bool
     {
         $id = $this->request->getPost('draft_id');
@@ -378,16 +430,16 @@ class Application extends BaseController
         return is_string($id) && hash_equals($record['id'], $id);
     }
 
-    private function missingDraft(string $entry): ResponseInterface
+    private function missingDraft(): ResponseInterface
     {
         session()->setFlashdata('vendor_notice', 'Draf tidak tersedia atau sudah kedaluwarsa. Mulai atau buka kembali pengajuan dari halaman ini.');
 
-        return $this->goTo($entry === 'layanan' ? url_to('public.services') . '#form-pengajuan' : url_to('public.vendor'));
+        return $this->goTo(url_to('public.vendor'));
     }
 
-    private function stepUrl(int $step, string $entry = ''): string
+    private function stepUrl(int $step): string
     {
-        return $entry === 'layanan' ? url_to('services.vendor.step', $step) . '#form-pengajuan' : url_to('vendor.step', $step);
+        return url_to('vendor.step', $step);
     }
 
     private function goTo(string $url): ResponseInterface
@@ -400,7 +452,7 @@ class Application extends BaseController
         return $response->removeHeader('Cache-Control')->setHeader('Cache-Control', 'private, no-store');
     }
 
-    private function renderStep(int $step, array $draft, array $errors = [], string $entry = ''): ResponseInterface
+    private function renderStep(int $step, array $draft, array $errors = [], ?int $status = null): ResponseInterface
     {
         $titles = [1 => 'Identitas Perusahaan', 2 => 'Informasi Produk', 3 => 'Kelengkapan Dokumen', 4 => 'Review Pengajuan'];
 
@@ -410,24 +462,11 @@ class Application extends BaseController
             'draft' => $draft,
             'errors' => $errors,
             'categories' => $step === 2 || $step === 4 ? model(PublicContentModel::class)->categories() : [],
-            'formAction' => $step === 4 ? url_to($entry === 'layanan' ? 'services.vendor.submit' : 'vendor.submit') : $this->stepUrl($step, $entry),
-            'previousStepUrl' => $this->stepUrl(3, $entry),
+            'formAction' => $step === 4 ? url_to('vendor.submit') : $this->stepUrl($step),
+            'previousStepUrl' => $this->stepUrl(3),
         ];
-        $status = $errors === [] ? 200 : 422;
-        if ($entry !== 'layanan') {
-            return $this->render('step', $titles[$step], $data, $status);
-        }
 
-        $content = model(PublicContentModel::class);
-
-        return $this->noStore($this->response)->setStatusCode($status)->setBody(view('Public/services', $data + [
-            'pageTitle' => 'Layanan',
-            'activePage' => 'services',
-            'profile' => $content->profile(),
-            'hero' => $content->section('services_hero')[0] ?? [],
-            'services' => $content->services(),
-            'portal' => $this->portal,
-        ], ['saveData' => false]));
+        return $this->render('step', $titles[$step], $data, $status ?? ($errors === [] ? 200 : 422));
     }
 
     private function render(string $view, string $title, array $data, int $status = 200): ResponseInterface

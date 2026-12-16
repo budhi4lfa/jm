@@ -87,10 +87,12 @@ class Vendors extends Manage
         if ($root === false || $path === false || ! str_starts_with($path, $root . DIRECTORY_SEPARATOR) || ! is_file($path)) {
             throw PageNotFoundException::forPageNotFound();
         }
-        (new \App\Services\AdminWrite(db_connect()))->audit($this->actor(), 'download_document', 'vendor_application', (int) $id, 'Mengunduh dokumen pengajuan.');
+        $preview = $this->request->getGet('preview') === '1' && in_array($row['mime_type'], ['image/jpeg', 'image/png', 'image/webp'], true)
+            && (new \finfo(FILEINFO_MIME_TYPE))->file($path) === $row['mime_type'];
+        (new \App\Services\AdminWrite(db_connect()))->audit($this->actor(), $preview ? 'view_document' : 'download_document', 'vendor_application', (int) $id,
+            $preview ? 'Melihat foto pengajuan.' : 'Mengunduh dokumen pengajuan.');
         $response = $this->response->download($path, null, true)->setFileName($row['original_name']);
-        if ($this->request->getGet('preview') === '1' && in_array($row['mime_type'], ['image/jpeg', 'image/png', 'image/webp'], true)
-            && (new \finfo(FILEINFO_MIME_TYPE))->file($path) === $row['mime_type']) {
+        if ($preview) {
             $response->inline();
         }
 

@@ -6,7 +6,16 @@ use CodeIgniter\Config\BaseConfig;
 
 class VendorPortal extends BaseConfig
 {
+    /** Seconds without activity before a draft expires. */
     public int $draftLifetime = 7200;
+    /** Absolute draft age. Keep below 24 hours: older staged files are pruned. */
+    public int $draftMaxLifetime = 43200;
+    /** Public form limits per IP address, per hour. */
+    public int $draftsPerHour = 15;
+    public int $uploadsPerHour = 120;
+    public int $submissionsPerHour = 15;
+    /** Admin address for new-application emails. Set vendorportal.notifyEmail in .env. */
+    public string $notifyEmail = '';
     public int $maxProducts = 10;
     public int $maxPhotoBytes = 3 * 1024 * 1024;
     public int $maxDocumentBytes = 5 * 1024 * 1024;

@@ -11,7 +11,7 @@ $home = url_to('public.home');
         <h1 id="home-heading"><?= esc($hero['title'] ?? $company) ?></h1>
         <p class="hero-lead preserve-lines"><?= esc($hero['body'] ?? 'Jelajahi kategori produk, lihat promo aktif, dan pelajari cara mengajukan kerja sama.') ?></p>
         <div class="button-row">
-            <a class="btn jm-btn jm-btn-primary" href="<?= esc(jm_cta_url($hero['cta_url'] ?? null) ?? url_to('public.services'), 'attr') ?>"><?= esc($hero['cta_label'] ?? 'Lihat layanan') ?></a>
+            <a class="btn jm-btn jm-btn-primary" href="<?= esc(jm_cta_url($hero['cta_url'] ?? null) ?? url_to('public.services'), 'attr') ?>"><?= esc(trim($hero['cta_label'] ?? '') ?: 'Lihat layanan') ?></a>
             <a class="btn jm-btn jm-btn-secondary" href="<?= esc(url_to('public.vendor'), 'attr') ?>">Ajukan Produk <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
         </div>
     </div>
