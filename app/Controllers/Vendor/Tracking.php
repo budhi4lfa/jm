@@ -7,6 +7,7 @@ use App\Models\PublicContentModel;
 use App\Models\VendorApplicationModel;
 use App\Services\VendorFiles;
 use App\Services\VendorForm;
+use App\Services\VendorNotifier;
 use App\Services\VendorRevision;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\RequestInterface;
@@ -135,6 +136,9 @@ class Tracking extends BaseController
             return $this->revisionPage($application, $scope, $note, $draft, ['submit' => 'Revisi belum dapat dikonfirmasi. Draf masih tersimpan. Silakan coba lagi.'], 503);
         }
 
+        if ($saved) {
+            (new VendorNotifier(Database::connect()))->revised((int) $application['id']);
+        }
         $this->clearRevision();
         session()->setFlashdata('vendor_status_notice', $saved
             ? 'Revisi berhasil dikirim dan akan ditinjau kembali.'

@@ -8,6 +8,9 @@ $routes->group('', ['namespace' => 'App\Controllers\PublicSite'], static functio
     $routes->get('promo', 'Website::promos', ['as' => 'public.promos']);
     $routes->get('promo/(:segment)', 'Website::promo/$1', ['as' => 'public.promo']);
     $routes->get('tentang', 'Website::about', ['as' => 'public.about']);
+    $routes->get('kebijakan-privasi', 'Website::privacy', ['as' => 'public.privacy']);
+    $routes->get('sitemap.xml', 'Seo::sitemap', ['as' => 'public.sitemap']);
+    $routes->get('robots.txt', 'Seo::robots');
     $routes->get('media/(:segment)/(:segment)', 'Media::show/$1/$2', ['as' => 'public.media']);
 });
 

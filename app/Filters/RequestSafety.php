@@ -30,6 +30,12 @@ class RequestSafety implements FilterInterface
         return preg_match('~(?:\A|/)(?:admin|pengajuan-vendor|pengajuan-berhasil|cek-status|layanan)(?:/|\z)~', $path) === 1;
     }
 
+    /** Landing pages without personal data. These may appear in search results. */
+    public static function searchablePath(IncomingRequest $request): bool
+    {
+        return preg_match('~(?:\A|/)(?<!admin/)(?:layanan|pengajuan-vendor)\z~', trim($request->getUri()->getPath(), '/')) === 1;
+    }
+
     public function before(RequestInterface $request, $arguments = null)
     {
         if (! $request instanceof IncomingRequest || ! in_array($request->getMethod(), ['POST', 'PUT', 'PATCH'], true)) {
@@ -63,9 +69,18 @@ class RequestSafety implements FilterInterface
         $response->setHeader('X-Content-Type-Options', 'nosniff')->setHeader('X-Frame-Options', $preview ? 'SAMEORIGIN' : 'DENY')
             ->setHeader('Referrer-Policy', 'no-referrer')->setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
         if (self::privatePath($request)) {
-            $response->setHeader('Cache-Control', 'private, no-store')->setHeader('X-Robots-Tag', 'noindex, nofollow');
+            $response->setHeader('Cache-Control', 'private, no-store');
+            if (! self::searchablePath($request) || $response->getStatusCode() !== 200) {
+                $response->setHeader('X-Robots-Tag', 'noindex, nofollow');
+            }
+        }
+        if (! headers_sent()) {
+            header_remove('X-Powered-By');
         }
         if (ENVIRONMENT === 'production') {
+            if ($request instanceof IncomingRequest && $request->isSecure()) {
+                $response->setHeader('Strict-Transport-Security', 'max-age=31536000');
+            }
             $ancestors = $preview ? "'self'" : "'none'";
             $response->setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self' https://www.openstreetmap.org https://www.google.com; frame-ancestors {$ancestors}; object-src 'none'; base-uri 'self'; form-action 'self' mailto:");
         }

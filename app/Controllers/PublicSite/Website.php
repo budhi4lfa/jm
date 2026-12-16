@@ -34,7 +34,9 @@ class Website extends BaseController
             throw PageNotFoundException::forPageNotFound();
         }
 
-        return $this->renderPage('promo', $promo['title'], ['promo' => $promo], 'promos');
+        return $this->renderPage('promo', $promo['title'], [
+            'promo' => $promo, 'metaDescription' => $promo['description'], 'metaImage' => jm_media_url('promo', $promo['banner_key']),
+        ], 'promos');
     }
 
     public function about(): string
@@ -43,6 +45,11 @@ class Website extends BaseController
             'strengths' => model(PublicContentModel::class)->section('strength'),
             'branches' => model(PublicContentModel::class)->branches(),
         ]);
+    }
+
+    public function privacy(): string
+    {
+        return $this->renderPage('privacy', 'Kebijakan Privasi', ['portal' => config(\Config\VendorPortal::class)]);
     }
 
     private function renderPage(string $template, string $title, array $data = [], ?string $activePage = null): string

@@ -6,6 +6,7 @@ use App\Controllers\BaseController;
 use App\Models\PublicContentModel;
 use App\Services\VendorFiles;
 use App\Services\VendorForm;
+use App\Services\VendorNotifier;
 use App\Services\VendorSubmission;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\Files\UploadedFile;
@@ -207,6 +208,7 @@ class Application extends BaseController
             return $this->renderStep(4, $draft, ['submit' => 'Pengajuan belum dapat dikonfirmasi. Draf masih tersimpan. Silakan coba kirim lagi.']);
         }
 
+        (new VendorNotifier(Database::connect()))->submitted($receipt['registration_number']);
         session()->set(self::RECEIPT, $receipt + ['expires_at' => time() + $this->portal->draftLifetime]);
         session()->remove(self::DRAFT);
         $this->files->discardDraft($draft['id']);

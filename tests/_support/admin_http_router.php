@@ -14,6 +14,8 @@ foreach ([
     'database.default.database' => $database, 'database.default.DBDriver' => 'SQLite3', 'database.default.DBPrefix' => 'db_',
     'app.baseURL' => getenv('JEMBERMART_HTTP_BASE'), 'session.savePath' => $root . '/build/admin-http-writable/session',
     'cache.file.storePath' => $root . '/build/admin-http-writable/cache',
+    // QA must never send real email, even when .env has SMTP settings.
+    'email.fromEmail' => '', 'vendorportal.notifyEmail' => '',
     // Loopback QA uses HTTP. Actual production keeps secure cookies enabled.
     'cookie.secure' => 'false', 'app.forceGlobalSecureRequests' => 'false',
 ] as $key => $value) {

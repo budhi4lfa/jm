@@ -201,6 +201,8 @@ section[id] { scroll-margin-top: 6rem; }
     .product-grid, .service-grid, .promo-grid, .strength-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .footer-grid > :first-child { grid-column: 1 / -1; }
+    .footer-grid li a { display: inline-flex; align-items: center; min-height: 44px; }
+    .footer-grid li + li { margin-top: 0; }
 }
 
 @media (max-width: 480px) {
@@ -254,11 +256,10 @@ section[id] { scroll-margin-top: 6rem; }
 .public-site .home-hero { grid-template-columns: minmax(0, .8fr) minmax(0, 1.65fr); gap: clamp(1.6rem, 4vw, 3.5rem); }
 .public-site .home-hero h1 { font-size: clamp(2.3rem, 4.5vw, 3.75rem); }
 .public-site .home-hero .hero-media { aspect-ratio: 2; }
-.public-site .home-hero .jm-btn-primary { color: #232323; background: #ffc107; border-color: #ffc107; }
-.public-site .home-hero .jm-btn-primary:hover { background: #e5ac00; border-color: #e5ac00; }
 .public-site .category-section { padding-top: 1.3rem; padding-bottom: 2rem; }
 .section-eyebrow { color: var(--jm-muted); font-size: .75rem; letter-spacing: .09em; text-transform: uppercase; font-weight: 700; margin-bottom: .35rem; }
 .home-offers { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 1.25rem 2.75rem; }
+.home-offers > :only-child { grid-column: 1 / -1; }
 .home-offer { padding: clamp(1rem, 3vw, 2rem); border-radius: .85rem; background: #f0f1f3; overflow-wrap: anywhere; }
 .home-offer h2 { font-size: clamp(1.05rem, 2vw, 1.7rem); margin-bottom: .6rem; }
 .home-offer .offer-period { color: var(--jm-muted); font-size: .8rem; margin-bottom: .45rem; }
@@ -384,3 +385,16 @@ section[id] { scroll-margin-top: 6rem; }
 #kontak [hidden] { display: none; }
 @media (max-width: 780px) { #kontak .contact-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { #kontak .contact-submit button { transition: none; } }
+@media (max-width: 600px) {
+    .guide-stepper a { flex-direction: column; justify-content: center; gap: .16rem; padding-inline: .1rem; text-align: center; }
+}
+.privacy-copy h2 { margin: 1.8rem 0 .6rem; font-size: 1.3rem; }
+.privacy-copy p + ul, .privacy-copy ul + p { margin-top: .6rem; }
+.privacy-copy ul { padding-left: 1.2rem; margin-bottom: 0; }
+.privacy-copy li + li { margin-top: .35rem; }
+.error-header { padding-block: .9rem; border-bottom: 1px solid var(--jm-border); background: #fff; }
+.error-page h1 { margin-bottom: .6rem; }
+.error-page .hero-lead { margin-bottom: 1.4rem; }
+.error-code { color: var(--jm-red-dark); font-size: 1.1rem; font-weight: 750; }
+.error-links { display: flex; flex-wrap: wrap; gap: 0 1.4rem; margin-top: 1.4rem; }
+.error-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--jm-red-dark); font-weight: 650; }

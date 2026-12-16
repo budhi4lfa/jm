@@ -134,7 +134,8 @@ client_max_body_size 48m;
 Konfigurasi fastcgi/PHP-FPM, TLS, certificate renewal, serta user layanan mengikuti server tujuan. Apache menggunakan `public/.htaccess` yang disertakan. Jangan melayani `tests/`, `scripts/`, atau `docs/` sebagai web root.
 
 8. Isi nama, alamat, kontak, koordinat, visi/misi, produk, dan layanan resmi lewat CMS. Aktifkan hanya konten yang telah diperiksa. Promo membutuhkan banner serta periode yang valid.
-9. Lakukan uji penerimaan: pengajuan baru, cek status, revisi, keputusan admin, unduhan privat, logout, dan masing-masing peran. Audit dependency secara berkala dengan `composer audit --locked`.
+9. Jangan mengunggah berkas berikut ke server: `.env` dan `env` dari laptop, `.git/`, `.claude/`, `build/`, `output/`, `tests/`, `scripts/`, `docs/`, serta isi `writable/session`, `writable/cache`, dan `writable/logs`. Header HSTS dikirim otomatis saat situs produksi dibuka lewat HTTPS.
+10. Lakukan uji penerimaan: pengajuan baru, cek status, revisi, keputusan admin, unduhan privat, logout, dan masing-masing peran. Audit dependency secara berkala dengan `composer audit --locked`.
 
 ## Backup dan pemulihan
 
@@ -154,11 +155,12 @@ Uji prosedur pemulihan pada lingkungan terpisah secara berkala. Runner MySQL uji
 
 ## Perawatan
 
-- Jalankan `php spark vendor:prune-drafts` untuk membersihkan berkas staging yang telah lama kedaluwarsa. Dokumen pengajuan permanen tidak dihapus oleh perintah ini. Jadwalkan melalui scheduler server jika diperlukan; tidak ada task Windows baru yang dibuat oleh proyek.
+- Berkas draf yang lebih tua dari 24 jam dibersihkan otomatis, paling sering sekali per jam, saat ada pengajuan baru dimulai. `php spark vendor:prune-drafts` menjalankan pembersihan yang sama secara manual. Dokumen pengajuan permanen tidak dihapus.
+- Foto website yang lebih besar dari 1920 piksel diperkecil otomatis saat diunggah. `php spark media:optimize` memperkecil foto lama dan menyimpan berkas aslinya di `writable/uploads/media-asli`.
 - Kelola retensi log, backup, dan dokumen sesuai kebijakan perusahaan. Log error dapat berisi konteks database dan harus diperlakukan sebagai data privat.
 - Nonaktifkan akun admin yang tidak digunakan. Perubahan password/peran/status mengakhiri sesi lama.
 - Peta menggunakan OpenStreetMap, dan stylesheet Bootstrap/ikon menggunakan jsDelivr. Akses internet diperlukan untuk aset eksternal tersebut; sediakan salinan lokal bila lingkungan hosting membatasinya.
-- Form kontak membuka aplikasi email pengunjung; tidak ada pengiriman email otomatis atau konfigurasi SMTP pada aplikasi ini.
+- Form kontak membuka aplikasi email pengunjung. Email otomatis untuk pengajuan baru, revisi, dan perubahan status hanya aktif setelah `email.fromEmail` dan pengaturan SMTP diisi pada `.env`; contohnya ada di `env.production`. Kode revisi tidak pernah dikirim lewat email.
 
 ## Masalah umum
 

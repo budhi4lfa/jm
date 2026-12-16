@@ -37,6 +37,7 @@ class Media extends BaseController
 
         return $this->response->download($file, null, true)->inline()
             ->setHeader('X-Content-Type-Options', 'nosniff')
-            ->setHeader('Cache-Control', 'no-store');
+            // Every upload gets a new random key, so a cached photo never goes stale.
+            ->removeHeader('Cache-Control')->setHeader('Cache-Control', 'public, max-age=86400');
     }
 }

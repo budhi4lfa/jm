@@ -6,6 +6,7 @@ use App\Models\AdminVendorModel;
 use App\Models\VendorApplicationModel;
 use App\Services\AdminVendorReview;
 use App\Services\AdminAccessDenied;
+use App\Services\VendorNotifier;
 use App\Models\AdminModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -56,6 +57,7 @@ class Vendors extends Manage
             (new AdminVendorReview(db_connect()))->change((int) $id, $this->version('version'),
                 $this->text($this->request->getPost('status')), $this->text($this->request->getPost('public_note'), 4001),
                 $this->text($this->request->getPost('internal_note'), 4001), $scope, $this->actor());
+            (new VendorNotifier(db_connect()))->statusChanged((int) $id, $this->text($this->request->getPost('public_note'), 4000));
             session()->setFlashdata('admin_notice', 'Status dan riwayat pengajuan berhasil diperbarui.');
         } catch (AdminAccessDenied $error) {
             return $this->response->setStatusCode(403)->setBody('Akses ditolak. Admin Vendor hanya dapat membaca, menyetujui, dan menolak pengajuan.');

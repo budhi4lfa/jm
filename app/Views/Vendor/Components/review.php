@@ -50,5 +50,6 @@ $categoryNames = array_column($categories, 'name', 'id');
 
 <div class="vendor-consent">
     <label><input class="form-check-input" type="checkbox" name="consent" value="1" required<?= isset($errors['consent']) ? ' aria-invalid="true" aria-describedby="consent-error"' : '' ?>> <span>Saya menyatakan bahwa data dan dokumen dalam pengajuan ini benar dan dapat digunakan untuk peninjauan oleh Jember Mart.</span></label>
+    <p class="vendor-hint">Penggunaan data dan dokumen dijelaskan dalam <a class="text-link" href="<?= esc(url_to('public.privacy'), 'attr') ?>" target="_blank" rel="noopener">Kebijakan Privasi</a>.</p>
     <?php if (isset($errors['consent'])): ?><p id="consent-error" class="vendor-error"><?= esc($errors['consent']) ?></p><?php endif ?>
 </div>

@@ -14,6 +14,19 @@ function jm_media_url(string $kind, ?string $key): ?string
     return url_to('public.media', $kind, $key);
 }
 
+/** Plain text for search results and link previews, cut at a word boundary. */
+function jm_meta_text(?string $text, int $limit = 160): string
+{
+    $text = trim(preg_replace('/\s+/u', ' ', strip_tags($text ?? '')) ?? '');
+    if (mb_strlen($text) <= $limit) {
+        return $text;
+    }
+    $cut = mb_substr($text, 0, $limit - 1);
+    $space = mb_strrpos($cut, ' ');
+
+    return rtrim($space === false ? $cut : mb_substr($cut, 0, $space), ' ,.;:') . '…';
+}
+
 function jm_cta_url(?string $url): ?string
 {
     if ($url === null || preg_match('~\A/(?!/)[a-z0-9/_-]*(?:\#[a-z0-9_-]+)?\z~i', $url) !== 1) {

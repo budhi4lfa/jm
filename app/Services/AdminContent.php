@@ -196,6 +196,7 @@ class AdminContent extends AdminWrite
         if (! $upload->move($folder, $key)) {
             throw new RuntimeException('Gambar gagal disimpan.');
         }
+        (new ImageOptimizer())->shrink($folder . '/' . $key, $quality['width'], $quality['height']);
 
         return $key;
     }
