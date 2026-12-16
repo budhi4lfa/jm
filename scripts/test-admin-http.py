@@ -468,7 +468,9 @@ def about_appearance_journey():
     facts = tuple(saved()[key] for key in ['history', 'vision', 'mission', 'values_text', 'description'])
     assert before.count(b'class="surface-card icon-card company-profile-card"') == 4
     assert b'data-about-background="auto"' in before
-    lower_sections = before[before.index(b'<section class="jm-section section-soft" id="lokasi"'):]
+    # The contact form has a new CSRF token in every visit.
+    lower = lambda page: re.sub(rb'(name="csrf_test_name" value=")[^"]+', rb'\1', page[page.index(b'<section class="jm-section section-soft" id="lokasi"'):])
+    lower_sections = lower(before)
     draft_fields = form(path) | fields | {'preview_id': str(original['id']), 'hero_background_mode': 'gradient', 'hero_gradient_start': '#fff0cc', 'hero_gradient_end': '#ffffff', 'hero_gradient_angle': '90', 'display_name': 'Nama Draf QA'}
     status, body, _, _ = post('admin/preview/tentang', draft_fields)
     assert status == 200 and 'Tentang Nama Draf <span class="title-marker">QA</span>' in json.loads(body)['html']
@@ -502,7 +504,7 @@ def about_appearance_journey():
     assert b'data-about-background="auto"' in request('tentang', opener=anonymous)[1]
     assert tuple(saved()[key] for key in ['history', 'vision', 'mission', 'values_text', 'description']) == facts
     after = request('tentang', opener=anonymous)[1]
-    assert after[after.index(b'<section class="jm-section section-soft" id="lokasi"'):] == lower_sections
+    assert lower(after) == lower_sections
     editor = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
     reviewer = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
     for role, opener in [('content_editor', editor), ('reviewer', reviewer)]:

@@ -31,7 +31,7 @@ Website company profile Jember Mart + portal pengajuan vendor + panel admin.
 ## Role admin (`app/Models/AdminModel.php`)
 | Kode | Nama | Izin |
 |---|---|---|
-| `super_admin` | Super Admin | dashboard, vendor, vendor_decide, vendor_manage, content, admin_users, activity |
+| `super_admin` | Super Admin | dashboard, vendor, vendor_decide, vendor_manage, content, messages, admin_users, activity |
 | `content_editor` | Editor Konten | dashboard, content |
 | `reviewer` | Admin Vendor | dashboard, vendor, vendor_decide |
 

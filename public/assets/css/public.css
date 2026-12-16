@@ -350,8 +350,13 @@ section[id] { scroll-margin-top: 6rem; }
 #kontak .contact-submit { display: grid; gap: .75rem; }
 #kontak .contact-submit button { min-height: 48px; gap: .65rem; border-radius: 10px; transition: background-color 220ms ease, box-shadow 220ms ease; }
 .public-site.page-about #kontak .contact-form button:hover { background: #961228; border-color: #961228; box-shadow: 0 4px 12px rgb(185 24 48 / 16%); }
-#kontak .contact-submit p, #kontak .contact-mailto-status { margin: 0; color: #475467; font-size: .85rem; line-height: 1.65; }
-#kontak .contact-mailto-status { padding: .85rem; border-radius: 10px; background: #f7f8fa; }
+#kontak .contact-submit p { margin: 0; color: #475467; font-size: .85rem; line-height: 1.65; }
+#kontak .contact-status { display: flex; gap: .65rem; margin: 0; padding: .85rem; border: 1px solid #e3e6ed; border-radius: 10px; background: #f7f8fa; color: #1d232c; font-size: .92rem; line-height: 1.65; }
+#kontak .contact-status i { color: #b91830; }
+#kontak .contact-status-error { border-color: #efc7cf; background: #fbeef1; color: #a31229; }
+#kontak .contact-extra-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+#kontak .contact-whatsapp { width: 100%; min-height: 48px; margin-top: 1.5rem; gap: .65rem; border-radius: 10px; }
+#kontak .contact-whatsapp i { color: #b91830; }
 #kontak .contact-details { margin-top: 1.4rem; }
 #kontak .contact-detail { position: relative; padding: 0 0 1.25rem 3.4rem; }
 #kontak .contact-detail + .contact-detail { padding-top: 1.25rem; border-top: 1px solid #edf0f4; }
@@ -359,8 +364,8 @@ section[id] { scroll-margin-top: 6rem; }
 #kontak .contact-detail .contact-icon { position: absolute; left: 0; }
 #kontak .contact-detail dt { color: #1d232c; font-size: .92rem; }
 #kontak .contact-detail dd { margin: .3rem 0 0; color: #475467; line-height: 1.75; }
-#kontak .contact-detail a, #kontak .contact-mailto-status a { color: #a5152c; text-decoration: none; text-underline-offset: .2em; overflow-wrap: anywhere; }
-#kontak .contact-detail a:hover, #kontak .contact-mailto-status a:hover { text-decoration: underline; }
+#kontak .contact-detail a { color: #a5152c; text-decoration: none; text-underline-offset: .2em; overflow-wrap: anywhere; }
+#kontak .contact-detail a:hover { text-decoration: underline; }
 #kontak .contact-addresses p { margin: 0; }
 #kontak .contact-addresses p + p { margin-top: .85rem; padding-top: .85rem; border-top: 1px dashed #dce1e8; }
 #kontak :is(a, button, input, textarea):focus-visible { outline: 3px solid #b91830; outline-offset: 3px; }

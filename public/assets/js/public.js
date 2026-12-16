@@ -59,18 +59,20 @@ if (navToggle && publicNav) {
     });
 }
 
-const contactForm = document.querySelector('[data-contact-mailto]');
+const contactForm = document.querySelector('[data-contact-form]');
 
 if (contactForm) {
     const fields = [...contactForm.querySelectorAll('input[required], textarea[required]')];
-    const status = contactForm.querySelector('[data-contact-status]');
-    const reopen = contactForm.querySelector('[data-contact-reopen]');
+    const button = contactForm.querySelector('button[type="submit"]');
+    const buttonLabel = contactForm.querySelector('[data-contact-submit-label]');
     contactForm.noValidate = true;
     const validate = (field) => {
         const label = {name: 'nama lengkap', email: 'email', message: 'pesan'}[field.name];
+        const length = field.value.trim().length;
         let error = '';
-        if (!field.value.trim()) error = `Silakan isi ${label} Anda.`;
+        if (!length) error = `Silakan isi ${label} Anda.`;
         else if (field.validity.typeMismatch) error = 'Masukkan alamat email yang valid, misalnya nama@contoh.com.';
+        else if (field.minLength > 0 && length < field.minLength) error = `Isi ${label} minimal ${field.minLength} karakter.`;
         else if (field.value.length > field.maxLength) error = `Isi ${label} maksimal ${field.maxLength} karakter.`;
         const hint = document.getElementById(`${field.id}-error`);
         hint.textContent = error;
@@ -78,23 +80,23 @@ if (contactForm) {
         field.setAttribute('aria-invalid', String(Boolean(error)));
         return !error;
     };
+    const setSending = (sending) => {
+        button.disabled = sending;
+        buttonLabel.textContent = sending ? 'Mengirim…' : 'Kirim pesan';
+    };
     fields.forEach(field => field.addEventListener('input', () => {
         if (field.getAttribute('aria-invalid') === 'true') validate(field);
-        status.hidden = true;
     }));
     contactForm.addEventListener('submit', (event) => {
-        event.preventDefault();
         const invalid = fields.filter(field => !validate(field));
-        if (invalid.length) { status.hidden = true; invalid[0].focus(); return; }
-        const formData = new FormData(contactForm);
-        const name = String(formData.get('name')).trim();
-        const email = String(formData.get('email')).trim();
-        const message = String(formData.get('message')).trim();
-        const body = `Nama: ${name}\nEmail: ${email}\n\n${message}`;
-
-        const mailto = `${contactForm.dataset.contactMailto}?subject=${encodeURIComponent('Pesan dari website Jember Mart')}&body=${encodeURIComponent(body)}`;
-        reopen.href = mailto;
-        status.hidden = false;
-        window.location.href = mailto;
+        if (invalid.length) { event.preventDefault(); invalid[0].focus(); return; }
+        setSending(true);
     });
+    // The browser may restore this page with the button still disabled.
+    window.addEventListener('pageshow', () => setSending(false));
+    const result = contactForm.querySelector('[data-contact-status]');
+    if (result) {
+        result.scrollIntoView({block: 'center'});
+        result.focus({preventScroll: true});
+    }
 }

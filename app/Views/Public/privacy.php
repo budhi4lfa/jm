@@ -19,7 +19,7 @@ $hours = (int) ($portal->draftLifetime / 3600);
             <li>Informasi dan foto produk atau layanan yang ditawarkan.</li>
             <li>Dokumen: KTP penanggung jawab dan dokumen usaha lain yang Anda unggah.</li>
         </ul>
-        <p>Formulir kontak di halaman Tentang Kami membuka aplikasi email Anda sendiri. Website tidak menyimpan isinya.</p>
+        <p>Saat Anda mengirim formulir kontak di halaman Tentang Kami, website menyimpan nama, email, dan isi pesan Anda. Data ini digunakan untuk menanggapi pesan Anda dan hanya dapat dibuka oleh Super Admin.</p>
         <h2>Penggunaan data</h2>
         <p>Data pengajuan digunakan untuk meninjau kerja sama, menghubungi penanggung jawab, menampilkan status pengajuan, dan menyimpan riwayat keputusan.</p>
         <h2>Siapa yang dapat melihat</h2>

@@ -206,6 +206,20 @@ function jm_contact_phone(?string $phone): ?string
     return preg_match('/\A\+?[0-9]{6,20}\z/', $number) === 1 ? $number : null;
 }
 
+/** Chat link for numbers with an area or country code. Short service numbers have no WhatsApp. */
+function jm_whatsapp_url(?string $phone): ?string
+{
+    $number = jm_contact_phone($phone);
+    if ($number === null || preg_match('/\A(?:\+|0(?!0)|62)/', $number) !== 1) {
+        return null;
+    }
+    $number = $number[0] === '0' ? '62' . substr($number, 1) : ltrim($number, '+');
+    // Also accept the common +62 (0)8xx notation.
+    $number = preg_replace('/\A620/', '62', $number);
+
+    return preg_match('/\A[1-9][0-9]{8,14}\z/', $number) === 1 ? 'https://wa.me/' . $number : null;
+}
+
 function jm_branch_map(array $branch): array
 {
     $latitude = $branch['latitude'] ?? null;

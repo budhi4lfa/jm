@@ -8,6 +8,7 @@ $routes->group('', ['namespace' => 'App\Controllers\PublicSite'], static functio
     $routes->get('promo', 'Website::promos', ['as' => 'public.promos']);
     $routes->get('promo/(:segment)', 'Website::promo/$1', ['as' => 'public.promo']);
     $routes->get('tentang', 'Website::about', ['as' => 'public.about']);
+    $routes->post('tentang/kontak', 'Contact::send', ['as' => 'public.contact']);
     $routes->get('kebijakan-privasi', 'Website::privacy', ['as' => 'public.privacy']);
     $routes->get('sitemap.xml', 'Seo::sitemap', ['as' => 'public.sitemap']);
     $routes->get('robots.txt', 'Seo::robots');
@@ -72,6 +73,13 @@ $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], static functio
         $routes->get($path . '/hapus/(:num)', 'Content::confirm/' . $resource . '/$1', ['filter' => 'adminAuth:content']);
         $routes->post($path . '/hapus/(:num)', 'Content::delete/' . $resource . '/$1', ['filter' => 'adminAuth:content']);
     }
+    $routes->group('pesan-masuk', ['filter' => 'adminAuth:messages'], static function (RouteCollection $routes): void {
+        $routes->get('/', 'Messages::index');
+        $routes->get('(:num)', 'Messages::detail/$1');
+        $routes->post('(:num)/status', 'Messages::status/$1');
+        $routes->get('(:num)/hapus', 'Messages::confirm/$1');
+        $routes->post('(:num)/hapus', 'Messages::delete/$1');
+    });
     $routes->group('admin-users', ['filter' => 'adminAuth:admin_users'], static function (RouteCollection $routes): void {
         $routes->get('/', 'Accounts::index');
         $routes->get('tambah', 'Accounts::form');

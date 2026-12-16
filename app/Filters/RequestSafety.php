@@ -82,7 +82,7 @@ class RequestSafety implements FilterInterface
                 $response->setHeader('Strict-Transport-Security', 'max-age=31536000');
             }
             $ancestors = $preview ? "'self'" : "'none'";
-            $response->setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self' https://www.openstreetmap.org https://www.google.com; frame-ancestors {$ancestors}; object-src 'none'; base-uri 'self'; form-action 'self' mailto:");
+            $response->setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self' https://www.openstreetmap.org https://www.google.com; frame-ancestors {$ancestors}; object-src 'none'; base-uri 'self'; form-action 'self'");
         }
 
         return $response;

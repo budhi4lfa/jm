@@ -160,7 +160,7 @@ Uji prosedur pemulihan pada lingkungan terpisah secara berkala. Runner MySQL uji
 - Kelola retensi log, backup, dan dokumen sesuai kebijakan perusahaan. Log error dapat berisi konteks database dan harus diperlakukan sebagai data privat.
 - Nonaktifkan akun admin yang tidak digunakan. Perubahan password/peran/status mengakhiri sesi lama.
 - Peta menggunakan OpenStreetMap, dan stylesheet Bootstrap/ikon menggunakan jsDelivr. Akses internet diperlukan untuk aset eksternal tersebut; sediakan salinan lokal bila lingkungan hosting membatasinya.
-- Form kontak membuka aplikasi email pengunjung. Email otomatis untuk pengajuan baru, revisi, dan perubahan status hanya aktif setelah `email.fromEmail` dan pengaturan SMTP diisi pada `.env`; contohnya ada di `env.production`. Kode revisi tidak pernah dikirim lewat email.
+- Form kontak menyimpan pesan ke menu admin Pesan Masuk (khusus Super Admin). Pesan baru tidak mengirim notifikasi email; balasan dikirim dari aplikasi email admin. Email otomatis untuk pengajuan baru, revisi, dan perubahan status hanya aktif setelah `email.fromEmail` dan pengaturan SMTP diisi pada `.env`; contohnya ada di `env.production`. Kode revisi tidak pernah dikirim lewat email.
 
 ## Masalah umum
 

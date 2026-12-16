@@ -420,3 +420,13 @@ Tombol panah dan tombol putar/jeda otomatis dihapus dari carousel publik. Naviga
 Menu admin **Animasi Judul** (`/admin/animasi-judul`, izin `content`) mengatur animasi judul Beranda, Promo Aktif, Tentang Kami, dan Layanan. Pilihan: fade up + marker, marker, fade up, word stagger, blur in, reveal, typewriter, dan tanpa animasi. Setiap halaman punya rekomendasi dan contoh langsung. Sebelum pernah disimpan, semua halaman memakai fade up + marker.
 
 Pengaturan disimpan sebagai satu baris `homepage_contents` (`section_key = title_animation`, JSON di `body`), sehingga tidak perlu migration. Baris ini tidak muncul di daftar Bagian halaman. Penyimpanan tetap memakai CSRF, `record_version`, dan catatan aktivitas. Daftar efek ada di `app/Config/TitleAnimation.php`.
+
+## Pesan Masuk dari Kontak Kami — 17 Desember 2026
+
+Form **Tulis pesan** di `/tentang#kontak` mengirim nama, email, dan pesan ke `POST /tentang/kontak`, lalu menyimpannya di tabel `contact_messages`. Validasi server: nama maksimal 120 karakter, email valid, pesan 10–1.500 karakter. Anti-spam: kolom tersembunyi `situs_tambahan` dan batas 3 pesan per 10 menit per IP. Hash IP hanya disimpan sementara di cache.
+
+Menu admin **Pesan Masuk** (`/admin/pesan-masuk`, izin `messages`) hanya untuk Super Admin. Membuka pesan mengubah status Belum dibaca menjadi Sudah dibaca. Perubahan status manual dan penghapusan memakai CSRF, `record_version`, dan catatan aktivitas tanpa data pengirim. Penghapusan bersifat permanen.
+
+Tombol **Chat WhatsApp** memakai Telepon di Halaman Tentang (`contact_phone`). Tombol hanya tampil untuk nomor berawalan 0, 62, atau +; nomor layanan pendek seperti 1500 169 tidak memiliki tautan WhatsApp.
+
+Migration `2026-12-17-110001_CreateContactMessages` membuat tabel `contact_messages` dan tidak mengubah tabel lain.

@@ -1,6 +1,7 @@
 <?= $this->extend('Layouts/public') ?>
 <?= $this->section('content') ?>
 <?php
+use App\Services\ContactMessages;
 $company = $profile['display_name'] ?? 'Jember Mart';
 $description = trim($profile['description'] ?? '');
 $descriptionParagraphs = preg_split('/\R\s*\R/u', $description, -1, PREG_SPLIT_NO_EMPTY);
@@ -15,6 +16,9 @@ $details = array_filter([
 $email = jm_contact_email($profile['contact_email'] ?? null);
 $phone = jm_contact_phone($profile['contact_phone'] ?? null);
 $address = $profile['address'] ?? '';
+$whatsapp = jm_whatsapp_url($profile['contact_phone'] ?? null);
+$hasContactDetails = $email !== null || $phone !== null || trim($address) !== '';
+$contact = empty($isHomepagePreview) ? (session()->getFlashdata('contact_form') ?? []) : [];
 $aboutBackground = jm_about_background($profile);
 $aboutHeroImage = $profile['preview_hero_image_url'] ?? $aboutBackground['image'];
 ?>
@@ -83,22 +87,20 @@ $aboutHeroImage = $profile['preview_hero_image_url'] ?? $aboutBackground['image'
 <section class="jm-section" id="kontak" aria-labelledby="contact-heading">
     <div class="jm-container">
         <h2 id="contact-heading" class="section-title">Kontak Kami</h2>
-        <p class="contact-intro">Ada pertanyaan? Hubungi Jember Mart melalui kontak berikut atau tulis pesan untuk dibuka di aplikasi email Anda.</p>
-        <?php if ($email === null && $phone === null && $address === ''): ?>
-            <p class="empty-state">Informasi kontak perusahaan belum tersedia.</p>
-        <?php else: ?>
-            <div class="jm-grid contact-grid<?= $email === null ? ' contact-grid-single' : '' ?>">
-                <?php if ($email !== null): ?>
-                    <?php $mailto = jm_mailto_url($email); ?>
-                    <form class="surface-card contact-form" action="<?= esc($mailto, 'attr') ?>" method="post" enctype="text/plain" data-contact-mailto="<?= esc($mailto, 'attr') ?>" aria-labelledby="contact-form-heading" aria-describedby="contact-email-help">
-                        <div class="contact-card-heading"><span class="contact-icon" aria-hidden="true"><i class="bi bi-chat-left-text"></i></span><div><h3 id="contact-form-heading">Tulis pesan</h3><p>Isi semua kolom untuk menyiapkan pesan Anda.</p></div></div>
-                        <div><label class="form-label" for="contact-name">Nama lengkap <span class="contact-required" aria-hidden="true">*</span></label><input class="form-control" id="contact-name" name="name" autocomplete="name" maxlength="120" placeholder="Masukkan nama lengkap Anda" aria-describedby="contact-name-error" required><p class="contact-error" id="contact-name-error" hidden></p></div>
-                        <div><label class="form-label" for="contact-email">Email <span class="contact-required" aria-hidden="true">*</span></label><input class="form-control" type="email" id="contact-email" name="email" autocomplete="email" maxlength="254" placeholder="nama@contoh.com" aria-describedby="contact-email-error" required><p class="contact-error" id="contact-email-error" hidden></p></div>
-                        <div><label class="form-label" for="contact-message">Pesan <span class="contact-required" aria-hidden="true">*</span></label><textarea class="form-control" id="contact-message" name="message" rows="5" maxlength="1500" placeholder="Tuliskan pertanyaan atau informasi yang ingin Anda sampaikan" aria-describedby="contact-message-error" required></textarea><p class="contact-error" id="contact-message-error" hidden></p></div>
-                        <div class="contact-submit"><button class="btn jm-btn jm-btn-primary" type="submit"><i class="bi bi-envelope" aria-hidden="true"></i> Buka aplikasi email</button><p id="contact-email-help">Tombol ini membuka aplikasi email dengan pesan yang sudah diisi. Periksa dan kirim pesan melalui aplikasi email Anda.</p></div>
-                        <p class="contact-mailto-status" role="status" hidden data-contact-status>Pesan siap dibuka di aplikasi email. Jika aplikasi belum terbuka, <a data-contact-reopen href="<?= esc($mailto, 'attr') ?>">buka kembali aplikasi email</a> atau gunakan alamat email pada Detail Kontak.</p>
-                    </form>
-                <?php endif ?>
+        <p class="contact-intro">Ada pertanyaan? Hubungi Jember Mart melalui kontak berikut atau tulis pesan melalui formulir.</p>
+            <div class="jm-grid contact-grid<?= $hasContactDetails ? '' : ' contact-grid-single' ?>">
+                <form class="surface-card contact-form" action="<?= esc(url_to('public.contact'), 'attr') ?>" method="post" data-contact-form aria-labelledby="contact-form-heading">
+                    <?= csrf_field() ?>
+                    <div class="contact-card-heading"><span class="contact-icon" aria-hidden="true"><i class="bi bi-chat-left-text"></i></span><div><h3 id="contact-form-heading">Tulis pesan</h3><p>Isi semua kolom untuk mengirim pesan Anda.</p></div></div>
+                    <?php if (! empty($contact['sent'])): ?><p class="contact-status" role="status" tabindex="-1" data-contact-status><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span><strong>Terima kasih, pesan Anda sudah terkirim.</strong> Tim <?= esc($company) ?> akan membacanya dan menghubungi Anda melalui email.</span></p><?php endif ?>
+                    <?php if (! empty($contact['error'])): ?><p class="contact-status contact-status-error" role="alert" tabindex="-1" data-contact-status><i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i><span><?= esc($contact['error']) ?></span></p><?php endif ?>
+                    <div><label class="form-label" for="contact-name">Nama lengkap <span class="contact-required" aria-hidden="true">*</span></label><input class="form-control" id="contact-name" name="name" value="<?= esc($contact['values']['name'] ?? '', 'attr') ?>" autocomplete="name" maxlength="<?= ContactMessages::NAME_MAX ?>" placeholder="Masukkan nama lengkap Anda" aria-describedby="contact-name-error"<?= isset($contact['errors']['name']) ? ' aria-invalid="true"' : '' ?> required><p class="contact-error" id="contact-name-error"<?= isset($contact['errors']['name']) ? '' : ' hidden' ?>><?= esc($contact['errors']['name'] ?? '') ?></p></div>
+                    <div><label class="form-label" for="contact-email">Email <span class="contact-required" aria-hidden="true">*</span></label><input class="form-control" type="email" id="contact-email" name="email" value="<?= esc($contact['values']['email'] ?? '', 'attr') ?>" autocomplete="email" maxlength="<?= ContactMessages::EMAIL_MAX ?>" placeholder="nama@contoh.com" aria-describedby="contact-email-error"<?= isset($contact['errors']['email']) ? ' aria-invalid="true"' : '' ?> required><p class="contact-error" id="contact-email-error"<?= isset($contact['errors']['email']) ? '' : ' hidden' ?>><?= esc($contact['errors']['email'] ?? '') ?></p></div>
+                    <div><label class="form-label" for="contact-message">Pesan <span class="contact-required" aria-hidden="true">*</span></label><textarea class="form-control" id="contact-message" name="message" rows="5" minlength="<?= ContactMessages::MESSAGE_MIN ?>" maxlength="<?= ContactMessages::MESSAGE_MAX ?>" placeholder="Tuliskan pertanyaan atau informasi yang ingin Anda sampaikan" aria-describedby="contact-message-error"<?= isset($contact['errors']['message']) ? ' aria-invalid="true"' : '' ?> required><?= esc($contact['values']['message'] ?? '') ?></textarea><p class="contact-error" id="contact-message-error"<?= isset($contact['errors']['message']) ? '' : ' hidden' ?>><?= esc($contact['errors']['message'] ?? '') ?></p></div>
+                    <div class="contact-extra-field" aria-hidden="true"><label>Kosongkan kolom ini <input type="text" name="situs_tambahan" value="" tabindex="-1" autocomplete="off"></label></div>
+                    <div class="contact-submit"><button class="btn jm-btn jm-btn-primary" type="submit"><i class="bi bi-send" aria-hidden="true"></i> <span data-contact-submit-label>Kirim pesan</span></button><p>Nama, email, dan pesan Anda hanya digunakan untuk menanggapi pesan ini. Baca <a class="text-link" href="<?= esc(url_to('public.privacy'), 'attr') ?>">Kebijakan Privasi</a>.</p></div>
+                </form>
+                <?php if ($hasContactDetails): ?>
                 <div class="surface-card contact-info">
                     <h3>Detail Kontak</h3><p class="contact-info-intro">Temukan cara yang nyaman untuk menghubungi kami.</p>
                     <dl class="contact-details">
@@ -106,9 +108,10 @@ $aboutHeroImage = $profile['preview_hero_image_url'] ?? $aboutBackground['image'
                         <?php if ($email !== null): ?><div class="contact-detail"><dt><span class="contact-icon" aria-hidden="true"><i class="bi bi-envelope"></i></span>Email</dt><dd><a href="<?= esc(jm_mailto_url($email), 'attr') ?>"><?= esc($email) ?></a></dd></div><?php endif ?>
                         <?php if (trim($address) !== ''): ?><div class="contact-detail"><dt><span class="contact-icon" aria-hidden="true"><i class="bi bi-geo-alt"></i></span>Alamat</dt><dd class="contact-addresses"><?php foreach (preg_split('/\R/u', trim($address), -1, PREG_SPLIT_NO_EMPTY) as $contactAddress): ?><p><?= esc(trim($contactAddress)) ?></p><?php endforeach ?></dd></div><?php endif ?>
                     </dl>
+                    <?php if ($whatsapp !== null): ?><a class="btn jm-btn jm-btn-secondary contact-whatsapp" href="<?= esc($whatsapp, 'attr') ?>" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Chat WhatsApp</a><?php endif ?>
                 </div>
+                <?php endif ?>
             </div>
-        <?php endif ?>
     </div>
 </section>
 <?= $this->endSection() ?>
