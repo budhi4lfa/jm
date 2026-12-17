@@ -263,3 +263,9 @@
 .admin-message-title { margin-top: 1.25rem; }
 .admin-message-body { max-width: 75ch; padding: 1rem; border-radius: 8px; background: var(--jm-soft); white-space: pre-line; overflow-wrap: anywhere; }
 .admin-message-actions { margin-block: 1.25rem .75rem; }
+.admin-message-toolbar { justify-content: space-between; margin-bottom: .6rem; }
+.admin-message-toolbar .admin-check { min-height: 44px; font-size: .9rem; }
+.admin-message-toolbar [hidden] { display: none !important; }
+.admin-message-toolbar .jm-btn:disabled { opacity: .55; }
+.admin-message-check { display: grid; width: 44px; height: 44px; place-items: center; cursor: pointer; }
+.admin-message-check input { width: 1.15rem; height: 1.15rem; accent-color: var(--jm-red); }

@@ -76,13 +76,20 @@ class ContactMessages extends AdminWrite
         });
     }
 
-    public function delete(int $id, int $version, int $actor): void
+    /**
+     * Deletes every given message, or none when one of them has changed.
+     *
+     * @param array<int, int> $versions Record version of each message, keyed by message ID.
+     */
+    public function delete(array $versions, int $actor): void
     {
-        $this->transaction(function () use ($id, $version, $actor): void {
+        $this->transaction(function () use ($versions, $actor): void {
             $this->requirePermission($actor, 'messages');
-            $this->db->table('contact_messages')->where('id', $id)->where('record_version', $version)->delete();
-            $this->requireChanged();
-            $this->audit($actor, 'delete_message', 'contact_messages', $id, 'Pesan masuk dihapus.');
+            foreach ($versions as $id => $version) {
+                $this->db->table('contact_messages')->where('id', $id)->where('record_version', $version)->delete();
+                $this->requireChanged();
+                $this->audit($actor, 'delete_message', 'contact_messages', $id, 'Pesan masuk dihapus.');
+            }
         });
     }
 

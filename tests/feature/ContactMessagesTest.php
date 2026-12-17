@@ -135,6 +135,50 @@ final class ContactMessagesTest extends CIUnitTestCase
         $this->assertSame(['Pesan masuk ditandai sudah dibalas.', 'Pesan masuk dihapus.'], $logs);
     }
 
+    public function testMessagesCanBeFiltered(): void
+    {
+        $add = fn (string $name, string $status, string $created) => $this->db->table('contact_messages')->insert(['name' => $name, 'email' => 'x@example.test', 'message' => 'Isi dari ' . $name, 'status' => $status, 'created_at' => $created, 'updated_at' => $created]);
+        $add('Andi', 'unread', '2026-12-01 18:00:00'); // 2 December in WIB.
+        $add('Budi', 'replied', '2026-12-05 03:00:00');
+        foreach (['q=andi' => ['Andi'], 'q=isi+dari' => ['Andi', 'Budi'], 'status=replied' => ['Budi'], 'status=lainnya' => ['Andi', 'Budi'],
+            'from=2026-12-02&to=2026-12-02' => ['Andi'], 'to=2026-12-01' => [], 'q[]=x' => ['Andi', 'Budi']] as $query => $expected) {
+            parse_str($query, $filters);
+            $page = $this->login('super_admin')->get('admin/pesan-masuk', $filters)->getBody();
+            foreach (['Andi', 'Budi'] as $name) {
+                $this->assertSame(in_array($name, $expected, true), str_contains($page, 'Isi dari ' . $name), $query . ' ' . $name);
+            }
+        }
+        $this->assertStringContainsString('Format tanggal tidak valid.', $this->login('super_admin')->get('admin/pesan-masuk', ['from' => '2026-99-99'])->getBody());
+    }
+
+    public function testSelectedMessagesAreDeletedAfterConfirmation(): void
+    {
+        foreach (['Satu', 'Dua', 'Tiga'] as $name) {
+            $this->send(['name' => $name]);
+        }
+        [$first, $second, $third] = array_map('intval', array_column($this->rows(), 'id'));
+        $post = fn (string $role, array $data) => $this->login($role)->post('admin/pesan-masuk/hapus', $data + [csrf_token() => csrf_hash()]);
+        $both = [$first => '1', $second => '1'];
+
+        foreach (['content_editor', 'reviewer'] as $role) {
+            $post($role, ['messages' => $both, 'confirm' => '1'])->assertStatus(403);
+        }
+        $confirmation = $post('super_admin', ['messages' => $both]);
+        $confirmation->assertStatus(200);
+        $this->assertStringContainsString('Ya, hapus 2 pesan', $confirmation->getBody());
+        foreach ([[], ['messages' => 'x'], ['messages' => ['a' => '1', $first => ['1']]]] as $invalid) {
+            $post('super_admin', $invalid + ['confirm' => '1'])->assertStatus(303);
+        }
+        // One outdated message keeps the whole selection.
+        $post('super_admin', ['messages' => [$first => '1', $second => '9'], 'confirm' => '1'])->assertStatus(303);
+        $this->assertCount(3, $this->rows());
+        $this->assertSame(0, $this->db->table('admin_activity_logs')->countAllResults());
+
+        $post('super_admin', ['messages' => $both, 'confirm' => '1'])->assertRedirectTo(site_url('admin/pesan-masuk'));
+        $this->assertSame([$third], array_map('intval', array_column($this->rows(), 'id')));
+        $this->assertSame(2, $this->db->table('admin_activity_logs')->where('action', 'delete_message')->countAllResults());
+    }
+
     public function testWhatsAppLinkUsesTheContactNumber(): void
     {
         foreach (['0811 5868 800' => '628115868800', '+62 811-5868-800' => '628115868800', '+62 (0)811 5868 800' => '628115868800', '628115868800' => '628115868800'] as $phone => $number) {

@@ -235,3 +235,25 @@ if (adminMenu && sidebar) {
         }
     });
 }
+
+document.querySelectorAll('[data-message-selection]').forEach((form) => {
+    const boxes = [...form.querySelectorAll('input[name^="messages["]')];
+    const all = form.querySelector('[data-select-all] input');
+    const button = form.querySelector('[data-delete-selected]');
+    const update = () => {
+        const count = boxes.filter((box) => box.checked).length;
+        all.checked = count === boxes.length;
+        all.indeterminate = count > 0 && count < boxes.length;
+        button.disabled = count === 0;
+        button.textContent = count ? `Hapus ${count} pesan yang dipilih` : 'Hapus yang dipilih';
+    };
+    form.querySelector('[data-select-all]').hidden = false;
+    all.addEventListener('change', () => {
+        boxes.forEach((box) => { box.checked = all.checked; });
+        update();
+    });
+    boxes.forEach((box) => box.addEventListener('change', update));
+    // The browser may restore earlier choices when returning to this page.
+    window.addEventListener('pageshow', update);
+    update();
+});

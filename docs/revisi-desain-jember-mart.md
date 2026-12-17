@@ -429,6 +429,8 @@ Form **Tulis pesan** di `/tentang#kontak` mengirim nama, email, dan pesan ke `PO
 
 Menu admin **Pesan Masuk** (`/admin/pesan-masuk`, izin `messages`) hanya untuk Super Admin. Membuka pesan mengubah status Belum dibaca menjadi Sudah dibaca. Perubahan status manual dan penghapusan memakai CSRF, `record_version`, dan catatan aktivitas tanpa data pengirim. Penghapusan bersifat permanen.
 
+Daftar pesan dapat disaring menurut kata kunci (nama, email, isi), status, dan tanggal WIB. Beberapa pesan pada satu halaman (maksimal 15) dapat dipilih lalu dihapus lewat `POST /admin/pesan-masuk/hapus` setelah halaman konfirmasi. Jika salah satu pesan sudah berubah, tidak ada yang dihapus.
+
 Tombol **Chat WhatsApp** memakai Telepon di Halaman Tentang (`contact_phone`). Tombol hanya tampil untuk nomor berawalan 0, 62, atau +; nomor layanan pendek seperti 1500 169 tidak memiliki tautan WhatsApp.
 
 Migration `2026-12-17-110001_CreateContactMessages` membuat tabel `contact_messages` dan tidak mengubah tabel lain.

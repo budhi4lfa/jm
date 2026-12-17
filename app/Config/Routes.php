@@ -75,6 +75,7 @@ $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], static functio
     }
     $routes->group('pesan-masuk', ['filter' => 'adminAuth:messages'], static function (RouteCollection $routes): void {
         $routes->get('/', 'Messages::index');
+        $routes->post('hapus', 'Messages::deleteSelected');
         $routes->get('(:num)', 'Messages::detail/$1');
         $routes->post('(:num)/status', 'Messages::status/$1');
         $routes->get('(:num)/hapus', 'Messages::confirm/$1');
