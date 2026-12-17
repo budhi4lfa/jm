@@ -13,8 +13,8 @@ class AdminTitleAnimation extends AdminWrite
         return $this->db->table('homepage_contents')->where('section_key', TitleAnimation::SECTION)->where('item_key', 'main')->get()->getRowArray();
     }
 
-    /** @return array{0: array<string, string>, 1: array<string, string>} */
-    public function validate(mixed $input): array
+    /** @return array{0: array<string, mixed>, 1: array<string, string>} */
+    public function validate(mixed $input, mixed $words, array $titles): array
     {
         $data = $errors = [];
         foreach (TitleAnimation::PAGES as $page => [$label]) {
@@ -23,6 +23,14 @@ class AdminTitleAnimation extends AdminWrite
                 $data[$page] = $effect;
             } else {
                 $errors[$page] = 'Pilih animasi yang tersedia untuk halaman ' . $label . '.';
+            }
+            // Only words from the current title are stored; "*" keeps the whole title marked after it changes.
+            $available = array_column(jm_title_words($titles[$page], ''), 0);
+            $chosen = is_array($words) && is_array($words[$page] ?? null) ? $words[$page] : [];
+            $chosen = array_values(array_filter($available, static fn (string $word): bool => in_array($word, $chosen, true)));
+            $data['words'][$page] = $chosen !== [] && $chosen === $available ? ['*'] : $chosen;
+            if ($chosen === [] && in_array($data[$page] ?? '', TitleAnimation::MARKER_EFFECTS, true)) {
+                $errors[$page . '_words'] = 'Pilih minimal satu kata yang diberi marker merah untuk halaman ' . $label . '.';
             }
         }
 

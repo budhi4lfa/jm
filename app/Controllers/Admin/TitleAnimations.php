@@ -21,7 +21,7 @@ class TitleAnimations extends Manage
     public function save(): ResponseInterface
     {
         $service = new AdminTitleAnimation(db_connect());
-        [$data, $errors] = $service->validate($this->request->getPost('animation'));
+        [$data, $errors] = $service->validate($this->request->getPost('animation'), $this->request->getPost('words'), $this->titles());
         if ($errors === []) {
             try {
                 $service->save($data, $this->version(), $this->actor());
@@ -39,19 +39,24 @@ class TitleAnimations extends Manage
         return $this->form(TitleAnimation::resolve(json_encode($data)), $this->version(), $errors, 422);
     }
 
-    private function form(array $selected, int $version, array $errors = [], int $status = 200): ResponseInterface
+    private function titles(): array
     {
         $content = model(PublicContentModel::class);
         $company = $content->profile()['display_name'] ?? 'Jember Mart';
 
+        return [
+            'home' => $content->section('hero')[0]['title'] ?? $company,
+            'promos' => 'Promo Aktif',
+            'about' => 'Tentang ' . $company,
+            'services' => $content->section('services_hero')[0]['title'] ?? 'Layanan Lengkap untuk Mitra Ritel Anda',
+        ];
+    }
+
+    private function form(array $selected, int $version, array $errors = [], int $status = 200): ResponseInterface
+    {
         return $this->render('Admin/title_animations', compact('selected', 'version', 'errors') + [
             'pageTitle' => 'Animasi Judul',
-            'titles' => [
-                'home' => $content->section('hero')[0]['title'] ?? $company,
-                'promos' => 'Promo Aktif',
-                'about' => 'Tentang ' . $company,
-                'services' => $content->section('services_hero')[0]['title'] ?? 'Layanan Lengkap untuk Mitra Ritel Anda',
-            ],
+            'titles' => $this->titles(),
             'urls' => ['home' => url_to('public.home'), 'promos' => url_to('public.promos') . '#promo-aktif', 'about' => url_to('public.about'), 'services' => url_to('public.services')],
         ], $status);
     }

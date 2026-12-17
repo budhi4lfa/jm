@@ -27,22 +27,40 @@ function jm_meta_text(?string $text, int $limit = 160): string
     return rtrim($space === false ? $cut : mb_substr($cut, 0, $space), ' ,.;:') . '…';
 }
 
-/** Escaped title with the preferred word (or else the last word) wrapped in the red marker. */
-function jm_marked_title(string $title, string $word = ''): string
+/**
+ * Title words with whether each gets the red marker. "*" marks every word; without a match the last word is marked.
+ *
+ * @return list<array{0: string, 1: bool}>
+ */
+function jm_title_words(string $title, string|array $marked): array
 {
-    $title = trim($title);
-    if ($word === '' || preg_match('/(?<![\p{L}\p{N}])' . preg_quote($word, '/') . '(?![\p{L}\p{N}])/iu', $title, $match, PREG_OFFSET_CAPTURE) !== 1) {
-        if (preg_match('/\S+\z/u', $title, $match, PREG_OFFSET_CAPTURE) !== 1) {
-            return esc($title);
-        }
+    $words = preg_split('/\s+/u', trim($title), -1, PREG_SPLIT_NO_EMPTY);
+    // Ignore capitals and punctuation around a word, so "Mart," still matches "mart".
+    $plain = static fn (string $word): string => mb_strtolower(preg_replace('/\A[^\p{L}\p{N}]+(?=.*[\p{L}\p{N}])|(?<=[\p{L}\p{N}])[^\p{L}\p{N}]+\z/u', '', $word));
+    $marked = array_map($plain, array_filter((array) $marked, static fn (mixed $word): bool => is_string($word) && $word !== ''));
+    $result = array_map(static fn (string $word): array => [$word, in_array('*', $marked, true) || in_array($plain($word), $marked, true)], $words);
+    if ($result !== [] && ! in_array(true, array_column($result, 1), true)) {
+        $result[array_key_last($result)][1] = true;
     }
-    [$marked, $offset] = $match[0];
 
-    return esc(substr($title, 0, $offset)) . '<span class="title-marker">' . esc($marked) . '</span>' . esc(substr($title, $offset + strlen($marked)));
+    return $result;
+}
+
+/** Escaped title with the chosen words in the red marker; neighbouring words share one marker. */
+function jm_marked_title(string $title, string|array $marked = ''): string
+{
+    $html = '';
+    $open = false;
+    foreach (jm_title_words($title, $marked) as $index => [$word, $isMarked]) {
+        $html .= ($open && ! $isMarked ? '</span>' : '') . ($index > 0 ? ' ' : '') . ($isMarked && ! $open ? '<span class="title-marker">' : '') . esc($word);
+        $open = $isMarked;
+    }
+
+    return $html . ($open ? '</span>' : '');
 }
 
 /** Heading with the chosen title animation. The markup stays readable without CSS or scripts. */
-function jm_animated_title(string $tag, string $title, string $effect, string $word = '', string $id = '', string $class = ''): string
+function jm_animated_title(string $tag, string $title, string $effect, string|array $marked = '', string $id = '', string $class = ''): string
 {
     $title = trim($title);
     $label = $style = '';
@@ -61,7 +79,7 @@ function jm_animated_title(string $tag, string $title, string $effect, string $w
         // Screen readers get the whole title instead of separate letters.
         $label = $effect === 'typewriter' ? ' aria-label="' . esc($title, 'attr') . '"' : '';
     } else {
-        $content = in_array($effect, ['marker', 'fade-marker'], true) ? jm_marked_title($title, $word) : esc($title);
+        $content = in_array($effect, ['marker', 'fade-marker'], true) ? jm_marked_title($title, $marked) : esc($title);
     }
 
     return '<' . $tag . ($id === '' ? '' : ' id="' . $id . '"') . ' class="' . trim($class . ' title-reveal') . '" data-title-animation="' . esc($effect) . '"' . $style . $label . '>' . $content . '</' . $tag . '>';

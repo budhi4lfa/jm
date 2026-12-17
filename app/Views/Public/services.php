@@ -5,7 +5,7 @@
 <section class="jm-container split-hero services-hero" aria-labelledby="service-heading">
     <div class="hero-copy">
         <p class="section-eyebrow">Jember Mart</p>
-        <?= jm_animated_title('h1', $hero['title'] ?? 'Layanan Lengkap untuk Mitra Ritel Anda', $titleAnimations['services'] ?? \Config\TitleAnimation::DEFAULT, 'Layanan', 'service-heading') ?>
+        <?= jm_animated_title('h1', $hero['title'] ?? 'Layanan Lengkap untuk Mitra Ritel Anda', $titleAnimations['services'] ?? \Config\TitleAnimation::DEFAULT, $titleAnimations['words']['services'] ?? 'Layanan', 'service-heading') ?>
         <p class="hero-lead preserve-lines"><?= esc($hero['body'] ?? 'Jelajahi layanan yang tersedia dan informasi kemitraan untuk calon vendor.') ?></p>
         <div class="button-row">
             <a class="btn jm-btn jm-btn-primary" href="#daftar-layanan">Lihat layanan</a>

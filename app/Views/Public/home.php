@@ -8,7 +8,7 @@ $home = url_to('public.home');
 
 <section class="jm-container split-hero home-hero" aria-labelledby="home-heading">
     <div class="hero-copy">
-        <?= jm_animated_title('h1', $hero['title'] ?? $company, $titleAnimations['home'] ?? \Config\TitleAnimation::DEFAULT, 'Mart', 'home-heading') ?>
+        <?= jm_animated_title('h1', $hero['title'] ?? $company, $titleAnimations['home'] ?? \Config\TitleAnimation::DEFAULT, $titleAnimations['words']['home'] ?? 'Mart', 'home-heading') ?>
         <p class="hero-lead preserve-lines"><?= esc($hero['body'] ?? 'Jelajahi kategori produk, lihat promo aktif, dan pelajari cara mengajukan kerja sama.') ?></p>
         <div class="button-row">
             <a class="btn jm-btn jm-btn-primary" href="<?= esc(jm_cta_url($hero['cta_url'] ?? null) ?? url_to('public.services'), 'attr') ?>"><?= esc(trim($hero['cta_label'] ?? '') ?: 'Lihat layanan') ?></a>

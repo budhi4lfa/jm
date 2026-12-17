@@ -31,9 +31,12 @@ final class TitleAnimationTest extends CIUnitTestCase
         return $this->withSession([csrf_token() => csrf_hash(), 'jembermart_admin_auth' => ['id' => $this->admins[$role], 'version' => 1, 'last_activity' => time(), 'expires' => time() + 3600]]);
     }
 
-    private function send(string $role, mixed $animation, string $version): \CodeIgniter\Test\TestResponse
+    /** Words the form would submit for each page. */
+    private const WORDS = ['home' => ['Mart'], 'promos' => ['Aktif'], 'about' => ['Mart'], 'services' => ['Layanan']];
+
+    private function send(string $role, mixed $animation, string $version, mixed $words = self::WORDS): \CodeIgniter\Test\TestResponse
     {
-        return $this->login($role)->post('admin/animasi-judul', ['animation' => $animation, 'record_version' => $version, csrf_token() => csrf_hash()]);
+        return $this->login($role)->post('admin/animasi-judul', ['animation' => $animation, 'words' => $words, 'record_version' => $version, csrf_token() => csrf_hash()]);
     }
 
     private function saved(): array
@@ -71,6 +74,24 @@ final class TitleAnimationTest extends CIUnitTestCase
         $this->login('content_editor')->get('admin/homepage/bagian')->assertDontSee('Animasi judul halaman');
         $this->assertNull(model(\App\Models\AdminContentModel::class)->record('homepage', (int) $this->saved()[0]['id']));
         $this->assertSame('fade-marker', TitleAnimation::resolve('{"home":"x"')['home']);
+    }
+
+    public function testAdminChoosesTheMarkedWords(): void
+    {
+        $effects = array_fill_keys(array_keys(TitleAnimation::PAGES), 'marker');
+        foreach ([array_replace(self::WORDS, ['home' => []]), 'Mart', array_replace(self::WORDS, ['about' => ['<b>', ['x']]])] as $invalid) {
+            $this->send('content_editor', $effects, '0', $invalid)->assertStatus(422);
+        }
+        $this->send('content_editor', $effects, '0', array_replace(self::WORDS, ['home' => ['Jember', 'Mart'], 'about' => ['Jember', 'Mart'], 'services' => ['Layanan', 'Mitra', 'Ritel']]))->assertStatus(303);
+        $this->assertStringContainsString('"words":{"home":["*"],"promos":["Aktif"],"about":["Jember","Mart"]', $this->saved()[0]['body']);
+        $this->assertStringContainsString('><span class="title-marker">Jember Mart</span></h1>', $this->get('/')->getBody());
+        $this->assertStringContainsString('>Tentang <span class="title-marker">Jember Mart</span></h1>', $this->get('tentang')->getBody());
+        $this->assertStringContainsString('<span class="title-marker">Layanan</span> Lengkap untuk <span class="title-marker">Mitra Ritel</span> Anda</h1>', $this->get('layanan')->getBody());
+        // Effects without a marker do not need a word.
+        $this->send('content_editor', array_fill_keys(array_keys($effects), 'fade-up'), '1', [])->assertStatus(303);
+        $this->assertSame(['Mart'], TitleAnimation::resolve('{"home":"marker"}')['words']['home']);
+        $this->assertSame('Toko <span class="title-marker">Baru</span>', jm_marked_title('Toko Baru', ['Hilang']));
+        $this->assertSame('<span class="title-marker">Toko Baru</span>', jm_marked_title('Toko Baru', ['*']));
     }
 
     public function testAnimatedTitlesKeepTheirTextAndAreEscaped(): void

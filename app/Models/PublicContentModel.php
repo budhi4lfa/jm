@@ -47,7 +47,7 @@ class PublicContentModel extends Model
             ->get()->getResultArray();
     }
 
-    /** @return array<string, string> page => title animation */
+    /** @return array<string, mixed> page => title animation, words => marked words per page */
     public function titleAnimations(): array
     {
         return \Config\TitleAnimation::resolve($this->section(\Config\TitleAnimation::SECTION)[0]['body'] ?? null);

@@ -10,9 +10,12 @@ class TitleAnimation extends BaseConfig
     public const SECTION = 'title_animation';
     public const DEFAULT = 'fade-marker';
 
+    // Only these effects show the red marker.
+    public const MARKER_EFFECTS = ['fade-marker', 'marker'];
+
     public const EFFECTS = [
-        'fade-marker' => ['Fade up + marker merah', 'Judul naik perlahan, lalu satu kata disapu warna merah.'],
-        'marker' => ['Marker highlight', 'Judul langsung tampil dan satu kata disapu warna merah.'],
+        'fade-marker' => ['Fade up + marker merah', 'Judul naik perlahan, lalu kata pilihan disapu warna merah.'],
+        'marker' => ['Marker highlight', 'Judul langsung tampil dan kata pilihan disapu warna merah.'],
         'fade-up' => ['Fade up', 'Judul muncul halus dari bawah, tanpa warna tambahan.'],
         'words' => ['Word stagger (per kata)', 'Kata muncul bergantian dari kiri ke kanan.'],
         'blur' => ['Blur in', 'Judul berubah dari buram menjadi jelas.'],
@@ -29,7 +32,7 @@ class TitleAnimation extends BaseConfig
         'services' => ['Layanan', 'words', 'Judulnya panjang, jadi lebih mudah dibaca kata demi kata.', 'Layanan'],
     ];
 
-    /** Saved JSON as page => effect; anything missing or unknown uses the default. */
+    /** Saved JSON as page => effect, plus the marked words per page. Anything missing or unknown uses the default. */
     public static function resolve(?string $json): array
     {
         $saved = json_decode($json ?? '', true);
@@ -37,6 +40,9 @@ class TitleAnimation extends BaseConfig
         foreach (array_keys(self::PAGES) as $page) {
             $effect = is_array($saved) ? ($saved[$page] ?? null) : null;
             $result[$page] = is_string($effect) && isset(self::EFFECTS[$effect]) ? $effect : self::DEFAULT;
+            $words = is_array($saved) && is_array($saved['words'] ?? null) ? ($saved['words'][$page] ?? null) : null;
+            $words = is_array($words) ? array_values(array_filter($words, static fn (mixed $word): bool => is_string($word) && $word !== '')) : [];
+            $result['words'][$page] = $words !== [] ? $words : [self::PAGES[$page][3]];
         }
 
         return $result;

@@ -421,6 +421,8 @@ Menu admin **Animasi Judul** (`/admin/animasi-judul`, izin `content`) mengatur a
 
 Pengaturan disimpan sebagai satu baris `homepage_contents` (`section_key = title_animation`, JSON di `body`), sehingga tidak perlu migration. Baris ini tidak muncul di daftar Bagian halaman. Penyimpanan tetap memakai CSRF, `record_version`, dan catatan aktivitas. Daftar efek ada di `app/Config/TitleAnimation.php`.
 
+Admin juga memilih kata yang diberi marker merah per halaman (kunci `words` pada JSON yang sama). Kata yang berdampingan menyatu dalam satu marker. Jika semua kata dipilih, seluruh judul tetap ditandai walaupun judulnya diganti. Jika kata pilihan tidak ada lagi di judul baru, kata terakhir yang ditandai.
+
 ## Pesan Masuk dari Kontak Kami — 17 Desember 2026
 
 Form **Tulis pesan** di `/tentang#kontak` mengirim nama, email, dan pesan ke `POST /tentang/kontak`, lalu menyimpannya di tabel `contact_messages`. Validasi server: nama maksimal 120 karakter, email valid, pesan 10–1.500 karakter. Anti-spam: kolom tersembunyi `situs_tambahan` dan batas 3 pesan per 10 menit per IP. Hash IP hanya disimpan sementara di cache.
