@@ -16,9 +16,16 @@ class AdminActivityModel extends Model
         if (! AdminModel::can($admin, 'activity')) {
             return [];
         }
-        $query = $this->filtered($filters)->select('l.action, l.summary, l.created_at, a.name AS admin_name');
+        $query = $this->filtered($filters)->select('l.id, l.action, l.summary, l.created_at, a.name AS admin_name');
 
         return $query->orderBy('l.created_at', 'DESC')->orderBy('l.id', 'DESC')->limit($limit, $offset)->get()->getResultArray();
+    }
+
+    /** @param list<int> $ids */
+    public function records(array $ids): array
+    {
+        return $ids === [] ? [] : $this->filtered([])->select('l.id, l.action, l.summary, l.created_at, a.name AS admin_name')
+            ->whereIn('l.id', $ids)->orderBy('l.created_at', 'DESC')->orderBy('l.id', 'DESC')->get()->getResultArray();
     }
 
     public function total(array $filters): int

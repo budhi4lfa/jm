@@ -271,3 +271,5 @@
 .admin-selection-check { display: grid; width: 44px; height: 44px; place-items: center; cursor: pointer; }
 .admin-selection-check input { width: 1.15rem; height: 1.15rem; accent-color: var(--jm-red); }
 .admin-selection-card { display: flex; align-items: center; justify-content: space-between; }
+.admin-activity-selectable li { flex-wrap: nowrap; justify-content: flex-start; }
+.admin-activity-entry { display: flex; flex: 1; flex-wrap: wrap; justify-content: space-between; gap: .2rem .8rem; min-width: 0; overflow-wrap: anywhere; }

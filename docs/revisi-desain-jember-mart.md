@@ -441,4 +441,5 @@ Pola pilih banyak di Pesan Masuk juga berlaku untuk Pengajuan Vendor, Promo, Ban
 
 - **Pengajuan Vendor** (izin `vendor_manage`, hanya Super Admin): data dipindahkan ke Arsip seperti hapus satuan, dokumen dan riwayat tetap tersimpan, dan dapat dipulihkan satu per satu.
 - **Konten** (izin `content`): dihapus permanen seperti hapus satuan.
-- **Akun Admin** (filter peran dan status) dan **Aktivitas Admin** (filter kata kunci dan tanggal WIB) tidak memiliki hapus, agar riwayat tetap utuh.
+- **Aktivitas Admin** (izin `activity`, hanya Super Admin; filter kata kunci dan tanggal WIB): catatan dihapus permanen. Setiap penghapusan menambah satu catatan baru berisi pelaku dan jumlahnya.
+- **Akun Admin** (filter peran dan status) tidak memiliki hapus; akun cukup dinonaktifkan.

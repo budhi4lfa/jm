@@ -104,6 +104,33 @@ final class BulkContentDeleteTest extends CIUnitTestCase
         $this->assertSame(1, $this->remaining('homepage_contents', [$id]));
     }
 
+    public function testOnlySuperAdminDeletesActivitiesAndTheDeletionIsRecorded(): void
+    {
+        $add = fn (string $summary): int => $this->add('admin_activity_logs', ['admin_id' => $this->roles['content_editor'], 'action' => 'update', 'entity_type' => 'uji', 'summary' => $summary]);
+        [$first, $second, $third] = [$add('Satu'), $add('Dua'), $add('Tiga')];
+        $path = 'admin/aktivitas/hapus';
+        $both = [$first => '1', $second => '1'];
+        foreach (['content_editor', 'reviewer'] as $role) {
+            $this->submit($role, $path, ['activities' => $both, 'confirm' => '1'])->assertStatus(403);
+        }
+        $this->assertStringContainsString('name="activities[' . $first . ']"', $this->auth('super_admin')->get('admin/aktivitas')->getBody());
+        $confirmation = $this->submit('super_admin', $path, ['activities' => $both]);
+        $confirmation->assertStatus(200);
+        $this->assertStringContainsString('Ya, hapus 2 catatan', $confirmation->getBody());
+        foreach ([[], ['activities' => 'x'], ['activities' => $both + [99999 => '1']]] as $invalid) {
+            $this->submit('super_admin', $path, $invalid + ['confirm' => '1'])->assertStatus(303);
+        }
+        $this->assertSame(3, $this->db->table('admin_activity_logs')->countAllResults());
+
+        $this->submit('super_admin', $path, ['activities' => $both, 'confirm' => '1'])->assertRedirectTo(url_to('admin.activity'));
+        $rows = $this->db->table('admin_activity_logs')->orderBy('id')->get()->getResultArray();
+        $this->assertSame(['Tiga', '2 catatan aktivitas dihapus.'], array_column($rows, 'summary'));
+        $this->assertSame($this->roles['super_admin'], (int) $rows[1]['admin_id']);
+
+        $this->expectException(\App\Services\AdminAccessDenied::class);
+        (new \App\Services\AdminActivityLog($this->db))->delete([$third], $this->roles['content_editor']);
+    }
+
     public function testAccountAndActivityFilters(): void
     {
         $this->db->table('admins')->where('id', $this->roles['reviewer'])->update(['is_active' => 0]);
