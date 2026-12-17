@@ -2,7 +2,7 @@
 <?= $this->section('content') ?>
 <?php $heroImage = jm_media_url('bagian', $hero['image_key'] ?? null); ?>
 
-<section class="jm-container split-hero services-hero" aria-labelledby="service-heading">
+<section class="blend-hero services-hero" aria-labelledby="service-heading">
     <div class="hero-copy">
         <p class="section-eyebrow">Jember Mart</p>
         <?= jm_animated_title('h1', $hero['title'] ?? 'Layanan Lengkap untuk Mitra Ritel Anda', $titleAnimations['services'] ?? \Config\TitleAnimation::DEFAULT, $titleAnimations['words']['services'] ?? 'Layanan', 'service-heading') ?>
@@ -12,7 +12,7 @@
             <a class="btn jm-btn jm-btn-secondary" href="<?= esc(url_to('public.vendor'), 'attr') ?>">Ajukan Produk</a>
         </div>
     </div>
-    <figure class="hero-media services-media">
+    <figure class="blend-media services-media">
         <img src="<?= esc($heroImage ?? base_url('assets/images/ritel-ilustrasi.webp'), 'attr') ?>" alt="<?= $heroImage === null ? 'Ilustrasi suasana belanja' : 'Banner layanan Jember Mart' ?>" width="1440" height="960" fetchpriority="high">
     </figure>
 </section>

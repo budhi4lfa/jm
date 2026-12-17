@@ -8,12 +8,10 @@ $banner = jm_media_url('bagian', $hero['image_key'] ?? null) ?? jm_media_url('pr
 <?= $this->include('Public/Components/promo_carousel') ?>
 
 <?php if ($featured !== null): ?>
-<section class="promo-highlight jm-section" aria-label="Promo pilihan">
-    <div class="jm-container split-hero">
-        <div><p class="section-eyebrow"><?= esc(jm_promo_period($featured)) ?></p><h2 class="section-title"><?= esc($featured['title']) ?></h2>
-            <a class="btn jm-btn jm-btn-primary" href="<?= esc(url_to('public.promo', $featured['slug']), 'attr') ?>">Lihat penawaran</a></div>
-        <?php if ($banner !== null): ?><figure class="hero-media"><img src="<?= esc($banner, 'attr') ?>" alt="" loading="lazy"></figure><?php endif ?>
-    </div>
+<section class="promo-highlight blend-hero blend-promo" aria-label="Promo pilihan">
+    <div class="hero-copy"><p class="section-eyebrow"><?= esc(jm_promo_period($featured)) ?></p><h2 class="section-title"><?= esc($featured['title']) ?></h2>
+        <a class="btn jm-btn jm-btn-primary" href="<?= esc(url_to('public.promo', $featured['slug']), 'attr') ?>">Lihat penawaran</a></div>
+    <?php if ($banner !== null): ?><figure class="blend-media"><img src="<?= esc($banner, 'attr') ?>" alt="" loading="lazy"></figure><?php endif ?>
 </section>
 <?php endif ?>
 

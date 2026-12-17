@@ -447,3 +447,7 @@ Pola pilih banyak di Pesan Masuk juga berlaku untuk Pengajuan Vendor, Promo, Ban
 ## Carousel Promo selebar layar — 18 Desember 2026
 
 Carousel memenuhi lebar layar. Gambar utama mengisi sisinya (bagian bawah di ponsel) dengan `object-fit: cover` dan memudar ke gradasi slide di belakang teks, sehingga tepi gambar dapat terpotong.
+
+## Gaya banner menyatu di halaman lain — 18 Desember 2026
+
+Gaya carousel Promo dipakai juga di hero Beranda, blok promo tambahan dan kartu Promo Terbaru di Beranda, blok promo pilihan di halaman Promo, serta hero Layanan (kelas `.blend-hero` dan `.blend-media`). Banner promo (`.blend-promo`) memudar lebih pendek agar tulisan di dalam gambarnya tetap terbaca. Hero Tentang Kami dengan latar "Foto" juga memudarkan fotonya ke gradasi, menggantikan lapisan gelap.

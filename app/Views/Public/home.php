@@ -6,7 +6,7 @@ $company = $profile['display_name'] ?? 'Jember Mart';
 $home = url_to('public.home');
 ?>
 
-<section class="jm-container split-hero home-hero" aria-labelledby="home-heading">
+<section class="blend-hero home-hero" aria-labelledby="home-heading">
     <div class="hero-copy">
         <?= jm_animated_title('h1', $hero['title'] ?? $company, $titleAnimations['home'] ?? \Config\TitleAnimation::DEFAULT, $titleAnimations['words']['home'] ?? 'Mart', 'home-heading') ?>
         <p class="hero-lead preserve-lines"><?= esc($hero['body'] ?? 'Jelajahi kategori produk, lihat promo aktif, dan pelajari cara mengajukan kerja sama.') ?></p>
@@ -15,7 +15,7 @@ $home = url_to('public.home');
             <a class="btn jm-btn jm-btn-secondary" href="<?= esc(url_to('public.vendor'), 'attr') ?>">Ajukan Produk <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
         </div>
     </div>
-    <figure class="hero-media">
+    <figure class="blend-media">
         <img src="<?= esc($heroImage ?? base_url('assets/images/ritel-ilustrasi.webp'), 'attr') ?>" alt="<?= $heroImage === null ? 'Ilustrasi kegiatan ritel Jember Mart' : 'Banner beranda ' . esc($company, 'attr') ?>" width="1440" height="960" fetchpriority="high"<?= ! empty($hero['draft_image']) ? ' data-draft-image' : '' ?>>
     </figure>
 </section>
@@ -86,9 +86,9 @@ $productBackgroundImage = $productsBackground['preview_image_url'] ?? $productBa
 </section>
 
 <?php if (isset($promos[2])): $offer = $promos[2]; $banner = jm_media_url('promo', $offer['banner_key']); ?>
-<section class="jm-container split-hero home-discount jm-section" aria-label="Promo tambahan">
-    <div class="home-offer"><h2><?= esc($offer['title']) ?></h2><p class="clamp-copy"><?= esc($offer['description']) ?></p><a class="btn jm-btn jm-btn-secondary" href="<?= esc(url_to('public.promo', $offer['slug']), 'attr') ?>">Lihat Promo</a></div>
-    <?php if ($banner !== null): ?><figure class="hero-media"><img src="<?= esc($banner, 'attr') ?>" alt="" loading="lazy"></figure><?php endif ?>
+<section class="blend-hero blend-promo home-discount" aria-label="Promo tambahan">
+    <div class="hero-copy"><h2 class="section-title"><?= esc($offer['title']) ?></h2><p class="hero-lead clamp-copy"><?= esc($offer['description']) ?></p><a class="btn jm-btn jm-btn-secondary" href="<?= esc(url_to('public.promo', $offer['slug']), 'attr') ?>">Lihat Promo</a></div>
+    <?php if ($banner !== null): ?><figure class="blend-media"><img src="<?= esc($banner, 'attr') ?>" alt="" loading="lazy"></figure><?php endif ?>
 </section>
 <?php endif ?>
 
