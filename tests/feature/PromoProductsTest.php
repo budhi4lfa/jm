@@ -152,6 +152,26 @@ final class PromoProductsTest extends CIUnitTestCase
         $this->assertArrayHasKey('product_id', $service->validate('produk-promo', $this->fields($product), null)[1]); // already in this promo
     }
 
+    public function testProductListShowsAndFiltersByCategory(): void
+    {
+        $this->catalog('Barang Pertama');
+        $second = $this->categories['uji-minuman'];
+        $this->catalog('Barang Kedua', ['category_id' => $second]);
+        $list = fn (string $query): string => html_entity_decode((string) $this->auth('content_editor')->get('admin/homepage/produk' . $query)->response()->getBody());
+
+        $all = $list('');
+        $this->assertStringContainsString('<th>Kategori</th>', $all);
+        $this->assertStringContainsString('<td>Uji Minuman</td>', $all);
+        $filtered = $list('?category=' . $second);
+        $this->assertStringContainsString('Barang Kedua', $filtered);
+        $this->assertStringNotContainsString('Barang Pertama', $filtered);
+        $this->assertStringContainsString('<option value="' . $second . '" selected>', $filtered);
+        // The filter is kept while items are deleted, and an unknown category is ignored.
+        $this->assertStringContainsString('hapus?category=' . $second, $filtered);
+        $this->assertStringContainsString('Barang Pertama', $list('?category=999999'));
+        $this->assertStringNotContainsString('name="category"', (string) $this->auth('content_editor')->get('admin/promo?category=' . $second)->response()->getBody());
+    }
+
     public function testSeveralProductsArePickedForAPromoAtOnce(): void
     {
         $path = 'admin/promo/barang/' . $this->promo;

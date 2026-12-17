@@ -58,10 +58,11 @@ class Content extends Manage
     public function index(string $resource): ResponseInterface
     {
         $definition = AdminContentModel::definition($resource);
-        ['q' => $search, 'active' => $active] = $filters = $this->contentFilters();
-        $result = model(AdminContentModel::class)->listing($resource, $search, $active, max(1, (int) $this->text($this->request->getGet('page'))));
+        $categories = $this->filterCategories($resource);
+        ['q' => $search, 'active' => $active, 'category' => $category] = $filters = $this->contentFilters($categories);
+        $result = model(AdminContentModel::class)->listing($resource, $search, $active, max(1, (int) $this->text($this->request->getGet('page'))), (int) $category);
 
-        return $this->render('Admin/content_list', $result + compact('resource', 'definition', 'search', 'active') + [
+        return $this->render('Admin/content_list', $result + compact('resource', 'definition', 'search', 'active', 'category', 'categories') + [
             'pageTitle' => 'Kelola ' . $definition['label'], 'query' => $this->query($filters),
             'promoTitles' => $resource === 'produk-promo' ? array_column(db_connect()->table('promos')->select('id, title')->get()->getResultArray(), 'title', 'id') : [],
             'shownSlides' => $resource === 'banner-promo' ? array_column(model(PublicContentModel::class)->promoSlides(), 'id') : [],
@@ -294,7 +295,7 @@ class Content extends Manage
     public function deleteSelected(string $resource): ResponseInterface
     {
         $definition = AdminContentModel::definition($resource);
-        $query = $this->query($this->contentFilters());
+        $query = $this->query($this->contentFilters($this->filterCategories($resource)));
         $path = 'admin/' . ContentConfig::path($resource);
         $back = site_url($resource === 'homepage' ? 'admin/homepage/bagian' : $path) . $query;
         $versions = $this->selection('items');
@@ -341,11 +342,18 @@ class Content extends Manage
     }
 
     /** @return array{q: string, active: string} */
-    private function contentFilters(): array
+    /** Category names by id for the lists that can be filtered by category. */
+    private function filterCategories(string $resource): array
+    {
+        return $resource !== 'produk' ? [] : array_column(db_connect()->table('product_categories')->select('id, name')->orderBy('display_order')->orderBy('id')->get()->getResultArray(), 'name', 'id');
+    }
+
+    private function contentFilters(array $categories): array
     {
         $active = $this->text($this->request->getGet('active'));
+        $category = $this->text($this->request->getGet('category'));
 
-        return ['q' => $this->text($this->request->getGet('q')), 'active' => in_array($active, ['0', '1'], true) ? $active : ''];
+        return ['q' => $this->text($this->request->getGet('q')), 'active' => in_array($active, ['0', '1'], true) ? $active : '', 'category' => isset($categories[$category]) ? $category : ''];
     }
 
     private function editView(string $resource, array $definition, array $row, array $errors = [], int $status = 200, bool $heroEditor = false): ResponseInterface

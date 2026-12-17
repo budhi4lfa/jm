@@ -51,7 +51,7 @@ class AdminContentModel extends Model
         return $query->orderBy('id', 'DESC')->get()->getResultArray();
     }
 
-    public function listing(string $resource, string $search, string $active, int $page): array
+    public function listing(string $resource, string $search, string $active, int $page, int $category = 0): array
     {
         $definition = self::definition($resource);
         $query = $this->source($resource);
@@ -64,6 +64,9 @@ class AdminContentModel extends Model
         }
         if ($active !== '' && isset($definition['fields']['is_active'])) {
             $query->where('is_active', (int) $active);
+        }
+        if ($category > 0) {
+            $query->where('category_id', $category);
         }
         $total = $query->countAllResults(false);
         $page = min(max(1, $page), max(1, (int) ceil($total / 15)));

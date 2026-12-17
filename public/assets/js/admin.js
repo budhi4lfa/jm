@@ -110,6 +110,33 @@ if (priceSaving) {
     update();
 }
 
+// Filtering only hides products, so ticks in other categories are kept and still saved.
+const pickFilter = document.querySelector('[data-pick-filter]');
+if (pickFilter) {
+    const form = pickFilter.closest('form');
+    const search = pickFilter.querySelector('#pick-search');
+    const category = pickFilter.querySelector('#pick-category');
+    const update = () => {
+        const text = search.value.trim().toLowerCase();
+        let found = 0;
+        form.querySelectorAll('[data-pick-group]').forEach((group) => {
+            let visible = 0;
+            group.querySelectorAll('[data-pick-name]').forEach((item) => {
+                item.hidden = !item.dataset.pickName.toLowerCase().includes(text);
+                visible += item.hidden ? 0 : 1;
+            });
+            group.hidden = visible === 0 || (category.value !== '' && category.value !== group.dataset.pickGroup);
+            found += group.hidden ? 0 : visible;
+        });
+        form.querySelector('[data-pick-empty]').hidden = found > 0;
+        pickFilter.querySelector('[data-pick-count]').textContent = `${form.querySelectorAll('[name="products[]"]:checked:not(:disabled)').length} barang dicentang`;
+    };
+    search.addEventListener('keydown', (event) => { if (event.key === 'Enter') event.preventDefault(); });
+    [search, category, form].forEach((element) => element.addEventListener(element === search ? 'input' : 'change', update));
+    pickFilter.hidden = false;
+    update();
+}
+
 document.querySelectorAll('[data-admin-submit]').forEach((form) => {
     const submitButtons = [...form.querySelectorAll('button[type="submit"]')];
     const captions = submitButtons.map((button) => button.textContent);

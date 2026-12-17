@@ -164,6 +164,7 @@
 }
 .homepage-editor > * { min-width: 0; }
 .homepage-editor .admin-table { min-width: 28rem; }
+.homepage-editor .admin-table td:nth-last-child(2) { white-space: nowrap; }
 .homepage-preview {
     position: sticky;
     top: 5rem;
@@ -278,6 +279,9 @@
 
 /* Picking catalog products for a promo. */
 .promo-pick-discount { max-width: 22rem; margin-bottom: 1.25rem; }
+.promo-pick-filter { max-width: 46rem; }
+.promo-pick-filter > .admin-field:nth-child(2) { flex-basis: 11rem; }
+.promo-pick-filter p { margin: 0 0 .5rem; }
 .promo-pick-group { min-width: 0; margin: 0 0 1.25rem; padding: 0; border: 0; }
 .promo-pick-group legend { margin-bottom: .6rem; font-size: 1rem; font-weight: 700; }
 .promo-pick-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .6rem; }
