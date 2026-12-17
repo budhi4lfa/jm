@@ -57,6 +57,9 @@ section[id] { scroll-margin-top: 6rem; }
 .text-link:hover { color: var(--jm-red-dark); text-decoration: underline; text-underline-offset: .18em; }
 .button-row { display: flex; flex-wrap: wrap; gap: .65rem; }
 
+.split-hero { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.38fr); align-items: center; gap: clamp(1.75rem, 5vw, 4.9rem); }
+.hero-media { overflow: hidden; min-width: 0; aspect-ratio: 1.65; border-radius: var(--jm-radius); background: var(--jm-soft); }
+.hero-media img { width: 100%; height: 100%; object-fit: cover; }
 /* Full-width banner: the photo fills one side and fades into the red gradient behind the text. */
 .blend-hero { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: clamp(1.5rem, 4vw, 3.5rem); min-height: clamp(380px, 37vw, 580px); padding: clamp(2.5rem, 5vw, 4.5rem) max(1.5rem, (100% - 74rem) / 2); background: linear-gradient(125deg, #c91632 0%, #8a1028 48%, #151014 100%); color: #fff; }
 .blend-media, .about-hero[data-about-background="photo"] > .about-hero-photo { --blend: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 10%) 22%, rgb(0 0 0 / 55%) 42%, #000 68%); position: absolute; inset: 0 0 0 auto; z-index: -1; width: 70%; -webkit-mask-image: var(--blend); mask-image: var(--blend); }
@@ -191,7 +194,7 @@ section[id] { scroll-margin-top: 6rem; }
     .nav-item-link { padding: .55rem .35rem; }
     .nav-item-link[aria-current] { box-shadow: none; font-weight: 750; }
     .nav-vendor { align-self: start; margin-top: .35rem; }
-    .contact-grid { grid-template-columns: minmax(0, 1fr); }
+    .split-hero, .contact-grid { grid-template-columns: minmax(0, 1fr); }
     .hero-copy h1 { max-width: 17ch; }
     /* Text on top, photo along the bottom edge fading upwards. */
     .blend-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 2rem 1rem calc(var(--blend-height, 72%) - 1.5rem); }
@@ -256,7 +259,7 @@ section[id] { scroll-margin-top: 6rem; }
 .public-site .site-footer { background: linear-gradient(165deg, #e81e2c, #ae0b3a); }
 .public-site .footer-grid h2 { color: #ffe06f; }
 .public-site .footer-bottom { background: #1d1d1d; }
-.promo-highlight { margin-top: 1.5rem; }
+.promo-highlight { margin-top: 2.5rem; background: #e4e7eb; }
 .home-discount { margin-top: clamp(2.65rem, 5vw, 4.65rem); }
 .home-discount .btn { margin-top: 0; }
 .public-site.page-promos .promo-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
