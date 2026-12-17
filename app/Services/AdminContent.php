@@ -253,4 +253,24 @@ class AdminContent extends AdminWrite
             $this->audit($admin, 'delete', $definition['table'], $id, $definition['label'] . ' dihapus.');
         });
     }
+
+    /**
+     * Deletes every given item, or none when one of them has changed or is still used.
+     *
+     * @param list<array> $rows Current rows, used to name the item that stopped the deletion.
+     * @param array<int, int> $versions Record version the admin opened, keyed by item ID.
+     */
+    public function deleteMany(string $resource, array $rows, array $versions, int $admin): void
+    {
+        $name = AdminContentModel::definition($resource)['name'];
+        $this->transaction(function () use ($resource, $rows, $versions, $admin, $name): void {
+            foreach ($rows as $row) {
+                try {
+                    $this->delete($resource, (int) $row['id'], $versions[(int) $row['id']], $admin);
+                } catch (InvalidArgumentException $error) {
+                    throw new InvalidArgumentException('"' . $row[$name] . '": ' . $error->getMessage(), 0, $error);
+                }
+            }
+        });
+    }
 }

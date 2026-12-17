@@ -25,6 +25,20 @@ class AdminContentModel extends Model
         return $query->get()->getRowArray();
     }
 
+    /** @param list<int> $ids */
+    public function records(string $resource, array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        $query = $this->db->table(self::definition($resource)['table'])->whereIn('id', $ids);
+        if ($resource === 'homepage') {
+            $query->where('section_key !=', \Config\TitleAnimation::SECTION);
+        }
+
+        return $query->orderBy('id', 'DESC')->get()->getResultArray();
+    }
+
     public function listing(string $resource, string $search, string $active, int $page): array
     {
         $definition = self::definition($resource);

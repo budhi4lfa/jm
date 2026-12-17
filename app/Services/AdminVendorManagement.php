@@ -215,6 +215,20 @@ class AdminVendorManagement extends AdminWrite
         });
     }
 
+    /**
+     * Archives every given application, or none when one of them has changed.
+     *
+     * @param array<int, int> $versions Version of each application, keyed by application ID.
+     */
+    public function archiveMany(array $versions, int $actor): void
+    {
+        $this->transaction(function () use ($versions, $actor): void {
+            foreach ($versions as $id => $version) {
+                $this->archive($id, $version, $actor);
+            }
+        });
+    }
+
     private function replaceDocument(int $id, ?int $productId, string $type, string $draft, string $batch, array $file, VendorFiles $files, string $now): void
     {
         $query = $this->db->table('vendor_documents')->where('application_id', $id)->where('vendor_product_id', $productId)->where('document_type', $type)->where('retired_at', null);

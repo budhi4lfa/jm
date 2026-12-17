@@ -236,8 +236,8 @@ if (adminMenu && sidebar) {
     });
 }
 
-document.querySelectorAll('[data-message-selection]').forEach((form) => {
-    const boxes = [...form.querySelectorAll('input[name^="messages["]')];
+document.querySelectorAll('[data-selection]').forEach((form) => {
+    const boxes = [...form.querySelectorAll('[data-select-item]')];
     const all = form.querySelector('[data-select-all] input');
     const button = form.querySelector('[data-delete-selected]');
     const update = () => {
@@ -245,7 +245,7 @@ document.querySelectorAll('[data-message-selection]').forEach((form) => {
         all.checked = count === boxes.length;
         all.indeterminate = count > 0 && count < boxes.length;
         button.disabled = count === 0;
-        button.textContent = count ? `Hapus ${count} pesan yang dipilih` : 'Hapus yang dipilih';
+        button.textContent = count ? `Hapus ${count} ${form.dataset.selection} yang dipilih` : 'Hapus yang dipilih';
     };
     form.querySelector('[data-select-all]').hidden = false;
     all.addEventListener('change', () => {

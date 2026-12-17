@@ -19,9 +19,19 @@ class Accounts extends Manage
     private function directory(array $createValues = [], array $createErrors = []): ResponseInterface
     {
         $search = $this->text($this->request->getGet('q'));
+        $role = $this->text($this->request->getGet('role'));
+        $role = isset(\App\Models\AdminModel::ROLES[$role]) ? $role : '';
+        $active = $this->text($this->request->getGet('active'));
+        $active = in_array($active, ['0', '1'], true) ? $active : '';
         $query = db_connect()->table('admins')->select(self::COLUMNS);
         if ($search !== '') {
             $query->groupStart()->like('name', $search)->orLike('email', $search)->groupEnd();
+        }
+        if ($role !== '') {
+            $query->where('role', $role);
+        }
+        if ($active !== '') {
+            $query->where('is_active', (int) $active);
         }
         $total = $query->countAllResults(false);
         $page = min(max(1, (int) $this->text($this->request->getGet('page'))), max(1, (int) ceil($total / 15)));
@@ -32,7 +42,7 @@ class Accounts extends Manage
             $counts[$group['role']] = (int) $group['quantity'];
         }
 
-        return $this->render('Admin/accounts', compact('rows', 'search', 'total', 'page', 'counts', 'createValues', 'createErrors')
+        return $this->render('Admin/accounts', compact('rows', 'search', 'role', 'active', 'total', 'page', 'counts', 'createValues', 'createErrors')
             + ['pageTitle' => 'Akun Admin', 'paginationUrl' => site_url('admin/admin-users')], $createErrors === [] ? 200 : 422);
     }
 

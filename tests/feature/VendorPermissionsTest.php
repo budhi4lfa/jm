@@ -100,4 +100,47 @@ final class VendorPermissionsTest extends CIUnitTestCase
         $this->expectException(AdminAccessDenied::class);
         $service->archive($this->application, 3, $this->roles['reviewer']);
     }
+
+    private function addApplication(string $key): int
+    {
+        $row = $this->db->table('vendor_applications')->where('id', $this->application)->get()->getRowArray();
+        $company = $this->db->table('companies')->where('id', $row['company_id'])->get()->getRowArray();
+        unset($row['id'], $company['id']);
+        $this->db->table('companies')->insert(['email' => strtolower($key) . '@example.test'] + $company);
+        $row['company_id'] = $this->db->insertID();
+        $this->db->table('vendor_applications')->insert(['registration_number' => 'JM-' . str_repeat($key, 24), 'submission_key_hash' => hash('sha256', $key)] + $row);
+
+        return (int) $this->db->insertID();
+    }
+
+    public function testSelectedApplicationsAreArchivedTogetherBySuperAdminOnly(): void
+    {
+        $path = 'admin/pengajuan-vendor/hapus';
+        $second = $this->addApplication('D');
+        $third = $this->addApplication('E');
+        $both = [$this->application => '1', $second => '1'];
+        $archived = fn (): array => array_map('intval', array_column($this->db->table('vendor_applications')->where('deleted_at IS NOT NULL', null, false)->orderBy('id')->get()->getResultArray(), 'id'));
+
+        $this->assertStringNotContainsString('data-select-item', $this->auth('reviewer')->get('admin/pengajuan-vendor')->getBody());
+        $this->assertStringContainsString('data-select-item', $this->auth('super_admin')->get('admin/pengajuan-vendor')->getBody());
+        $this->assertStringNotContainsString('data-selection', $this->auth('super_admin')->get('admin/pengajuan-vendor', ['arsip' => '1'])->getBody());
+        foreach (['reviewer', 'content_editor'] as $role) {
+            $this->postAs($role, $path, ['applications' => $both, 'confirm' => '1'])->assertStatus(403);
+        }
+        $confirmation = $this->postAs('super_admin', $path, ['applications' => $both]);
+        $confirmation->assertStatus(200);
+        $this->assertStringContainsString('Pindahkan 2 pengajuan ke Arsip', $confirmation->getBody());
+        foreach ([[], ['applications' => 'x'], ['applications' => [$this->application => '1', $second => '9']], ['applications' => [$this->application => '1', 99999 => '1']]] as $invalid) {
+            $this->postAs('super_admin', $path, $invalid + ['confirm' => '1'])->assertStatus(303);
+        }
+        $this->assertSame([], $archived());
+        $this->assertSame(0, $this->db->table('admin_activity_logs')->countAllResults());
+
+        $this->postAs('super_admin', $path, ['applications' => $both, 'confirm' => '1'])->assertRedirectTo(url_to('admin.vendors'));
+        $this->assertSame([$this->application, $second], $archived());
+        $this->assertNotContains($third, $archived());
+        $this->assertSame(2, $this->db->table('admin_activity_logs')->where('action', 'archive_vendor')->countAllResults());
+        (new AdminVendorManagement($this->db))->archive($second, 2, $this->roles['super_admin'], true);
+        $this->assertSame([$this->application], $archived());
+    }
 }

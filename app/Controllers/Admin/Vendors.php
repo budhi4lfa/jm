@@ -17,29 +17,12 @@ class Vendors extends Manage
 {
     public function index(): ResponseInterface
     {
-        $filters = [];
-        foreach (['q', 'status', 'from', 'to'] as $key) {
-            $filters[$key] = $this->text($this->request->getGet($key));
-        }
-        if (! isset(VendorApplicationModel::STATUS_LABELS[$filters['status']])) {
-            $filters['status'] = '';
-        }
-        $errors = [];
-        foreach (['from', 'to'] as $key) {
-            $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $filters[$key]);
-            if ($filters[$key] !== '' && ($date === false || $date->format('Y-m-d') !== $filters[$key])) {
-                $errors[] = 'Format tanggal tidak valid.';
-                $filters[$key] = '';
-            }
-        }
-        if ($filters['from'] !== '' && $filters['to'] !== '' && $filters['from'] > $filters['to']) {
-            $errors[] = 'Tanggal awal harus sebelum atau sama dengan tanggal akhir.';
-        }
+        [$filters, $errors] = $this->filters(VendorApplicationModel::STATUS_LABELS);
         $canManage = AdminModel::can((new \App\Services\AdminSession())->current() ?? [], 'vendor_manage');
         $archived = $canManage && $this->request->getGet('arsip') === '1';
         $listing = model(AdminVendorModel::class)->listing($filters, max(1, (int) $this->text($this->request->getGet('page'))), $archived);
 
-        return $this->render('Admin/vendor_list', $listing + compact('filters', 'errors', 'canManage', 'archived') + ['pageTitle' => 'Pengajuan Vendor']);
+        return $this->render('Admin/vendor_list', $listing + compact('filters', 'errors', 'canManage', 'archived') + ['query' => $this->query($filters), 'pageTitle' => 'Pengajuan Vendor']);
     }
 
     public function detail(string $id): ResponseInterface

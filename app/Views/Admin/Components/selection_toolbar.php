@@ -1,0 +1,1 @@
+<div class="admin-actions admin-selection-toolbar"><label class="admin-check" hidden data-select-all><input type="checkbox"> Pilih semua di halaman ini</label><button class="btn jm-btn jm-btn-secondary" type="submit" data-delete-selected>Hapus yang dipilih</button></div>

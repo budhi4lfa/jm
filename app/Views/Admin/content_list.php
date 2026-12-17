@@ -26,11 +26,15 @@ $homepageList = in_array($resource, ['homepage', 'kategori', 'produk'], true);
     <?php if ($resource === 'tentang'): ?><p class="admin-muted">Profil utama digunakan bersama oleh halaman Tentang Kami, navbar, dan footer.</p><?php endif ?>
     <?php if ($resource === 'cabang'): ?><p class="admin-muted">Tambahkan hanya cabang dengan data yang benar. Cabang aktif tampil pada halaman Tentang Kami sesuai urutan terkecil. Lokasi awal disalin dari profil perusahaan yang sudah tersimpan.</p><?php endif ?>
     <?php if ($rows === []): ?><p class="admin-empty">Belum ada data yang sesuai. Tambahkan konten atau ubah pencarian.</p>
-    <?php elseif ($resource === 'promo'): ?>
+    <?php else: ?>
+    <?php if ($resource !== 'tentang'): ?><form method="post" action="<?= esc(site_url($contentPath . '/hapus') . $query, 'attr') ?>" data-selection="konten">
+    <?= csrf_field() ?>
+    <?= $this->include('Admin/Components/selection_toolbar') ?><?php endif ?>
+    <?php if ($resource === 'promo'): ?>
     <div class="admin-promo-grid">
         <?php foreach ($rows as $row): ?>
             <article class="admin-panel">
-                <div><span class="admin-badge <?= $row['is_active'] ? 'admin-tone-approved' : 'admin-tone-pending_review' ?>"><?= $row['is_active'] ? 'Aktif' : 'Nonaktif' ?></span></div>
+                <div class="admin-selection-card"><span class="admin-badge <?= $row['is_active'] ? 'admin-tone-approved' : 'admin-tone-pending_review' ?>"><?= $row['is_active'] ? 'Aktif' : 'Nonaktif' ?></span><label class="admin-selection-check"><input data-select-item type="checkbox" name="items[<?= (int) $row['id'] ?>]" value="<?= (int) $row['record_version'] ?>" aria-label="Pilih <?= esc($row[$definition['name']], 'attr') ?>"></label></div>
                 <h2><?= esc($row['title']) ?></h2>
                 <p class="admin-muted clamp-copy preserve-lines"><?= esc($row['description']) ?></p>
                 <p class="admin-muted"><?= esc(jm_promo_period($row)) ?></p>
@@ -40,14 +44,17 @@ $homepageList = in_array($resource, ['homepage', 'kategori', 'produk'], true);
     </div>
     <?php else: ?>
     <div class="admin-table-scroll" tabindex="0" role="region" aria-label="Daftar konten"><table class="admin-table">
-        <thead><tr><th>Judul / Nama</th><th>Informasi</th><th>Status</th><th>Tindakan</th></tr></thead>
+        <thead><tr><?php if ($resource !== 'tentang'): ?><th><span class="visually-hidden">Pilih</span></th><?php endif ?><th>Judul / Nama</th><th>Informasi</th><th>Status</th><th>Tindakan</th></tr></thead>
         <tbody><?php foreach ($rows as $row): ?><tr>
+            <?php if ($resource !== 'tentang'): ?><td><label class="admin-selection-check"><input data-select-item type="checkbox" name="items[<?= (int) $row['id'] ?>]" value="<?= (int) $row['record_version'] ?>" aria-label="Pilih <?= esc($row[$definition['name']], 'attr') ?>"></label></td><?php endif ?>
             <th scope="row"><?= esc($row[$definition['name']]) ?></th>
             <td><?php if ($resource === 'homepage'): ?><?= esc($row['section_key'] . ' / ' . $row['item_key']) ?><?php elseif ($resource === 'banner-promo'): ?><?= esc(['auto' => 'Gradien bawaan', 'gradient' => 'Gradien pilihan', 'photo' => 'Foto background'][$row['background_mode']] ?? 'Gradien bawaan') ?><small class="d-block admin-muted">Teks <?= $row['text_position'] === 'right' ? 'kanan' : 'kiri' ?></small><?php elseif ($resource === 'promo'): ?><?= esc(jm_promo_period($row)) ?><?php elseif ($resource === 'cabang'): ?><?= esc($row['address']) ?><?php if ($row['opening_hours']): ?><small class="d-block admin-muted"><?= esc($row['opening_hours']) ?></small><?php endif ?><?php else: ?><?= esc($row['slug'] ?? 'Profil utama') ?><?php endif ?></td>
             <td><span class="admin-badge <?= ($row['is_active'] ?? 1) ? 'admin-tone-approved' : 'admin-tone-pending_review' ?>"><?= ($row['is_active'] ?? 1) ? 'Aktif' : 'Nonaktif' ?></span><?php if (isset($row['display_order'])): ?><small class="d-block admin-muted">Urutan <?= (int) $row['display_order'] ?></small><?php endif ?></td>
             <td><div class="admin-actions"><a class="text-link" href="<?= esc(site_url($contentPath . '/edit/' . $row['id']), 'attr') ?>">Edit</a><?php if ($resource !== 'tentang'): ?><a class="text-link" href="<?= esc(site_url($contentPath . '/hapus/' . $row['id']), 'attr') ?>">Hapus</a><?php endif ?></div></td>
         </tr><?php endforeach ?></tbody>
     </table></div><?php endif ?>
+    <?php if ($resource !== 'tentang'): ?></form><?php endif ?>
+    <?php endif ?>
     <?= $this->include('Admin/Components/pagination') ?>
 </section>
 <?php if ($homepageList || $resource === 'layanan'): ?><?= $this->include('Admin/Components/homepage_preview') ?></div><?php endif ?>

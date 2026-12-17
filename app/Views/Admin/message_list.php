@@ -11,13 +11,13 @@
         <button class="btn jm-btn jm-btn-primary" type="submit">Terapkan</button><a class="text-link" href="<?= esc(site_url('admin/pesan-masuk'), 'attr') ?>">Reset</a>
     </form>
     <?php if ($rows === []): ?><p class="admin-empty"><?= $query === '' ? 'Belum ada pesan masuk.' : 'Tidak ada pesan yang sesuai dengan filter.' ?></p><?php else: ?>
-        <form method="post" action="<?= esc(site_url('admin/pesan-masuk/hapus') . $query, 'attr') ?>" data-message-selection>
+        <form method="post" action="<?= esc(site_url('admin/pesan-masuk/hapus') . $query, 'attr') ?>" data-selection="pesan">
         <?= csrf_field() ?>
-        <div class="admin-actions admin-message-toolbar"><label class="admin-check" hidden data-select-all><input type="checkbox"> Pilih semua di halaman ini</label><button class="btn jm-btn jm-btn-secondary" type="submit" data-delete-selected>Hapus yang dipilih</button></div>
+        <?= $this->include('Admin/Components/selection_toolbar') ?>
         <div class="admin-table-scroll" tabindex="0" role="region" aria-label="Daftar pesan masuk"><table class="admin-table">
             <thead><tr><th><span class="visually-hidden">Pilih</span></th><th>Pengirim</th><th>Pesan</th><th>Dikirim</th><th>Status</th><th>Tindakan</th></tr></thead>
             <tbody><?php foreach ($rows as $row): ?><tr<?= $row['status'] === Message::STATUS_UNREAD ? ' class="admin-message-unread"' : '' ?>>
-                <td><label class="admin-message-check"><input type="checkbox" name="messages[<?= (int) $row['id'] ?>]" value="<?= (int) $row['record_version'] ?>" aria-label="Pilih pesan dari <?= esc($row['name'], 'attr') ?>"></label></td>
+                <td><label class="admin-selection-check"><input data-select-item type="checkbox" name="messages[<?= (int) $row['id'] ?>]" value="<?= (int) $row['record_version'] ?>" aria-label="Pilih pesan dari <?= esc($row['name'], 'attr') ?>"></label></td>
                 <th scope="row"><?= esc($row['name']) ?><small class="d-block admin-muted"><?= esc($row['email']) ?></small></th>
                 <td><?= esc(mb_strimwidth(preg_replace('/\s+/u', ' ', $row['message']), 0, 90, '…')) ?></td>
                 <td><?= esc((new DateTimeImmutable($row['created_at'], new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Asia/Jakarta'))->format('d/m/Y H:i')) ?> WIB</td>

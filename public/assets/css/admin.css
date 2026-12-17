@@ -63,6 +63,7 @@
 .admin-search { display: flex; flex-wrap: wrap; align-items: end; gap: .55rem; margin-bottom: .8rem; }
 .admin-search > .admin-field:first-child { flex: 1 1 12rem; }
 .admin-search > .admin-field:nth-child(2) { flex: 0 1 10rem; }
+.admin-search .form-select { min-width: 7.5rem; }
 .admin-search .text-link { align-self: center; font-size: .88rem; }
 .admin-empty { padding: .65rem .75rem; border-radius: 8px; background: var(--jm-soft); color: var(--jm-muted); }
 .admin-table-scroll { overflow-x: auto; }
@@ -263,9 +264,10 @@
 .admin-message-title { margin-top: 1.25rem; }
 .admin-message-body { max-width: 75ch; padding: 1rem; border-radius: 8px; background: var(--jm-soft); white-space: pre-line; overflow-wrap: anywhere; }
 .admin-message-actions { margin-block: 1.25rem .75rem; }
-.admin-message-toolbar { justify-content: space-between; margin-bottom: .6rem; }
-.admin-message-toolbar .admin-check { min-height: 44px; font-size: .9rem; }
-.admin-message-toolbar [hidden] { display: none !important; }
-.admin-message-toolbar .jm-btn:disabled { opacity: .55; }
-.admin-message-check { display: grid; width: 44px; height: 44px; place-items: center; cursor: pointer; }
-.admin-message-check input { width: 1.15rem; height: 1.15rem; accent-color: var(--jm-red); }
+.admin-selection-toolbar { justify-content: space-between; margin-bottom: .6rem; }
+.admin-selection-toolbar .admin-check { min-height: 44px; font-size: .9rem; }
+.admin-selection-toolbar [hidden] { display: none !important; }
+.admin-selection-toolbar .jm-btn:disabled { opacity: .55; }
+.admin-selection-check { display: grid; width: 44px; height: 44px; place-items: center; cursor: pointer; }
+.admin-selection-check input { width: 1.15rem; height: 1.15rem; accent-color: var(--jm-red); }
+.admin-selection-card { display: flex; align-items: center; justify-content: space-between; }

@@ -434,3 +434,11 @@ Daftar pesan dapat disaring menurut kata kunci (nama, email, isi), status, dan t
 Tombol **Chat WhatsApp** memakai Telepon di Halaman Tentang (`contact_phone`). Tombol hanya tampil untuk nomor berawalan 0, 62, atau +; nomor layanan pendek seperti 1500 169 tidak memiliki tautan WhatsApp.
 
 Migration `2026-12-17-110001_CreateContactMessages` membuat tabel `contact_messages` dan tidak mengubah tabel lain.
+
+## Filter dan hapus beberapa data di daftar admin — 17 Desember 2026
+
+Pola pilih banyak di Pesan Masuk juga berlaku untuk Pengajuan Vendor, Promo, Banner Carousel, Layanan, Lokasi Cabang, Kategori Produk, Produk Unggulan, dan Bagian halaman Homepage. Pilihan (maksimal 15, satu halaman) dikirim ke `POST <alamat daftar>/hapus` (Bagian halaman: `/admin/homepage/hapus`), lalu dikonfirmasi. Jika salah satu data sudah berubah atau kategori masih dipakai produk, tidak ada yang dihapus. Filter aktif dipertahankan.
+
+- **Pengajuan Vendor** (izin `vendor_manage`, hanya Super Admin): data dipindahkan ke Arsip seperti hapus satuan, dokumen dan riwayat tetap tersimpan, dan dapat dipulihkan satu per satu.
+- **Konten** (izin `content`): dihapus permanen seperti hapus satuan.
+- **Akun Admin** (filter peran dan status) dan **Aktivitas Admin** (filter kata kunci dan tanggal WIB) tidak memiliki hapus, agar riwayat tetap utuh.

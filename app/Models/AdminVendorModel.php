@@ -31,6 +31,14 @@ class AdminVendorModel extends Model
         return ['rows' => $query->orderBy('a.submitted_at', 'DESC')->orderBy('a.id', 'DESC')->limit(15, ($page - 1) * 15)->get()->getResultArray(), 'total' => $total, 'page' => $page];
     }
 
+    /** @param list<int> $ids */
+    public function activeRecords(array $ids): array
+    {
+        return $ids === [] ? [] : $this->db->table('vendor_applications a')->select('a.id, a.registration_number, a.status, c.name AS company_name')
+            ->join('companies c', 'c.id = a.company_id')->whereIn('a.id', $ids)->where('a.deleted_at IS NULL', null, false)
+            ->orderBy('a.submitted_at', 'DESC')->orderBy('a.id', 'DESC')->get()->getResultArray();
+    }
+
     public function detail(int $id, bool $includeArchived = false): ?array
     {
         $query = $this->db->table('vendor_applications')->select('id, company_id, registration_number, status, version, submitted_at, consented_at, deleted_at, access_version')->where('id', $id);

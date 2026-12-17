@@ -58,13 +58,11 @@ class Content extends Manage
     public function index(string $resource): ResponseInterface
     {
         $definition = AdminContentModel::definition($resource);
-        $search = $this->text($this->request->getGet('q'));
-        $active = $this->text($this->request->getGet('active'));
-        $active = in_array($active, ['0', '1'], true) ? $active : '';
+        ['q' => $search, 'active' => $active] = $filters = $this->contentFilters();
         $result = model(AdminContentModel::class)->listing($resource, $search, $active, max(1, (int) $this->text($this->request->getGet('page'))));
 
         return $this->render('Admin/content_list', $result + compact('resource', 'definition', 'search', 'active') + [
-            'pageTitle' => 'Kelola ' . $definition['label'],
+            'pageTitle' => 'Kelola ' . $definition['label'], 'query' => $this->query($filters),
             'servicesHero' => $resource === 'layanan' ? db_connect()->table('homepage_contents')->where('section_key', 'services_hero')->where('item_key', 'main')->get()->getRowArray() : null,
         ]);
     }
@@ -228,6 +226,50 @@ class Content extends Manage
         }
 
         return redirect()->to(site_url('admin/' . ContentConfig::path($resource)), 303);
+    }
+
+    /** The list posts the selection here first; only the confirmation page sends the confirm field. */
+    public function deleteSelected(string $resource): ResponseInterface
+    {
+        $definition = AdminContentModel::definition($resource);
+        $query = $this->query($this->contentFilters());
+        $path = 'admin/' . ContentConfig::path($resource);
+        $back = site_url($resource === 'homepage' ? 'admin/homepage/bagian' : $path) . $query;
+        $versions = $this->selection('items');
+        $rows = model(AdminContentModel::class)->records($resource, array_keys($versions));
+        if ($versions === []) {
+            session()->setFlashdata('admin_error', 'Pilih minimal satu konten yang ingin dihapus.');
+        } elseif (count($rows) !== count($versions)) {
+            session()->setFlashdata('admin_error', 'Sebagian konten sudah dihapus. Periksa daftar terbaru, lalu pilih kembali.');
+        } elseif ($this->request->getPost('confirm') !== '1') {
+            return $this->render('Admin/delete_selected', compact('versions', 'back') + [
+                'pageTitle' => 'Hapus konten', 'field' => 'items', 'noun' => 'konten ' . $definition['label'],
+                'action' => site_url($path . '/hapus') . $query,
+                'explanation' => 'Konten akan dihapus permanen dari database dan website publik. Aktivitas penghapusan tetap tercatat.',
+                'submitLabel' => 'Ya, hapus ' . count($versions) . ' konten',
+                'items' => array_map(static fn (array $row): array => [$row[$definition['name']], ($row['is_active'] ?? 1) ? 'Aktif' : 'Nonaktif'], $rows),
+            ]);
+        } else {
+            try {
+                (new AdminContent(db_connect()))->deleteMany($resource, $rows, $versions, $this->actor());
+                session()->setFlashdata('admin_notice', count($versions) . ' konten berhasil dihapus.');
+            } catch (InvalidArgumentException $error) {
+                session()->setFlashdata('admin_error', 'Tidak ada konten yang dihapus. ' . $error->getMessage());
+            } catch (Throwable $error) {
+                log_message('error', 'Admin content bulk delete failed ({class}).', ['class' => $error::class]);
+                session()->setFlashdata('admin_error', 'Konten gagal dihapus. Data mungkin masih digunakan.');
+            }
+        }
+
+        return redirect()->to($back, 303);
+    }
+
+    /** @return array{q: string, active: string} */
+    private function contentFilters(): array
+    {
+        $active = $this->text($this->request->getGet('active'));
+
+        return ['q' => $this->text($this->request->getGet('q')), 'active' => in_array($active, ['0', '1'], true) ? $active : ''];
     }
 
     private function editView(string $resource, array $definition, array $row, array $errors = [], int $status = 200, bool $heroEditor = false): ResponseInterface

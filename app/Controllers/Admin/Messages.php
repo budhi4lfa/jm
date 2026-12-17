@@ -13,7 +13,7 @@ class Messages extends Manage
 {
     public function index(): ResponseInterface
     {
-        [$filters, $errors] = $this->filters();
+        [$filters, $errors] = $this->filters(ContactMessageModel::STATUS_LABELS);
         $listing = model(ContactMessageModel::class)->listing($filters, (int) $this->text($this->request->getGet('page')));
 
         return $this->render('Admin/message_list', $listing + compact('filters', 'errors') + ['query' => $this->query($filters), 'pageTitle' => 'Pesan Masuk']);
@@ -52,8 +52,8 @@ class Messages extends Manage
     /** The list posts the selection here first; only the confirmation page sends the confirm field. */
     public function deleteSelected(): ResponseInterface
     {
-        $query = $this->query($this->filters()[0]);
-        $versions = $this->selection();
+        $query = $this->query($this->filters(ContactMessageModel::STATUS_LABELS)[0]);
+        $versions = $this->selection('messages');
         $rows = model(ContactMessageModel::class)->records(array_keys($versions));
         if ($versions === []) {
             session()->setFlashdata('admin_error', 'Pilih minimal satu pesan yang ingin dihapus.');
@@ -66,52 +66,6 @@ class Messages extends Manage
         }
 
         return redirect()->to(site_url('admin/pesan-masuk') . $query, 303);
-    }
-
-    /** @return array<int, int> */
-    private function selection(): array
-    {
-        $versions = [];
-        $posted = $this->request->getPost('messages');
-        foreach (array_slice(is_array($posted) ? $posted : [], 0, ContactMessageModel::PER_PAGE, true) as $id => $version) {
-            if (is_int($id) && $id > 0 && is_string($version) && preg_match('/\A[0-9]{1,9}\z/', $version) === 1) {
-                $versions[$id] = (int) $version;
-            }
-        }
-
-        return $versions;
-    }
-
-    /** @return array{0: array<string, string>, 1: list<string>} */
-    private function filters(): array
-    {
-        $filters = $errors = [];
-        foreach (['q', 'status', 'from', 'to'] as $key) {
-            $filters[$key] = $this->text($this->request->getGet($key));
-        }
-        if (! isset(ContactMessageModel::STATUS_LABELS[$filters['status']])) {
-            $filters['status'] = '';
-        }
-        foreach (['from', 'to'] as $key) {
-            $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $filters[$key]);
-            if ($filters[$key] !== '' && ($date === false || $date->format('Y-m-d') !== $filters[$key])) {
-                $errors[] = 'Format tanggal tidak valid.';
-                $filters[$key] = '';
-            }
-        }
-        if ($filters['from'] !== '' && $filters['to'] !== '' && $filters['from'] > $filters['to']) {
-            $errors[] = 'Tanggal awal harus sebelum atau sama dengan tanggal akhir.';
-        }
-
-        return [$filters, $errors];
-    }
-
-    /** Keeps the active filters while messages are deleted. */
-    private function query(array $filters): string
-    {
-        $active = array_filter($filters, static fn (string $value): bool => $value !== '');
-
-        return $active === [] ? '' : '?' . http_build_query($active);
     }
 
     private function message(string $id): array

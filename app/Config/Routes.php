@@ -39,6 +39,7 @@ $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], static functio
         $routes->post('tambah', 'VendorManagement::save', ['filter' => 'adminAuth:vendor_manage']);
         $routes->get('edit/(:num)', 'VendorManagement::form/$1', ['filter' => 'adminAuth:vendor_manage']);
         $routes->post('edit/(:num)', 'VendorManagement::save/$1', ['filter' => 'adminAuth:vendor_manage']);
+        $routes->post('hapus', 'VendorManagement::archiveSelected', ['filter' => 'adminAuth:vendor_manage']);
         $routes->get('hapus/(:num)', 'VendorManagement::confirm/$1', ['filter' => 'adminAuth:vendor_manage']);
         $routes->post('hapus/(:num)', 'VendorManagement::archive/$1', ['filter' => 'adminAuth:vendor_manage']);
         $routes->post('pulihkan/(:num)', 'VendorManagement::restore/$1', ['filter' => 'adminAuth:vendor_manage']);
@@ -70,6 +71,9 @@ $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], static functio
         $routes->get($path . '/edit/(:num)', 'Content::form/' . $resource . '/$1', ['filter' => 'adminAuth:content']);
         $routes->get($path . '/gambar/(:num)/(:segment)', 'Content::image/' . $resource . '/$1/$2', ['filter' => 'adminAuth:content']);
         $routes->post($path . '/edit/(:num)', 'Content::save/' . $resource . '/$1', ['filter' => 'adminAuth:content']);
+        if ($resource !== 'tentang') {
+            $routes->post($path . '/hapus', 'Content::deleteSelected/' . $resource, ['filter' => 'adminAuth:content']);
+        }
         $routes->get($path . '/hapus/(:num)', 'Content::confirm/' . $resource . '/$1', ['filter' => 'adminAuth:content']);
         $routes->post($path . '/hapus/(:num)', 'Content::delete/' . $resource . '/$1', ['filter' => 'adminAuth:content']);
     }
