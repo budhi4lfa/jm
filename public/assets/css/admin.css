@@ -208,6 +208,7 @@
 .admin-login-benefits { list-style: none; padding: 0; display: grid; gap: .55rem; }
 .admin-login-benefits li { padding: .65rem .85rem; background: #ffffff20; border-radius: .6rem; }
 .admin-login-form button[type="submit"] { border-radius: 2rem; }
+@media (max-width: 800px) { .admin-login-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); } }
 @media (max-width: 950px) {
     .homepage-editor { grid-template-columns: minmax(0, 1fr); }
     .homepage-preview { position: static; }
