@@ -117,6 +117,22 @@ final class BranchesAndPromosTest extends CIUnitTestCase
         $this->get('/')->assertSee('Belum ada promo yang sedang berlangsung.');
     }
 
+    public function testPromoPageListsEachPromoOnceWithDaysLeft(): void
+    {
+        $now = gmdate('Y-m-d H:i:s');
+        $end = (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta')))->modify('+2 days')->setTime(23, 59)->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+        $this->db->table('promos')->insert(['title' => 'Promo Sisa Hari', 'slug' => 'sisa-hari', 'description' => 'Uji', 'banner_key' => 'missing.png', 'starts_at' => '2020-01-01 00:00:00', 'ends_at' => $end, 'is_active' => 1, 'created_at' => $now, 'updated_at' => $now]);
+        $body = $this->get('promo')->getBody();
+        $this->assertStringNotContainsString('promo-highlight', $body);
+        $this->assertSame(1, substr_count($body, '>Promo Sisa Hari<'));
+        $this->assertStringContainsString('Berakhir 2 hari lagi', $body);
+        // 17:30 UTC is already the next day in WIB.
+        $clock = new DateTimeImmutable('2026-12-18 17:30:00', new DateTimeZone('UTC'));
+        foreach (['2026-12-19 16:59:00' => ['Berakhir hari ini', true], '2026-12-20 16:59:00' => ['Berakhir besok', true], '2026-12-22 16:59:00' => ['Berakhir 3 hari lagi', true], '2026-12-31 16:59:00' => ['Berakhir 12 hari lagi', false]] as $endsAt => [$label, $urgent]) {
+            $this->assertSame(compact('label', 'urgent'), jm_promo_remaining($endsAt, $clock));
+        }
+    }
+
     public function testExploreAlwaysLinksToThePromoList(): void
     {
         $page = $this->get('promo');

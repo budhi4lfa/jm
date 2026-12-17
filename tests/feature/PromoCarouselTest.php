@@ -95,6 +95,18 @@ final class PromoCarouselTest extends CIUnitTestCase
         $this->db->table('promos')->where('id', $promo)->delete();
         $html = $this->get('promo')->getBody(); $this->assertStringNotContainsString('href="' . site_url('promo/target') . '"', $html); $this->assertStringContainsString('href="#promo-aktif">Jelajahi', $html);
     }
+    public function testCarouselShowsThreeSlidesAndTheAdminListMarksTheRest(): void
+    {
+        $now = gmdate('Y-m-d H:i:s');
+        foreach ([4, 2, 1, 3] as $order) $this->db->table('promo_slides')->insert(['title' => 'Slide ' . $order, 'display_order' => $order, 'is_active' => 1, 'created_at' => $now, 'updated_at' => $now]);
+        $html = $this->get('promo')->getBody();
+        $this->assertSame(3, substr_count($html, '<article class="promo-carousel-slide'));
+        $this->assertStringNotContainsString('Slide 4', $html);
+        $list = $this->withSession(['jembermart_admin_auth' => ['id' => $this->admins['content_editor'], 'version' => 1, 'last_activity' => time(), 'expires' => time() + 3600]])->get('admin/promo/banner-carousel')->getBody();
+        $this->assertSame(1, substr_count($list, 'Belum tampil, carousel sudah berisi 3 slide'));
+        $this->db->table('promo_slides')->where('title', 'Slide 1')->update(['is_active' => 0]);
+        $this->assertStringContainsString('Slide 4', $this->get('promo')->getBody());
+    }
     public function testAutoplayDefaultsAndSettingsPermissions(): void
     {
         $path = 'admin/promo/banner-carousel/pengaturan';

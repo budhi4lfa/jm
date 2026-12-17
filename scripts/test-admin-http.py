@@ -522,7 +522,7 @@ def carousel_journey():
     import json
     path = 'admin/promo/banner-carousel'
     original_promos = tuple(database_row('SELECT COUNT(*) n FROM db_promos'))
-    before = request('promo', opener=anonymous)[1].split(b'<section class="promo-highlight', 1)[1]
+    before = request('promo', opener=anonymous)[1].split(b'id="promo-aktif"', 1)[1]
     defaults = {'title': 'Slide QA pertama', 'description': 'Deskripsi sintetis carousel.', 'image_alt': 'Gambar uji', 'background_mode': 'auto',
                 'gradient_start': '', 'gradient_end': '', 'gradient_angle': '125', 'text_position': 'left', 'button_label': 'Jelajahi', 'button_target': 'list',
                 'promo_id': '', 'display_order': '1', 'is_active': '1', 'record_version': '1'}
@@ -582,7 +582,7 @@ def carousel_journey():
             remove_path = path + f"/hapus/{deleted['id']}"
             assert post(remove_path, form(remove_path, actor) | {'record_version': str(deleted['record_version'])}, opener=actor)[0] == 200
             assert database_row('SELECT COUNT(*) n FROM db_promo_slides WHERE id=?', (deleted['id'],))['n'] == 0
-    after = request('promo', opener=anonymous)[1].split(b'<section class="promo-highlight', 1)[1]
+    after = request('promo', opener=anonymous)[1].split(b'id="promo-aktif"', 1)[1]
     assert before == after and tuple(database_row('SELECT COUNT(*) n FROM db_promos')) == original_promos
     print('PASS: carousel CRUD, draft preview, image validation/privacy/removal, roles, CSRF, stale forms, autoplay settings and unchanged promo list/detail content.', flush=True)
 

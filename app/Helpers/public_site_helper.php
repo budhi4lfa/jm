@@ -110,6 +110,24 @@ function jm_promo_period(array $promo): string
     return $start === $end ? $start : $start . ' – ' . $end;
 }
 
+/**
+ * Days left until a promo ends, counted in WIB calendar days like jm_promo_period().
+ *
+ * @return array{label: string, urgent: bool}
+ */
+function jm_promo_remaining(string $endsAt, ?DateTimeImmutable $now = null): array
+{
+    $local = new DateTimeZone('Asia/Jakarta');
+    $today = ($now ?? new DateTimeImmutable())->setTimezone($local)->setTime(0, 0);
+    $lastDay = (new DateTimeImmutable($endsAt, new DateTimeZone('UTC')))->setTimezone($local)->setTime(0, 0);
+    $days = max(0, (int) $today->diff($lastDay)->format('%r%a'));
+
+    return [
+        'label' => match ($days) { 0 => 'Berakhir hari ini', 1 => 'Berakhir besok', default => 'Berakhir ' . $days . ' hari lagi' },
+        'urgent' => $days <= 3,
+    ];
+}
+
 function jm_promo_card_background(array $promo): array
 {
     $result = ['mode' => 'auto', 'color' => null, 'image' => null, 'ink' => '#ffffff'];

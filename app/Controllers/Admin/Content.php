@@ -63,6 +63,7 @@ class Content extends Manage
 
         return $this->render('Admin/content_list', $result + compact('resource', 'definition', 'search', 'active') + [
             'pageTitle' => 'Kelola ' . $definition['label'], 'query' => $this->query($filters),
+            'shownSlides' => $resource === 'banner-promo' ? array_column(model(PublicContentModel::class)->promoSlides(), 'id') : [],
             'servicesHero' => $resource === 'layanan' ? db_connect()->table('homepage_contents')->where('section_key', 'services_hero')->where('item_key', 'main')->get()->getRowArray() : null,
         ]);
     }

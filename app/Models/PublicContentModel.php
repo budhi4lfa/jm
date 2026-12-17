@@ -7,6 +7,9 @@ use CodeIgniter\Model;
 
 class PublicContentModel extends Model
 {
+    /** The carousel is for a few big or seasonal promos; the rest belongs in Promo Aktif. */
+    public const PROMO_SLIDE_LIMIT = 3;
+
     protected $table = 'homepage_contents';
 
     public function homepage(mixed $requested = null): array
@@ -100,7 +103,8 @@ class PublicContentModel extends Model
 
     public function promoSlides(): array
     {
-        return $this->db->table('promo_slides')->where('is_active', 1)->orderBy('display_order')->orderBy('id')->get()->getResultArray();
+        return $this->db->table('promo_slides')->where('is_active', 1)->orderBy('display_order')->orderBy('id')
+            ->limit(self::PROMO_SLIDE_LIMIT)->get()->getResultArray();
     }
 
     public function carouselSettings(): array
