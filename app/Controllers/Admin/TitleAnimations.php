@@ -46,7 +46,6 @@ class TitleAnimations extends Manage
 
         return [
             'home' => $content->section('hero')[0]['title'] ?? $company,
-            'promos' => 'Promo Aktif',
             'about' => 'Tentang ' . $company,
             'services' => $content->section('services_hero')[0]['title'] ?? 'Layanan Lengkap untuk Mitra Ritel Anda',
         ];
@@ -57,7 +56,7 @@ class TitleAnimations extends Manage
         return $this->render('Admin/title_animations', compact('selected', 'version', 'errors') + [
             'pageTitle' => 'Animasi Judul',
             'titles' => $this->titles(),
-            'urls' => ['home' => url_to('public.home'), 'promos' => url_to('public.promos') . '#promo-aktif', 'about' => url_to('public.about'), 'services' => url_to('public.services')],
+            'urls' => ['home' => url_to('public.home'), 'about' => url_to('public.about'), 'services' => url_to('public.services')],
         ], $status);
     }
 }

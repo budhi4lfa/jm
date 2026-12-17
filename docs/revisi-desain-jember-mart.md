@@ -417,7 +417,7 @@ Tombol panah dan tombol putar/jeda otomatis dihapus dari carousel publik. Naviga
 
 ## Animasi judul halaman — 17 Desember 2026
 
-Menu admin **Animasi Judul** (`/admin/animasi-judul`, izin `content`) mengatur animasi judul Beranda, Promo Aktif, Tentang Kami, dan Layanan. Pilihan: fade up + marker, marker, fade up, word stagger, blur in, reveal, typewriter, dan tanpa animasi. Setiap halaman punya rekomendasi dan contoh langsung. Sebelum pernah disimpan, semua halaman memakai fade up + marker.
+Menu admin **Animasi Judul** (`/admin/animasi-judul`, izin `content`) mengatur animasi judul Beranda, Tentang Kami, dan Layanan. Judul Promo Aktif sengaja tanpa animasi (dihapus 18 Desember 2026). Pilihan: fade up + marker, marker, fade up, word stagger, blur in, reveal, typewriter, dan tanpa animasi. Setiap halaman punya rekomendasi dan contoh langsung. Sebelum pernah disimpan, semua halaman memakai fade up + marker.
 
 Pengaturan disimpan sebagai satu baris `homepage_contents` (`section_key = title_animation`, JSON di `body`), sehingga tidak perlu migration. Baris ini tidak muncul di daftar Bagian halaman. Penyimpanan tetap memakai CSRF, `record_version`, dan catatan aktivitas. Daftar efek ada di `app/Config/TitleAnimation.php`.
 

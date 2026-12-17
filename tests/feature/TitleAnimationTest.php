@@ -32,7 +32,7 @@ final class TitleAnimationTest extends CIUnitTestCase
     }
 
     /** Words the form would submit for each page. */
-    private const WORDS = ['home' => ['Mart'], 'promos' => ['Aktif'], 'about' => ['Mart'], 'services' => ['Layanan']];
+    private const WORDS = ['home' => ['Mart'], 'about' => ['Mart'], 'services' => ['Layanan']];
 
     private function send(string $role, mixed $animation, string $version, mixed $words = self::WORDS): \CodeIgniter\Test\TestResponse
     {
@@ -46,15 +46,19 @@ final class TitleAnimationTest extends CIUnitTestCase
 
     public function testAdminChoosesAnAnimationPerPage(): void
     {
-        $choice = ['home' => 'typewriter', 'promos' => 'none', 'about' => 'blur', 'services' => 'words'];
+        $choice = ['home' => 'typewriter', 'about' => 'blur', 'services' => 'words'];
         $this->assertStringContainsString('data-title-animation="fade-marker"', $this->get('/')->getBody());
         $this->send('reviewer', $choice, '0')->assertStatus(403);
         $this->login('reviewer')->get('admin/animasi-judul')->assertStatus(403);
         $this->send('content_editor', $choice, '0')->assertStatus(303);
         $this->send('super_admin', $choice, '0')->assertStatus(422);
-        foreach (['/' => 'typewriter', 'promo' => 'none', 'tentang' => 'blur', 'layanan' => 'words'] as $path => $effect) {
+        foreach (['/' => 'typewriter', 'tentang' => 'blur', 'layanan' => 'words'] as $path => $effect) {
             $this->assertStringContainsString('title-reveal" data-title-animation="' . $effect . '"', $this->get($path)->getBody());
         }
+        // The Promo Aktif title is never animated, even if an older setting still holds it.
+        $this->assertStringContainsString('class="section-title">Promo Aktif</h2>', $this->get('promo')->getBody());
+        $this->assertArrayNotHasKey('promos', TitleAnimation::resolve('{"promos":"words"}'));
+        $this->login('content_editor')->get('admin/animasi-judul')->assertDontSee('Promo Aktif');
         $this->send('super_admin', array_replace($choice, ['home' => 'reveal']), '1')->assertStatus(303);
         $this->assertCount(1, $this->saved());
         $this->assertSame('2', (string) $this->saved()[0]['record_version']);
@@ -66,7 +70,7 @@ final class TitleAnimationTest extends CIUnitTestCase
 
     public function testInvalidChoicesAndSettingsRowStayContained(): void
     {
-        foreach ([['home' => 'evil"', 'promos' => 'none', 'about' => 'blur', 'services' => 'words'], ['home' => 'blur'], 'blur', ['home' => ['x']]] as $invalid) {
+        foreach ([['home' => 'evil"', 'about' => 'blur', 'services' => 'words'], ['home' => 'blur'], 'blur', ['home' => ['x']]] as $invalid) {
             $this->send('content_editor', $invalid, '0')->assertStatus(422);
         }
         $this->assertSame([], $this->saved());
@@ -83,7 +87,7 @@ final class TitleAnimationTest extends CIUnitTestCase
             $this->send('content_editor', $effects, '0', $invalid)->assertStatus(422);
         }
         $this->send('content_editor', $effects, '0', array_replace(self::WORDS, ['home' => ['Jember', 'Mart'], 'about' => ['Jember', 'Mart'], 'services' => ['Layanan', 'Mitra', 'Ritel']]))->assertStatus(303);
-        $this->assertStringContainsString('"words":{"home":["*"],"promos":["Aktif"],"about":["Jember","Mart"]', $this->saved()[0]['body']);
+        $this->assertStringContainsString('"words":{"home":["*"],"about":["Jember","Mart"]', $this->saved()[0]['body']);
         $this->assertStringContainsString('><span class="title-marker">Jember Mart</span></h1>', $this->get('/')->getBody());
         $this->assertStringContainsString('>Tentang <span class="title-marker">Jember Mart</span></h1>', $this->get('tentang')->getBody());
         $this->assertStringContainsString('<span class="title-marker">Layanan</span> Lengkap untuk <span class="title-marker">Mitra Ritel</span> Anda</h1>', $this->get('layanan')->getBody());

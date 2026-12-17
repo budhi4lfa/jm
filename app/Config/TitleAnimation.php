@@ -27,7 +27,6 @@ class TitleAnimation extends BaseConfig
     // Page => label, recommended effect, reason, word that gets the marker (else the last word).
     public const PAGES = [
         'home' => ['Beranda', 'fade-marker', 'Kesan pertama yang menonjolkan nama Jember Mart.', 'Mart'],
-        'promos' => ['Promo (judul Promo Aktif)', 'marker', 'Sapuan merah menarik perhatian ke promo yang berlaku.', ''],
         'about' => ['Tentang Kami', 'blur', 'Tenang dan cocok untuk profil perusahaan.', ''],
         'services' => ['Layanan', 'words', 'Judulnya panjang, jadi lebih mudah dibaca kata demi kata.', 'Layanan'],
     ];

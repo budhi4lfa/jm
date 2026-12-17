@@ -1,7 +1,7 @@
 <?php use Config\TitleAnimation; ?>
 <?= $this->extend('Layouts/admin') ?>
 <?= $this->section('dashboard') ?>
-<header class="admin-heading"><h1>Animasi Judul</h1><p class="admin-muted">Pilih animasi judul dan kata yang diberi marker merah untuk setiap halaman, dari Beranda sampai Layanan. Contohnya langsung diputar di bawah pilihan.</p></header>
+<header class="admin-heading"><h1>Animasi Judul</h1><p class="admin-muted">Pilih animasi judul dan kata yang diberi marker merah untuk Beranda, Tentang Kami, dan Layanan. Contohnya langsung diputar di bawah pilihan.</p></header>
 <section class="admin-panel">
     <p class="admin-muted">Animasi diputar sekali saat judul terlihat. Pengunjung yang mengaktifkan “kurangi gerakan” di perangkatnya langsung melihat judul jadi. Animasi teks di banner carousel Promo diatur terpisah di <a href="<?= esc(site_url('admin/promo/banner-carousel'), 'attr') ?>">Banner Carousel</a>.</p>
     <?php if ($errors !== []): ?><div class="admin-error" role="alert"><strong>Periksa data berikut:</strong><ul><?php foreach ($errors as $error): ?><li><?= esc($error) ?></li><?php endforeach ?></ul></div><?php endif ?>
