@@ -214,6 +214,52 @@ class Content extends Manage
         return $this->editView($resource, $definition, $row, $errors, 422);
     }
 
+    /** Catalog products to tick for one promo. */
+    public function pickProducts(string $id): ResponseInterface
+    {
+        $promo = $this->found(model(AdminContentModel::class)->record('promo', (int) $id));
+        // "Diskon 30%" in the promo text is most likely the discount of its products.
+        $discount = preg_match('/(?<!\d)([1-9]\d?)\s*%/', $promo['title'] . ' ' . $promo['description'], $match) === 1 ? $match[1] : '';
+
+        return $this->pickView($promo, [], $discount);
+    }
+
+    public function savePicked(string $id): ResponseInterface
+    {
+        $promo = $this->found(model(AdminContentModel::class)->record('promo', (int) $id));
+        $posted = $this->request->getPost('products');
+        $posted = array_filter(is_array($posted) ? $posted : [], static fn (mixed $value): bool => is_string($value) && preg_match('/\A[1-9][0-9]{0,9}\z/', $value) === 1);
+        $products = array_values(array_unique(array_map('intval', $posted)));
+        $discount = $this->text($this->request->getPost('discount'), 5);
+        try {
+            (new AdminContent(db_connect()))->addToPromo((int) $promo['id'], $products, ctype_digit($discount) ? (int) $discount : 0, $this->actor());
+        } catch (InvalidArgumentException $error) {
+            return $this->pickView($promo, $products, $discount, $error->getMessage());
+        } catch (Throwable $error) {
+            log_message('error', 'Admin promo products failed ({class}).', ['class' => $error::class]);
+
+            return $this->pickView($promo, $products, $discount, 'Barang gagal dimasukkan. Muat ulang halaman, lalu coba lagi.');
+        }
+        session()->setFlashdata('admin_notice', count($products) . ' barang masuk ke promo.');
+
+        return redirect()->to(site_url('admin/promo/barang/' . $promo['id']), 303);
+    }
+
+    private function pickView(array $promo, array $selected, string $discount, ?string $error = null): ResponseInterface
+    {
+        return $this->render('Admin/promo_products_pick', compact('promo', 'selected', 'discount', 'error') + [
+            'pageTitle' => 'Pilih barang promo', 'products' => $this->catalog(),
+            'chosen' => array_column(db_connect()->table('promo_items')->select('id, product_id, promo_price')->where('promo_id', $promo['id'])->get()->getResultArray(), null, 'product_id'),
+        ], $error === null ? 200 : 422);
+    }
+
+    /** Products a promo can choose from, grouped by category. */
+    private function catalog(bool $activeOnly = true): array
+    {
+        return db_connect()->table('products p')->select('p.id, p.name, p.unit, p.normal_price, c.name AS category_name')->join('product_categories c', 'c.id = p.category_id')
+            ->whereIn('p.is_active', $activeOnly ? [1] : [0, 1])->orderBy('c.display_order')->orderBy('c.id')->orderBy('p.name')->get()->getResultArray();
+    }
+
     public function confirm(string $resource, string $id): ResponseInterface
     {
         $definition = AdminContentModel::definition($resource);
@@ -261,7 +307,7 @@ class Content extends Manage
             return $this->render('Admin/delete_selected', compact('versions', 'back') + [
                 'pageTitle' => 'Hapus konten', 'field' => 'items', 'noun' => 'konten ' . $definition['label'],
                 'action' => site_url($path . '/hapus') . $query,
-                'explanation' => 'Konten akan dihapus permanen dari database dan website publik. Aktivitas penghapusan tetap tercatat.',
+                'explanation' => ($resource === 'produk-promo' ? 'Barang hanya dikeluarkan dari promo dan tetap ada di daftar Produk.' : 'Konten akan dihapus permanen dari database dan website publik.') . ' Aktivitas penghapusan tetap tercatat.',
                 'submitLabel' => 'Ya, hapus ' . count($versions) . ' konten',
                 'slides' => $resource === 'promo' ? $this->slidesUsing(array_keys($versions)) : [],
                 'items' => array_map(static fn (array $row): array => [$row[$definition['name']], ($row['is_active'] ?? 1) ? 'Aktif' : 'Nonaktif'], $rows),
@@ -307,6 +353,7 @@ class Content extends Manage
         return $this->render('Admin/content_form', compact('resource', 'definition', 'row', 'errors', 'heroEditor') + [
             'pageTitle' => $heroEditor ? 'CMS · Kelola Homepage' : (isset($row['id']) ? 'Edit ' : 'Tambah ') . $definition['label'],
             'categories' => db_connect()->table('product_categories')->select('id, name, is_active')->orderBy('name')->get()->getResultArray(),
+            'productOptions' => $resource === 'produk-promo' ? $this->catalog(false) : [],
             'carouselPromoOptions' => in_array($resource, ['banner-promo', 'produk-promo'], true) ? db_connect()->table('promos')->select('id, title, is_active')->orderBy('title')->get()->getResultArray() : [],
         ], $status);
     }

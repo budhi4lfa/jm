@@ -65,7 +65,11 @@ $productBackgroundImage = $productsBackground['preview_image_url'] ?? $productBa
     <div class="jm-container">
         <p class="section-eyebrow">Produk</p>
         <h2 id="products-heading" class="section-title"><?= esc($selectedCategory['name'] ?? 'Produk Terbaru') ?></h2>
-        <?php $promoProducts ??= []; ?>
+        <?php
+        // Inside a category, products in a running promo come first. After the promo they return to the list below.
+        $promoProducts = $selectedCategory === null ? [] : array_filter($products, static fn (array $product): bool => isset($product['promo_slug']));
+        $products = array_diff_key($products, $promoProducts);
+        ?>
         <?php if ($promoProducts !== []): ?>
             <h3 class="products-subheading">Sedang Promo</h3>
             <div class="promo-product-grid">

@@ -49,6 +49,8 @@ $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], static functio
         $routes->post('detail/(:num)/status', 'Vendors::status/$1');
         $routes->get('detail/(:num)/dokumen/(:num)', 'Vendors::document/$1/$2', ['as' => 'admin.vendor.document']);
     });
+    $routes->get('promo/barang/(:num)', 'Content::pickProducts/$1', ['filter' => 'adminAuth:content']);
+    $routes->post('promo/barang/(:num)', 'Content::savePicked/$1', ['filter' => 'adminAuth:content']);
     foreach (array_keys(\Config\AdminContent::RESOURCES) as $resource) {
         $path = \Config\AdminContent::path($resource);
         if ($resource === 'pengaturan-carousel') {

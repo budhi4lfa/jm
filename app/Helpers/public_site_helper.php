@@ -133,6 +133,14 @@ function jm_rupiah(int $amount): string
     return 'Rp' . number_format($amount, 0, ',', '.');
 }
 
+/** Rounded down to whole hundreds, so the saving is never smaller than the discount. */
+function jm_discounted_price(int $normal, int $percent): int
+{
+    $price = intdiv($normal * (100 - $percent), 100);
+
+    return $price >= 1000 ? intdiv($price, 100) * 100 : $price;
+}
+
 /** Rounded down, so the website never promises more than the real saving. */
 function jm_saving_percent(int $normal, int $promo): int
 {

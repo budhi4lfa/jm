@@ -15,6 +15,11 @@
 #produk .product-grid[data-product-count="one"] .product-visual { aspect-ratio: auto; min-height: 280px; }
 #produk .product-grid[data-product-count="one"] .card-copy { align-self: center; padding: clamp(1.5rem, 3.4vw, 2.75rem); }
 #produk .product-grid[data-product-count="one"] h3 { font-size: clamp(1.5rem, 2.6vw, 2rem); }
+#produk .product-card .card-copy > p.product-unit { margin-top: -.45rem; font-size: .88rem; }
+#produk .product-price { display: flex; flex-direction: column; margin-top: auto; }
+#produk .product-price del { color: #56606c; font-size: .9rem; }
+#produk .product-price strong { color: #b91830; font-size: 1.4rem; font-weight: 800; line-height: 1.25; letter-spacing: -.02em; }
+#produk .product-card .promo-product-link { width: 100%; margin-top: 0; }
 #produk .product-description { min-width: 0; width: 100%; }
 #produk .product-description summary { list-style: none; cursor: pointer; }
 #produk .product-description summary::-webkit-details-marker { display: none; }

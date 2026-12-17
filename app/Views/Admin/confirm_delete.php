@@ -2,7 +2,7 @@
 <?= $this->section('dashboard') ?>
 <header class="admin-heading"><h1>Hapus <?= esc($definition['label']) ?></h1></header>
 <section class="admin-panel">
-    <p>Hapus <strong><?= esc($row[$definition['name']]) ?></strong>? Konten akan dihapus dari database dan website publik. Aktivitas penghapusan tetap tercatat.</p>
+    <p>Hapus <strong><?= esc($row[$definition['name']]) ?></strong>? <?= $resource === 'produk-promo' ? 'Barang hanya dikeluarkan dari promo dan tetap ada di daftar Produk.' : 'Konten akan dihapus dari database dan website publik.' . ($resource === 'promo' ? ' Barang di dalamnya tetap ada di daftar Produk.' : '') ?> Aktivitas penghapusan tetap tercatat.</p>
     <?= $this->include('Admin/Components/promo_slide_warning') ?>
     <form method="post" action="<?= esc(site_url($contentPath . '/hapus/' . $row['id']), 'attr') ?>" class="admin-actions" data-admin-submit>
         <?= csrf_field() ?><input type="hidden" name="record_version" value="<?= (int) $row['record_version'] ?>">

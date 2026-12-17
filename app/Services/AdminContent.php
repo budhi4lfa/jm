@@ -128,6 +128,10 @@ class AdminContent extends AdminWrite
             if ($type === 'price' && ! isset($errors[$key])) {
                 // Indonesian notation is accepted: 12500, 12.500 or Rp 12.500.
                 $price = preg_replace('/\ARp\.?\s*/i', '', $data[$key]);
+                if ($price === '' && str_starts_with($definition['fields'][$key][2], 'permit_empty')) {
+                    $data[$key] = null;
+                    continue;
+                }
                 if (preg_match('/\A(?:[1-9][0-9]{0,8}|[1-9][0-9]{0,2}(?:\.[0-9]{3}){1,2})\z/', $price) === 1) {
                     $data[$key] = str_replace('.', '', $price);
                 } else {
@@ -135,13 +139,30 @@ class AdminContent extends AdminWrite
                 }
             }
         }
-        if ($resource === 'produk-promo') {
+        if ($resource === 'produk') {
             $data['unit'] = $data['unit'] === '' ? null : $data['unit'];
+            $promo = $old === null || isset($errors['normal_price']) ? null : $this->db->table('promo_items i')->select('i.promo_price, o.title')->join('promos o', 'o.id = i.promo_id')
+                ->where('i.product_id', $old['id'])->where('o.ends_at >=', gmdate('Y-m-d H:i:s'))->orderBy('i.promo_price', 'DESC')->get(1)->getRowArray();
+            if ($promo !== null && (int) $data['normal_price'] <= (int) $promo['promo_price']) {
+                $errors['normal_price'] = 'Harga normal harus lebih tinggi dari harga promo ' . jm_rupiah((int) $promo['promo_price']) . ' di "' . $promo['title'] . '".';
+            }
+        }
+        if ($resource === 'produk-promo') {
+            $product = isset($errors['product_id']) ? null : $this->db->table('products')->where('id', $data['product_id'])->get()->getRowArray();
+            if (! isset($errors['product_id'])) {
+                if ($product === null) {
+                    $errors['product_id'] = 'Pilih barang yang tersedia.';
+                } elseif ((int) $product['normal_price'] < 1) {
+                    $errors['product_id'] = 'Isi harga normal barang ini di menu Homepage, tab Produk, sebelum memasukkannya ke promo.';
+                } elseif ($this->db->table('promo_items')->where('promo_id', $data['promo_id'])->where('product_id', $data['product_id'])->where('id !=', $old['id'] ?? 0)->countAllResults()) {
+                    $errors['product_id'] = 'Barang ini sudah ada di promo tersebut.';
+                }
+            }
             if (! $this->db->table('promos')->where('id', $data['promo_id'])->countAllResults()) {
                 $errors['promo_id'] = 'Pilih promo yang tersedia.';
             }
-            if (! isset($errors['normal_price']) && ! isset($errors['promo_price']) && (int) $data['promo_price'] >= (int) $data['normal_price']) {
-                $errors['promo_price'] = 'Harga promo harus lebih rendah dari harga normal.';
+            if ($product !== null && ! isset($errors['product_id']) && ! isset($errors['promo_price']) && (int) $data['promo_price'] >= (int) $product['normal_price']) {
+                $errors['promo_price'] = 'Harga promo harus lebih rendah dari harga normal ' . jm_rupiah((int) $product['normal_price']) . '.';
             }
         }
         if ($resource === 'promo' && $data['category_id'] === '') {
@@ -266,20 +287,53 @@ class AdminContent extends AdminWrite
         $this->transaction(function () use ($resource, $id, $version, $admin): void {
             $definition = AdminContentModel::definition($resource);
             if ($resource === 'kategori') {
-                foreach (['products' => 'produk', 'vendor_products' => 'produk', 'promo_products' => 'produk promo', 'promos' => 'promo'] as $table => $noun) {
+                foreach (['products' => 'produk', 'vendor_products' => 'produk', 'promos' => 'promo'] as $table => $noun) {
                     if ($this->db->table($table)->where('category_id', $id)->countAllResults()) {
                         throw new InvalidArgumentException('Kategori masih digunakan ' . $noun . '. Nonaktifkan kategori atau pindahkan ' . $noun . ' terlebih dahulu.');
                     }
                 }
             }
-            if ($resource === 'promo' && ($products = $this->db->table('promo_products')->where('promo_id', $id)->countAllResults()) > 0) {
-                throw new InvalidArgumentException('Promo masih berisi ' . $products . ' produk promo. Hapus produknya atau pindahkan ke promo lain terlebih dahulu.');
+            if ($resource === 'produk' && ($promos = $this->db->table('promo_items')->where('product_id', $id)->countAllResults()) > 0) {
+                throw new InvalidArgumentException('Produk masih terdaftar di ' . $promos . ' promo. Keluarkan dari tab Produk Promo, atau nonaktifkan produknya.');
+            }
+            if ($resource === 'promo') {
+                // Only the links go; the products themselves stay in the catalog.
+                $this->db->table('promo_items')->where('promo_id', $id)->delete();
             }
             $this->db->table($definition['table'])->where('id', $id)->where('record_version', $version)->delete();
             if ($this->db->affectedRows() !== 1) {
                 throw new InvalidArgumentException('Konten telah berubah atau sudah dihapus. Muat ulang daftar.');
             }
             $this->audit($admin, 'delete', $definition['table'], $id, $definition['label'] . ' dihapus.');
+        });
+    }
+
+    /**
+     * Puts catalog products in a promo with the same discount, or none when one of them cannot join.
+     *
+     * @param list<int> $products
+     */
+    public function addToPromo(int $promo, array $products, int $discount, int $admin): void
+    {
+        if ($products === [] || $discount < 1 || $discount > 99) {
+            throw new InvalidArgumentException($products === [] ? 'Centang minimal satu barang.' : 'Isi diskon antara 1 dan 99 persen.');
+        }
+        helper('public_site');
+        $this->transaction(function () use ($promo, $products, $discount, $admin): void {
+            $order = (int) ($this->db->table('promo_items')->selectMax('display_order')->where('promo_id', $promo)->get()->getRowArray()['display_order'] ?? 0);
+            foreach ($products as $id) {
+                $product = $this->db->table('products')->where('id', $id)->get()->getRowArray();
+                [$data, $errors] = $this->validate('produk-promo', ['promo_id' => (string) $promo, 'product_id' => (string) $id,
+                    'promo_price' => (string) jm_discounted_price((int) ($product['normal_price'] ?? 0), $discount), 'display_order' => (string) min(99999, ++$order), 'is_active' => '1'], null);
+                if ($errors !== []) {
+                    throw new InvalidArgumentException('"' . ($product['name'] ?? 'Barang') . '": ' . ($errors['product_id'] ?? reset($errors)));
+                }
+                $now = gmdate('Y-m-d H:i:s');
+                if (! $this->db->table('promo_items')->insert($data + ['created_at' => $now, 'updated_at' => $now])) {
+                    throw new RuntimeException('Barang gagal dimasukkan ke promo.');
+                }
+                $this->audit($admin, 'create', 'promo_items', (int) $this->db->insertID(), 'Produk Promo disimpan.');
+            }
         });
     }
 

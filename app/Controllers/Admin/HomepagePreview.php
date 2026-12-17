@@ -29,7 +29,10 @@ class HomepagePreview extends Manage
         if ($id > 0 && $old === null) {
             return $this->response->setStatusCode(404)->setJSON(['token' => csrf_hash()]);
         }
-        [$draft] = (new AdminContent(db_connect()))->validate($resource, $this->request->getPost(), $old);
+        [$draft, $errors] = (new AdminContent(db_connect()))->validate($resource, $this->request->getPost(), $old);
+        if (isset($errors['normal_price'])) {
+            $draft['normal_price'] = null;
+        }
         $draft['id'] = $id > 0 ? $id : PHP_INT_MAX;
         $draft['image_key'] = $old['image_key'] ?? null;
         $draft['draft_image'] = $this->request->getPost('preview_image') === '1';
@@ -70,7 +73,7 @@ class HomepagePreview extends Manage
                     $data['products'][] = $product + ['category_name' => $names[$product['category_id']]];
                 }
             }
-            $data['products'] = array_slice($data['products'], 0, 8);
+            $data['products'] = model(PublicContentModel::class)->withPromos(array_slice($data['products'], 0, 8));
         }
 
         return $this->response->setJSON(['html' => $this->page($data), 'token' => csrf_hash()]);

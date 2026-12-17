@@ -71,9 +71,15 @@ if ($heroEditor) {
                         <select class="form-select" id="<?= esc($key, 'attr') ?>" name="<?= esc($key, 'attr') ?>" required>
                             <option value="">Pilih promo</option>
                             <?php foreach ($carouselPromoOptions as $option): ?><option value="<?= (int) $option['id'] ?>"<?= (string) $value === (string) $option['id'] ? ' selected' : '' ?>><?= esc($option['title']) ?><?= $option['is_active'] ? '' : ' (nonaktif)' ?></option><?php endforeach ?>
-                        </select><small class="admin-muted">Produk muncul di halaman detail promo ini dan mengikuti jadwalnya.</small>
+                        </select><small class="admin-muted">Barang tampil dengan harga promo selama jadwal promo ini.</small>
+                    <?php elseif ($type === 'product'): ?>
+                        <select class="form-select" id="<?= esc($key, 'attr') ?>" name="<?= esc($key, 'attr') ?>" required>
+                            <option value="">Pilih barang</option>
+                            <?php foreach ($productOptions as $option): ?><option value="<?= (int) $option['id'] ?>" data-price="<?= (int) $option['normal_price'] ?>"<?= (string) $value === (string) $option['id'] ? ' selected' : '' ?>><?= esc($option['category_name'] . ' · ' . trim($option['name'] . ' ' . $option['unit']) . ' · ' . ((int) $option['normal_price'] > 0 ? jm_rupiah((int) $option['normal_price']) : 'harga belum diisi')) ?></option><?php endforeach ?>
+                        </select><small class="admin-muted">Nama, foto, dan harga normal barang diatur di menu Homepage, tab Produk.</small>
                     <?php elseif ($type === 'price'): ?>
-                        <input class="form-control" type="text" inputmode="numeric" id="<?= esc($key, 'attr') ?>" name="<?= esc($key, 'attr') ?>" value="<?= esc((string) $value, 'attr') ?>" maxlength="15" placeholder="Contoh: 12.500" autocomplete="off" required>
+                        <input class="form-control" type="text" inputmode="numeric" id="<?= esc($key, 'attr') ?>" name="<?= esc($key, 'attr') ?>" value="<?= esc((string) $value, 'attr') ?>" maxlength="15" placeholder="Contoh: 12.500" autocomplete="off"<?= $required ?>>
+                        <?php if ($key === 'normal_price'): ?><small class="admin-muted">Tampil di website. Wajib diisi sebelum barang bisa ikut promo.</small><?php endif ?>
                         <?php if ($key === 'promo_price'): ?><small class="admin-muted" data-price-saving role="status">Harus lebih rendah dari harga normal. Persen hemat dihitung otomatis.</small><?php endif ?>
                     <?php elseif ($key === 'icon_name'): ?>
                         <?php $icons = ['' => 'Tanpa ikon khusus', 'bi-shop' => 'Toko', 'bi-box-seam' => 'Produk / paket', 'bi-truck' => 'Pengiriman', 'bi-basket' => 'Belanja', 'bi-people' => 'Kerja sama', 'bi-clipboard-check' => 'Pendaftaran', 'bi-headset' => 'Bantuan']; if ($value !== '' && ! isset($icons[$value])) { $icons[$value] = 'Ikon yang sudah digunakan'; } ?>

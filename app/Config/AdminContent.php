@@ -11,7 +11,7 @@ class AdminContent extends BaseConfig
         [$width, $height, $recommended] = match (true) {
             $field === 'logo_key' => [512, 128, 'Logo tajam dengan sisi panjang minimal 512 piksel'],
             $resource === 'kategori' => [800, 800, 'Disarankan gambar persegi 1000 × 1000 piksel'],
-            in_array($resource, ['produk', 'produk-promo'], true) => [1000, 1000, 'Disarankan gambar persegi 1200 × 1200 piksel'],
+            $resource === 'produk' => [1000, 1000, 'Disarankan gambar persegi 1200 × 1200 piksel'],
             $resource === 'homepage' && $section === 'strength' => [800, 800, 'Disarankan gambar persegi 1000 × 1000 piksel'],
             $resource === 'layanan' => [1000, 720, 'Disarankan 1280 × 960 piksel'],
             default => [1280, 720, 'Disarankan Full HD 1920 × 1080 piksel'],
@@ -80,10 +80,12 @@ class AdminContent extends BaseConfig
             'display_order' => ['Urutan tampilan', 'number', 'required|integer|greater_than_equal_to[0]|less_than_equal_to[99999]'],
             'is_active' => ['Aktif', 'checkbox', 'required|in_list[0,1]'],
         ]],
-        'produk' => ['table' => 'products', 'label' => 'Produk Unggulan', 'name' => 'name', 'fields' => [
+        'produk' => ['table' => 'products', 'label' => 'Produk', 'name' => 'name', 'fields' => [
             'category_id' => ['Kategori', 'category', 'required|is_natural_no_zero'],
             'name' => ['Nama produk', 'text', 'required|max_length[180]'],
             'slug' => ['Slug', 'text', 'required|max_length[180]|regex_match[/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/]'],
+            'unit' => ['Ukuran atau kemasan (opsional)', 'text', 'permit_empty|max_length[60]'],
+            'normal_price' => ['Harga normal (Rp)', 'price', 'permit_empty'],
             'description' => ['Deskripsi', 'textarea', 'permit_empty|max_length[12000]'],
             'image_key' => ['Foto produk', 'image', ''],
             'is_featured' => ['Tampilkan sebagai produk unggulan', 'checkbox', 'required|in_list[0,1]'],
@@ -103,16 +105,12 @@ class AdminContent extends BaseConfig
             'ends_at' => ['Tanggal dan jam berakhir promo (WIB)', 'datetime-local', 'required|valid_date[Y-m-d\TH:i]'],
             'is_active' => ['Aktif selama periode promo', 'checkbox', 'required|in_list[0,1]'],
         ]],
-        'produk-promo' => ['table' => 'promo_products', 'label' => 'Produk Promo', 'name' => 'name', 'fields' => [
+        'produk-promo' => ['table' => 'promo_items', 'label' => 'Produk Promo', 'name' => 'name', 'fields' => [
             'promo_id' => ['Bagian dari promo', 'promo', 'required|is_natural_no_zero'],
-            'name' => ['Nama produk', 'text', 'required|max_length[180]'],
-            'category_id' => ['Kategori', 'category', 'required|is_natural_no_zero'],
-            'unit' => ['Ukuran atau kemasan (opsional)', 'text', 'permit_empty|max_length[60]'],
-            'image_key' => ['Foto produk', 'image', ''],
-            'normal_price' => ['Harga normal (Rp)', 'price', 'required'],
+            'product_id' => ['Barang', 'product', 'required|is_natural_no_zero'],
             'promo_price' => ['Harga promo (Rp)', 'price', 'required'],
             'display_order' => ['Urutan tampilan', 'number', 'required|integer|greater_than_equal_to[0]|less_than_equal_to[99999]'],
-            'is_active' => ['Tampilkan produk selama promonya aktif', 'checkbox', 'required|in_list[0,1]'],
+            'is_active' => ['Ikutkan barang selama promonya aktif', 'checkbox', 'required|in_list[0,1]'],
         ]],
         'layanan' => ['table' => 'services', 'label' => 'Layanan', 'name' => 'title', 'fields' => [
             'title' => ['Nama layanan', 'text', 'required|max_length[180]'],

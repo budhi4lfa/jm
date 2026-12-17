@@ -1,5 +1,5 @@
 <?php
-$photo = jm_media_url('promo-produk', $product['image_key']);
+$photo = jm_media_url('produk', $product['image_key']);
 $saving = jm_saving_percent((int) $product['normal_price'], (int) $product['promo_price']);
 ?>
 <article class="promo-product" data-category="<?= esc($product['category_slug'], 'attr') ?>">

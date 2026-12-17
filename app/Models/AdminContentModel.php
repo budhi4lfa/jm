@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use CodeIgniter\Database\BaseBuilder;
 use CodeIgniter\Model;
 use Config\AdminContent;
 use CodeIgniter\Exceptions\PageNotFoundException;
@@ -15,9 +16,20 @@ class AdminContentModel extends Model
         return AdminContent::RESOURCES[$resource] ?? throw PageNotFoundException::forPageNotFound();
     }
 
+    /** A promo item has no name of its own, so it is read together with its catalog product. */
+    private function source(string $resource): BaseBuilder
+    {
+        $table = self::definition($resource)['table'];
+        if ($resource !== 'produk-promo') {
+            return $this->db->table($table);
+        }
+
+        return $this->db->newQuery()->fromSubquery($this->db->table($table . ' i')->select('i.*, p.name, p.normal_price')->join('products p', 'p.id = i.product_id'), 'items');
+    }
+
     public function record(string $resource, int $id): ?array
     {
-        $query = $this->db->table(self::definition($resource)['table'])->where('id', $id);
+        $query = $this->source($resource)->where('id', $id);
         if ($resource === 'homepage') {
             $query->where('section_key !=', \Config\TitleAnimation::SECTION);
         }
@@ -31,7 +43,7 @@ class AdminContentModel extends Model
         if ($ids === []) {
             return [];
         }
-        $query = $this->db->table(self::definition($resource)['table'])->whereIn('id', $ids);
+        $query = $this->source($resource)->whereIn('id', $ids);
         if ($resource === 'homepage') {
             $query->where('section_key !=', \Config\TitleAnimation::SECTION);
         }
@@ -42,7 +54,7 @@ class AdminContentModel extends Model
     public function listing(string $resource, string $search, string $active, int $page): array
     {
         $definition = self::definition($resource);
-        $query = $this->db->table($definition['table']);
+        $query = $this->source($resource);
         if ($resource === 'homepage') {
             // Title animations share this table but have their own page.
             $query->where('section_key !=', \Config\TitleAnimation::SECTION);

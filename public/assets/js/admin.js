@@ -92,19 +92,21 @@ if (promoSchedule) {
 const priceSaving = document.querySelector('[data-price-saving]');
 if (priceSaving) {
     const form = priceSaving.closest('form');
-    const fields = ['normal_price', 'promo_price'].map((name) => form.elements.namedItem(name));
+    const product = form.elements.namedItem('product_id');
+    const promoPrice = form.elements.namedItem('promo_price');
     const help = priceSaving.textContent;
     const rupiah = (value) => {
         const text = value.trim().replace(/^Rp\.?\s*/i, '');
         return /^(?:[1-9]\d{0,8}|[1-9]\d{0,2}(?:\.\d{3}){1,2})$/.test(text) ? Number(text.replaceAll('.', '')) : 0;
     };
     const update = () => {
-        const [normal, promo] = fields.map((field) => rupiah(field.value));
-        fields[1].setCustomValidity(normal && promo && promo >= normal ? 'Harga promo harus lebih rendah dari harga normal.' : '');
+        const normal = Number(product.selectedOptions[0]?.dataset.price || 0);
+        const promo = rupiah(promoPrice.value);
+        promoPrice.setCustomValidity(normal && promo && promo >= normal ? 'Harga promo harus lebih rendah dari harga normal.' : '');
         priceSaving.textContent = normal && promo && promo < normal
             ? `Di website tampil: Hemat ${Math.floor((normal - promo) * 100 / normal)}%.` : help;
     };
-    fields.forEach((field) => field.addEventListener('input', update));
+    [product, promoPrice].forEach((field) => field.addEventListener('input', update));
     update();
 }
 

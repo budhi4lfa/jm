@@ -30,7 +30,6 @@ class PublicContentModel extends Model
             'categories' => $categories,
             'selectedCategory' => $selectedCategory,
             'products' => $this->products(isset($selectedCategory['id']) ? (int) $selectedCategory['id'] : null),
-            'promoProducts' => isset($selectedCategory['id']) ? $this->promoProductsInCategory((int) $selectedCategory['id']) : [],
             'productsBackground' => $this->db->table('homepage_product_backgrounds')->where('id', 1)->get()->getRowArray() ?? [],
             'promos' => $this->promos(4),
             'profile' => $this->profile(),
@@ -70,7 +69,7 @@ class PublicContentModel extends Model
 
     public function products(?int $categoryId = null): array
     {
-        $query = $this->productQuery()->select('p.*, c.name AS category_name');
+        $query = $this->productQuery()->select('p.*, c.name AS category_name, c.slug AS category_slug');
 
         if ($categoryId === null) {
             $query->where('p.is_featured', 1)->limit(8);
@@ -78,7 +77,22 @@ class PublicContentModel extends Model
             $query->where('p.category_id', $categoryId);
         }
 
-        return $query->orderBy('p.display_order')->orderBy('p.id')->get()->getResultArray();
+        return $this->withPromos($query->orderBy('p.display_order')->orderBy('p.id')->get()->getResultArray());
+    }
+
+    /** Adds the promo price and promo of every product that is in a running promo; the lowest price wins. */
+    public function withPromos(array $products): array
+    {
+        if ($products === []) {
+            return [];
+        }
+        $promos = [];
+        foreach ($this->promoProductQuery()->select('i.product_id, i.promo_price, o.title AS promo_title, o.slug AS promo_slug')->whereIn('i.product_id', array_column($products, 'id'))
+            ->orderBy('i.promo_price')->orderBy('o.ends_at')->orderBy('i.id')->get()->getResultArray() as $row) {
+            $promos[$row['product_id']] ??= ['promo_price' => $row['promo_price'], 'promo_title' => $row['promo_title'], 'promo_slug' => $row['promo_slug']];
+        }
+
+        return array_map(static fn (array $product): array => $product + ($promos[$product['id']] ?? []), $products);
     }
 
     public function promos(?int $limit = null): array
@@ -94,23 +108,15 @@ class PublicContentModel extends Model
 
     public function promoProducts(int $promoId): array
     {
-        return $this->promoProductQuery()->select('p.*, c.name AS category_name, c.slug AS category_slug')->where('p.promo_id', $promoId)
-            ->orderBy('p.display_order')->orderBy('p.id')->get()->getResultArray();
-    }
-
-    /** Products of every running promo in one category, soonest ending first. */
-    public function promoProductsInCategory(int $categoryId): array
-    {
-        return $this->promoProductQuery()->select('p.*, c.name AS category_name, c.slug AS category_slug, o.title AS promo_title, o.slug AS promo_slug')
-            ->where('p.category_id', $categoryId)
-            ->orderBy('o.ends_at')->orderBy('o.id')->orderBy('p.display_order')->orderBy('p.id')->get()->getResultArray();
+        return $this->promoProductQuery()->select('p.*, i.promo_price, c.name AS category_name, c.slug AS category_slug')->where('i.promo_id', $promoId)
+            ->orderBy('i.display_order')->orderBy('i.id')->get()->getResultArray();
     }
 
     /** @return array<int, array{count: int, categories: list<string>}> Published products per promo. */
     public function promoProductSummary(): array
     {
         $summary = [];
-        foreach ($this->promoProductQuery()->select('p.promo_id, c.slug, COUNT(*) AS total')->groupBy('p.promo_id, c.slug')->get()->getResultArray() as $row) {
+        foreach ($this->promoProductQuery()->select('i.promo_id, c.slug, COUNT(*) AS total')->groupBy('i.promo_id, c.slug')->get()->getResultArray() as $row) {
             $promo = $summary[(int) $row['promo_id']] ?? ['count' => 0, 'categories' => []];
             $summary[(int) $row['promo_id']] = ['count' => $promo['count'] + (int) $row['total'], 'categories' => [...$promo['categories'], $row['slug']]];
         }
@@ -150,7 +156,6 @@ class PublicContentModel extends Model
             'produk' => $this->productQuery()->where('p.image_key', $key),
             'produk-latar' => $this->db->table('homepage_product_backgrounds')->where('id', 1)->where('background_mode', 'photo')->where('image_key', $key),
             'promo' => $this->promoQuery()->where('banner_key', $key),
-            'promo-produk' => $this->promoProductQuery()->where('p.image_key', $key),
             'promo-card' => $this->promoQuery()->where('card_background_mode', 'photo')->where('card_background_key', $key),
             'promo-slide' => $this->db->table('promo_slides')->where('is_active', 1)->where('image_key', $key),
             'promo-slide-bg' => $this->db->table('promo_slides')->where('is_active', 1)->where('background_mode', 'photo')->where('background_key', $key),
@@ -198,9 +203,12 @@ class PublicContentModel extends Model
     {
         $now = gmdate('Y-m-d H:i:s');
 
-        return $this->db->table('promo_products p')
+        return $this->db->table('promo_items i')
+            ->join('products p', 'p.id = i.product_id')
             ->join('product_categories c', 'c.id = p.category_id')
-            ->join('promos o', 'o.id = p.promo_id')
+            ->join('promos o', 'o.id = i.promo_id')
+            ->where('i.promo_price < p.normal_price')
+            ->where('i.is_active', 1)
             ->where('p.is_active', 1)
             ->where('c.is_active', 1)
             ->where('o.is_active', 1)
