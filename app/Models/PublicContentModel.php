@@ -91,10 +91,22 @@ class PublicContentModel extends Model
         return $query->get()->getResultArray();
     }
 
-    public function promoProducts(): array
+    public function promoProducts(int $promoId): array
     {
-        return $this->promoProductQuery()->select('p.*, c.name AS category_name, c.slug AS category_slug')
+        return $this->promoProductQuery()->select('p.*, c.name AS category_name, c.slug AS category_slug')->where('p.promo_id', $promoId)
             ->orderBy('p.display_order')->orderBy('p.id')->get()->getResultArray();
+    }
+
+    /** @return array<int, array{count: int, categories: list<string>}> Published products per promo. */
+    public function promoProductSummary(): array
+    {
+        $summary = [];
+        foreach ($this->promoProductQuery()->select('p.promo_id, c.slug, COUNT(*) AS total')->groupBy('p.promo_id, c.slug')->get()->getResultArray() as $row) {
+            $promo = $summary[(int) $row['promo_id']] ?? ['count' => 0, 'categories' => []];
+            $summary[(int) $row['promo_id']] = ['count' => $promo['count'] + (int) $row['total'], 'categories' => [...$promo['categories'], $row['slug']]];
+        }
+
+        return $summary;
     }
 
     public function promo(string $slug): ?array
@@ -179,10 +191,12 @@ class PublicContentModel extends Model
 
         return $this->db->table('promo_products p')
             ->join('product_categories c', 'c.id = p.category_id')
+            ->join('promos o', 'o.id = p.promo_id')
             ->where('p.is_active', 1)
             ->where('c.is_active', 1)
-            ->where('p.starts_at <=', $now)
-            ->where('p.ends_at >=', $now);
+            ->where('o.is_active', 1)
+            ->where('o.starts_at <=', $now)
+            ->where('o.ends_at >=', $now);
     }
 
     private function serviceQuery(): BaseBuilder

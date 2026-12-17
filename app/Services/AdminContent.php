@@ -137,6 +137,9 @@ class AdminContent extends AdminWrite
         }
         if ($resource === 'produk-promo') {
             $data['unit'] = $data['unit'] === '' ? null : $data['unit'];
+            if (! $this->db->table('promos')->where('id', $data['promo_id'])->countAllResults()) {
+                $errors['promo_id'] = 'Pilih promo yang tersedia.';
+            }
             if (! isset($errors['normal_price']) && ! isset($errors['promo_price']) && (int) $data['promo_price'] >= (int) $data['normal_price']) {
                 $errors['promo_price'] = 'Harga promo harus lebih rendah dari harga normal.';
             }
@@ -150,7 +153,7 @@ class AdminContent extends AdminWrite
         if ($resource === 'promo') {
             $data['card_background_color'] = $data['card_background_color'] === '' ? null : $data['card_background_color'];
         }
-        if (in_array($resource, ['promo', 'produk-promo'], true)) {
+        if ($resource === 'promo') {
             if (! isset($errors['starts_at']) && ! isset($errors['ends_at'])) {
                 $zone = new \DateTimeZone('Asia/Jakarta');
                 $start = new \DateTimeImmutable($data['starts_at'], $zone);
@@ -268,6 +271,9 @@ class AdminContent extends AdminWrite
                         throw new InvalidArgumentException('Kategori masih digunakan ' . $noun . '. Nonaktifkan kategori atau pindahkan ' . $noun . ' terlebih dahulu.');
                     }
                 }
+            }
+            if ($resource === 'promo' && ($products = $this->db->table('promo_products')->where('promo_id', $id)->countAllResults()) > 0) {
+                throw new InvalidArgumentException('Promo masih berisi ' . $products . ' produk promo. Hapus produknya atau pindahkan ke promo lain terlebih dahulu.');
             }
             $this->db->table($definition['table'])->where('id', $id)->where('record_version', $version)->delete();
             if ($this->db->affectedRows() !== 1) {

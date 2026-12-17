@@ -1,12 +1,11 @@
-/* Category buttons shared by Promo Aktif and Produk Promo. */
+/* Category buttons for Promo Aktif and for the products of one promo. */
 .promo-filter { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 1.75rem; }
 .promo-filter button { min-height: 44px; padding: .5rem 1.15rem; border: 1px solid #cbd1d8; border-radius: 999px; background: #fff; color: #1d232c; font: 650 .9rem/1.25 var(--jm-font); cursor: pointer; transition: background-color .16s, border-color .16s, color .16s; }
 .promo-filter button:hover { border-color: #b91830; color: #971128; }
 .promo-filter button[aria-pressed="true"] { background: #b91830; border-color: #b91830; color: #fff; }
 .promo-filter button:focus-visible { outline: 3px solid #b91830; outline-offset: 3px; }
-.promo-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1.5rem; }
-.promo-jump { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; color: #971128; font-weight: 700; text-decoration: none; }
-.promo-jump:hover { text-decoration: underline; text-underline-offset: .2em; }
+
+#promo-aktif .promo-product-count { display: flex; align-items: baseline; gap: .5rem; margin: 0; color: #971128; font-size: .88rem; font-weight: 700; }
 
 .promo-products { scroll-margin-top: 5rem; background: #faf5f6; border-top: 1px solid #f1e3e6; }
 .promo-products .section-title { margin-bottom: .65rem; }
@@ -25,8 +24,6 @@
 .promo-product-prices { display: flex; flex-direction: column; margin-top: auto; padding-top: .9rem; }
 .promo-product-prices del { color: #56606c; font-size: .9rem; }
 .promo-product-prices strong { color: #b91830; font-size: 1.5rem; font-weight: 800; line-height: 1.25; letter-spacing: -.02em; }
-.promo-product-remaining { display: flex; align-items: baseline; gap: .4rem; margin-top: .65rem; color: #56606c; font-size: .82rem; }
-.promo-product-remaining[data-urgent="1"] { color: #971128; font-weight: 650; }
 @media (hover: hover) { .promo-product:hover { border-color: #b91830; box-shadow: 0 10px 28px rgb(29 35 44 / 9%); } }
 @media (max-width: 1050px) { .promo-product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 780px) {
@@ -35,7 +32,7 @@
     .promo-product h3 { font-size: 1rem; }
     .promo-product-prices strong { font-size: 1.2rem; }
     .promo-product-saving { padding: .35rem .65rem; font-size: .8rem; }
-    .promo-product-remaining { font-size: .78rem; }
 }
 @media (max-width: 320px) { .promo-product-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .promo-filter button, .promo-product { transition: none; } }
+.promo-detail-remaining { margin-bottom: .9rem; }

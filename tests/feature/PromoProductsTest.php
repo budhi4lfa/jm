@@ -17,6 +17,7 @@ final class PromoProductsTest extends CIUnitTestCase
     private const PATH = 'admin/promo/produk';
     private array $admins = [];
     private array $categories = [];
+    private string $promo;
 
     protected function setUp(): void
     {
@@ -31,12 +32,21 @@ final class PromoProductsTest extends CIUnitTestCase
             $this->db->table('product_categories')->insert(['name' => ucwords(str_replace('-', ' ', $slug)), 'slug' => $slug, 'display_order' => 900 + $order, 'is_active' => 1, 'created_at' => $now, 'updated_at' => $now]);
             $this->categories[$slug] = (string) $this->db->insertID();
         }
+        $this->promo = $this->promo('induk');
+    }
+
+    private function promo(string $slug, string $start = '2020-01-01 00:00:00', string $end = '2099-01-01 00:00:00', int $active = 1): string
+    {
+        $now = gmdate('Y-m-d H:i:s');
+        $this->db->table('promos')->insert(['title' => 'Promo ' . $slug, 'slug' => $slug, 'description' => 'Uji', 'banner_key' => 'x.png', 'starts_at' => $start, 'ends_at' => $end, 'is_active' => $active, 'created_at' => $now, 'updated_at' => $now]);
+
+        return (string) $this->db->insertID();
     }
 
     private function fields(array $replace = []): array
     {
-        return array_replace(['name' => 'Produk Uji', 'category_id' => $this->categories['uji-makanan'], 'unit' => '1 liter', 'normal_price' => '20.000', 'promo_price' => 'Rp 14.900',
-            'starts_at' => '2020-01-01T07:00', 'ends_at' => '2099-01-01T07:00', 'display_order' => '1', 'is_active' => '1', 'record_version' => '1'], $replace);
+        return array_replace(['promo_id' => $this->promo, 'name' => 'Produk Uji', 'category_id' => $this->categories['uji-makanan'], 'unit' => '1 liter', 'normal_price' => '20.000', 'promo_price' => 'Rp 14.900',
+            'display_order' => '1', 'is_active' => '1', 'record_version' => '1'], $replace);
     }
 
     private function send(string $role, string $path, array $fields): TestResponse
@@ -60,10 +70,11 @@ final class PromoProductsTest extends CIUnitTestCase
         $this->send('reviewer', self::PATH . '/tambah', $this->fields())->assertStatus(403);
         $this->send('content_editor', self::PATH . '/tambah', $this->fields())->assertStatus(303);
         $row = $this->product();
-        $this->assertSame([20000, 14900, '2020-01-01 00:00:00'], [(int) $row['normal_price'], (int) $row['promo_price'], $row['starts_at']]);
+        $this->assertSame([20000, 14900, $this->promo], [(int) $row['normal_price'], (int) $row['promo_price'], (string) $row['promo_id']]);
         $edit = $this->auth('content_editor')->get(self::PATH . '/edit/' . $row['id'])->getBody();
         $this->assertStringContainsString('value="20.000"', $edit);
-        $this->assertStringContainsString('value="2020-01-01T07:00"', $edit);
+        $this->assertStringContainsString('value="' . $this->promo . '" selected', $edit);
+        $this->assertStringContainsString('value="' . $this->promo . '" selected', $this->auth('content_editor')->get(self::PATH . '/tambah?promo=' . $this->promo)->getBody());
         $this->assertStringContainsString('Hemat 25%', $this->auth('content_editor')->get(self::PATH)->getBody());
         $this->send('super_admin', self::PATH . '/edit/' . $row['id'], $this->fields(['promo_price' => '15000', 'unit' => '']))->assertStatus(303);
         $this->assertNull($this->product()['unit']);
@@ -83,7 +94,7 @@ final class PromoProductsTest extends CIUnitTestCase
             'normal_price' => ['', '0', '-5', '12,5', '12.50', '1e5', '9999999999', 'gratis'],
             'promo_price' => ['', '0', '20000', '20.001', '<b>1</b>'],
             'category_id' => ['', '99999'],
-            'ends_at' => ['2019-01-01T00:00', 'besok'],
+            'promo_id' => ['', '99999', 'x'],
         ] as $field => $values) {
             foreach ($values as $value) {
                 [, $errors] = $service->validate('produk-promo', $this->fields([$field => $value]), null);
@@ -97,27 +108,47 @@ final class PromoProductsTest extends CIUnitTestCase
         }
     }
 
-    public function testPublicPageShowsOnlyCurrentProductsWithFilters(): void
+    public function testProductsAppearOnlyOnTheDetailOfTheirActivePromo(): void
     {
-        $this->assertStringNotContainsString('id="produk-promo"', $this->get('promo')->getBody());
         $service = new AdminContent($this->db);
-        foreach ([['name' => 'Kedua <b>', 'display_order' => '2', 'category_id' => $this->categories['uji-minuman']], ['name' => 'Pertama'],
-            ['name' => 'Nonaktif', 'is_active' => '0'], ['name' => 'Lewat', 'ends_at' => '2020-02-01T07:00'], ['name' => 'Nanti', 'starts_at' => '2098-01-01T07:00']] as $row) {
+        $others = ['lewat' => $this->promo('lewat', '2020-01-01 00:00:00', '2020-02-01 00:00:00'), 'nanti' => $this->promo('nanti', '2098-01-01 00:00:00'), 'mati' => $this->promo('mati', active: 0), 'kosong' => $this->promo('kosong')];
+        $this->assertStringNotContainsString('id="barang-promo"', $this->get('promo/induk')->getBody());
+        foreach ([['name' => 'Kedua <b>', 'display_order' => '2', 'category_id' => $this->categories['uji-minuman']], ['name' => 'Pertama'], ['name' => 'Nonaktif', 'is_active' => '0'],
+            ['name' => 'Lewat', 'promo_id' => $others['lewat']], ['name' => 'Nanti', 'promo_id' => $others['nanti']], ['name' => 'Mati', 'promo_id' => $others['mati']]] as $row) {
             [$data, $errors] = $service->validate('produk-promo', $this->fields($row), null);
             $this->assertSame([], $errors);
             $service->save('produk-promo', $data + ['image_key' => strtolower(preg_replace('/\W/', '', $row['name'])) . '.png'], null, 1, $this->admins['content_editor']);
         }
         $public = new PublicContentModel($this->db);
-        $this->assertSame(['Pertama', 'Kedua <b>'], array_column($public->promoProducts(), 'name'));
+        $this->assertSame(['Pertama', 'Kedua <b>'], array_column($public->promoProducts((int) $this->promo), 'name'));
         $this->assertTrue($public->hasPublishedMedia('promo-produk', 'pertama.png'));
-        foreach (['nonaktif.png', 'lewat.png', 'nanti.png'] as $key) {
+        foreach (['nonaktif.png', 'lewat.png', 'nanti.png', 'mati.png'] as $key) {
             $this->assertFalse($public->hasPublishedMedia('promo-produk', $key));
         }
-        $section = explode('id="produk-promo"', $this->get('promo')->getBody(), 2)[1];
-        foreach (['Kedua &lt;b&gt;', 'Rp20.000</del>', 'Rp14.900</strong>', 'Hemat 25%', 'data-filter="uji-makanan"', 'data-filter="uji-minuman"', 'data-category="uji-minuman"'] as $text) {
+        $section = explode('id="barang-promo"', $this->get('promo/induk')->getBody(), 2)[1];
+        foreach (['Kedua &lt;b&gt;', 'Rp20.000</del>', 'Rp14.900</strong>', 'Hemat 25%', 'data-filter="uji-makanan"', 'data-category="uji-minuman"'] as $text) {
             $this->assertStringContainsString($text, $section);
         }
         $this->assertStringNotContainsString('data-filter="uji-kosong"', $section);
+        $this->assertStringNotContainsString('id="barang-promo"', $this->get('promo/kosong')->getBody());
+        // The promo list shows the number of products and finds the promo through their categories.
+        $list = $this->get('promo')->getBody();
+        $this->assertSame(1, substr_count($list, '</i> 2 barang promo'));
+        $this->assertStringContainsString('active-promo-card" data-category="uji-makanan uji-minuman"', $list);
+        $this->assertStringNotContainsString('Pertama', $list);
+    }
+
+    public function testPromoWithProductsCannotBeDeleted(): void
+    {
+        $service = new AdminContent($this->db);
+        [$data] = $service->validate('produk-promo', $this->fields(), null);
+        $service->save('produk-promo', $data, null, 1, $this->admins['super_admin']);
+        $this->send('super_admin', 'admin/promo/hapus/' . $this->promo, ['record_version' => '1'])->assertStatus(303);
+        $this->assertStringContainsString('masih berisi 1 produk promo', $_SESSION['admin_error']);
+        $this->assertSame(1, $this->db->table('promos')->where('id', $this->promo)->countAllResults());
+        $service->delete('produk-promo', (int) $this->product()['id'], 1, $this->admins['super_admin']);
+        $service->delete('promo', (int) $this->promo, 1, $this->admins['super_admin']);
+        $this->assertSame(0, $this->db->table('promos')->countAllResults());
     }
 
     public function testPromoCategoryIsOptionalAndDrivesTheFilter(): void

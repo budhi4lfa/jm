@@ -63,6 +63,7 @@ class Content extends Manage
 
         return $this->render('Admin/content_list', $result + compact('resource', 'definition', 'search', 'active') + [
             'pageTitle' => 'Kelola ' . $definition['label'], 'query' => $this->query($filters),
+            'promoTitles' => $resource === 'produk-promo' ? array_column(db_connect()->table('promos')->select('id, title')->get()->getResultArray(), 'title', 'id') : [],
             'shownSlides' => $resource === 'banner-promo' ? array_column(model(PublicContentModel::class)->promoSlides(), 'id') : [],
             'servicesHero' => $resource === 'layanan' ? db_connect()->table('homepage_contents')->where('section_key', 'services_hero')->where('item_key', 'main')->get()->getRowArray() : null,
         ]);
@@ -132,6 +133,9 @@ class Content extends Manage
         if (! isset($row['id'])) {
             // New content appears on the website once saved, unless the admin unticks these.
             $row += array_intersect_key(['is_active' => 1, 'is_featured' => 1], $definition['fields']);
+            if ($resource === 'produk-promo') {
+                $row['promo_id'] = (int) $this->text($this->request->getGet('promo'));
+            }
         }
         foreach (['starts_at', 'ends_at'] as $key) {
             if (isset($row[$key])) {
@@ -303,7 +307,7 @@ class Content extends Manage
         return $this->render('Admin/content_form', compact('resource', 'definition', 'row', 'errors', 'heroEditor') + [
             'pageTitle' => $heroEditor ? 'CMS · Kelola Homepage' : (isset($row['id']) ? 'Edit ' : 'Tambah ') . $definition['label'],
             'categories' => db_connect()->table('product_categories')->select('id, name, is_active')->orderBy('name')->get()->getResultArray(),
-            'carouselPromoOptions' => $resource === 'banner-promo' ? db_connect()->table('promos')->select('id, title, is_active')->orderBy('title')->get()->getResultArray() : [],
+            'carouselPromoOptions' => in_array($resource, ['banner-promo', 'produk-promo'], true) ? db_connect()->table('promos')->select('id, title, is_active')->orderBy('title')->get()->getResultArray() : [],
         ], $status);
     }
 }

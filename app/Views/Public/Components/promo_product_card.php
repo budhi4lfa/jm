@@ -1,6 +1,5 @@
 <?php
 $photo = jm_media_url('promo-produk', $product['image_key']);
-$remaining = jm_promo_remaining($product['ends_at']);
 $saving = jm_saving_percent((int) $product['normal_price'], (int) $product['promo_price']);
 ?>
 <article class="promo-product" data-category="<?= esc($product['category_slug'], 'attr') ?>">
@@ -17,6 +16,5 @@ $saving = jm_saving_percent((int) $product['normal_price'], (int) $product['prom
             <del><span class="visually-hidden">Harga normal </span><?= esc(jm_rupiah((int) $product['normal_price'])) ?></del>
             <strong><span class="visually-hidden">Harga promo </span><?= esc(jm_rupiah((int) $product['promo_price'])) ?></strong>
         </div>
-        <p class="promo-product-remaining" data-urgent="<?= $remaining['urgent'] ? '1' : '0' ?>"><i class="bi bi-clock" aria-hidden="true"></i> <?= esc($remaining['label']) ?></p>
     </div>
 </article>

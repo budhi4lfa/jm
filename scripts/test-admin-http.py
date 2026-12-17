@@ -588,20 +588,28 @@ def carousel_journey():
 
 def promo_products_journey():
     path = 'admin/promo/produk'
-    now = datetime.now(timezone(timedelta(hours=7)))
     category = database_row("SELECT id FROM db_product_categories WHERE slug='makanan'")['id']
-    fields = {'name': 'Produk Promo Uji', 'category_id': str(category), 'unit': '1 liter', 'normal_price': '20.000', 'promo_price': '15.000',
-              'starts_at': (now - timedelta(days=1)).strftime('%Y-%m-%dT%H:%M'), 'ends_at': (now + timedelta(days=2)).strftime('%Y-%m-%dT%H:%M'),
+    promo = database_row("SELECT id FROM db_promos WHERE slug='promo-terbaru-uji-0'")['id']
+    detail = 'promo/promo-terbaru-uji-0'
+    fields = {'promo_id': str(promo), 'name': 'Produk Promo Uji', 'category_id': str(category), 'unit': '1 liter', 'normal_price': '20.000', 'promo_price': '15.000',
               'display_order': '1', 'is_active': '1', 'record_version': '1'}
-    assert b'id="produk-promo"' not in request('promo', opener=anonymous)[1]
+    assert b'id="barang-promo"' not in request(detail, opener=anonymous)[1]
     assert post(path + '/tambah', fields)[0] == 403
     assert post(path + '/tambah', form(path + '/tambah') | fields | {'promo_price': '25.000'})[0] == 422
     assert post(path + '/tambah', form(path + '/tambah') | fields, {'image_key': ('foto.png', 'image/png', b'<?php echo 1;')})[0] == 422
     assert post(path + '/tambah', form(path + '/tambah') | fields, {'image_key': ('foto.png', 'image/png', hd_png(1200, 1200))})[0] == 200
     row = database_row('SELECT * FROM db_promo_products ORDER BY id DESC LIMIT 1')
-    page = html.unescape(request('promo', opener=anonymous)[1].decode()).split('id="produk-promo"', 1)[1]
-    assert 'Hemat 25%' in page and 'Rp15.000' in page and 'Berakhir 2 hari lagi' in page
+    page = html.unescape(request(detail, opener=anonymous)[1].decode()).split('id="barang-promo"', 1)[1]
+    assert 'Hemat 25%' in page and 'Rp15.000' in page and 'Produk Promo Uji' in page
+    assert b'1 barang promo' in request('promo', opener=anonymous)[1]
     media = f"media/promo-produk/{row['image_key']}"
+    # A second category adds the filter buttons to the detail page.
+    drink = database_row("SELECT id FROM db_product_categories WHERE slug='minuman'")['id']
+    assert post(path + '/tambah', form(path + '/tambah') | fields | {'name': 'Minuman Promo Uji', 'category_id': str(drink)})[0] == 200
+    status, body, _, _ = request(detail, opener=anonymous)
+    assert status == 200 and b'data-filter="minuman"' in body and b'data-filter="makanan"' in body
+    second = database_row('SELECT id FROM db_promo_products ORDER BY id DESC LIMIT 1')['id']
+    assert post(path + f'/hapus/{second}', form(path + f'/hapus/{second}') | {'record_version': '1'})[0] == 200
     assert request(media, opener=anonymous)[0] == 200
     edit_path = path + f"/edit/{row['id']}"
     assert post(edit_path, form(edit_path) | {k: v for k, v in fields.items() if k != 'is_active'})[0] == 200
@@ -615,7 +623,7 @@ def promo_products_journey():
     remove_path = path + f"/hapus/{row['id']}"
     assert post(remove_path, form(remove_path) | {'record_version': '2'})[0] == 200
     assert database_row('SELECT COUNT(*) n FROM db_promo_products')['n'] == 0
-    print('PASS: promo products: prices, photo upload/privacy, publication, stale forms, roles and CSRF.', flush=True)
+    print('PASS: promo products: prices, photo upload/privacy, publication on the promo detail, stale forms, roles and CSRF.', flush=True)
 
 def oversized_request():
     # A second disposable server uses a 1 MiB PHP limit so a real parser-limit

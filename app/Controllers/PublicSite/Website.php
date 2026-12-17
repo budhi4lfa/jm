@@ -22,7 +22,7 @@ class Website extends BaseController
         return $this->renderPage('promos', 'Promo', [
             'hero' => $content->section('promo_hero')[0] ?? [],
             'slides' => $content->promoSlides(), 'carouselSettings' => $content->carouselSettings(),
-            'promos' => $content->promos(), 'promoProducts' => $content->promoProducts(), 'categories' => $content->categories(),
+            'promos' => $content->promos(), 'productSummary' => $content->promoProductSummary(), 'categories' => $content->categories(),
         ]);
     }
 
@@ -35,7 +35,8 @@ class Website extends BaseController
         }
 
         return $this->renderPage('promo', $promo['title'], [
-            'promo' => $promo, 'metaDescription' => $promo['description'], 'metaImage' => jm_media_url('promo', $promo['banner_key']),
+            'promo' => $promo, 'products' => model(PublicContentModel::class)->promoProducts((int) $promo['id']), 'categories' => model(PublicContentModel::class)->categories(),
+            'metaDescription' => $promo['description'], 'metaImage' => jm_media_url('promo', $promo['banner_key']),
         ], 'promos');
     }
 

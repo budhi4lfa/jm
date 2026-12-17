@@ -104,16 +104,15 @@ class AdminContent extends BaseConfig
             'is_active' => ['Aktif selama periode promo', 'checkbox', 'required|in_list[0,1]'],
         ]],
         'produk-promo' => ['table' => 'promo_products', 'label' => 'Produk Promo', 'name' => 'name', 'fields' => [
+            'promo_id' => ['Bagian dari promo', 'promo', 'required|is_natural_no_zero'],
             'name' => ['Nama produk', 'text', 'required|max_length[180]'],
             'category_id' => ['Kategori', 'category', 'required|is_natural_no_zero'],
             'unit' => ['Ukuran atau kemasan (opsional)', 'text', 'permit_empty|max_length[60]'],
             'image_key' => ['Foto produk', 'image', ''],
             'normal_price' => ['Harga normal (Rp)', 'price', 'required'],
             'promo_price' => ['Harga promo (Rp)', 'price', 'required'],
-            'starts_at' => ['Tanggal dan jam mulai harga promo (WIB)', 'datetime-local', 'required|valid_date[Y-m-d\TH:i]'],
-            'ends_at' => ['Tanggal dan jam berakhir harga promo (WIB)', 'datetime-local', 'required|valid_date[Y-m-d\TH:i]'],
             'display_order' => ['Urutan tampilan', 'number', 'required|integer|greater_than_equal_to[0]|less_than_equal_to[99999]'],
-            'is_active' => ['Aktif selama periode promo', 'checkbox', 'required|in_list[0,1]'],
+            'is_active' => ['Tampilkan produk selama promonya aktif', 'checkbox', 'required|in_list[0,1]'],
         ]],
         'layanan' => ['table' => 'services', 'label' => 'Layanan', 'name' => 'title', 'fields' => [
             'title' => ['Nama layanan', 'text', 'required|max_length[180]'],
