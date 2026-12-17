@@ -65,9 +65,19 @@ $productBackgroundImage = $productsBackground['preview_image_url'] ?? $productBa
     <div class="jm-container">
         <p class="section-eyebrow">Produk</p>
         <h2 id="products-heading" class="section-title"><?= esc($selectedCategory['name'] ?? 'Produk Terbaru') ?></h2>
-        <?php if ($products === []): ?>
+        <?php $promoProducts ??= []; ?>
+        <?php if ($promoProducts !== []): ?>
+            <h3 class="products-subheading">Sedang Promo</h3>
+            <div class="promo-product-grid">
+                <?php foreach ($promoProducts as $product): ?>
+                    <?php require APPPATH . 'Views/Public/Components/promo_product_card.php'; ?>
+                <?php endforeach ?>
+            </div>
+            <?php if ($products !== []): ?><h3 class="products-subheading">Produk Lainnya</h3><?php endif ?>
+        <?php endif ?>
+        <?php if ($products === [] && $promoProducts === []): ?>
             <p class="empty-state"><?= $selectedCategory === null ? 'Produk pilihan belum tersedia.' : 'Belum ada produk aktif dalam kategori ini.' ?></p>
-        <?php else: ?>
+        <?php elseif ($products !== []): ?>
             <div class="jm-grid product-grid" data-product-count="<?= count($products) === 1 ? 'one' : (count($products) === 2 ? 'two' : 'many') ?>">
                 <?php foreach ($products as $product): ?>
                     <?php require APPPATH . 'Views/Public/Components/product_card.php'; ?>

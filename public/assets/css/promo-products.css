@@ -24,6 +24,12 @@
 .promo-product-prices { display: flex; flex-direction: column; margin-top: auto; padding-top: .9rem; }
 .promo-product-prices del { color: #56606c; font-size: .9rem; }
 .promo-product-prices strong { color: #b91830; font-size: 1.5rem; font-weight: 800; line-height: 1.25; letter-spacing: -.02em; }
+/* Promo goods inside a category on Beranda: each card leads to its promo. */
+.promo-product-link { display: inline-flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 44px; margin-top: .6rem; border-top: 1px solid #f1ecee; padding-top: .35rem; color: #971128; font-size: .85rem; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+.promo-product-link:hover { text-decoration: underline; text-underline-offset: .2em; }
+.promo-product-link:focus-visible { outline: 3px solid #b91830; outline-offset: 2px; border-radius: 4px; }
+.products-subheading { margin: 0 0 1.1rem; color: var(--products-ink, #1d232c); font-size: 1.3rem; font-weight: 700; }
+.promo-product-grid + .products-subheading { margin-top: 2.5rem; }
 @media (hover: hover) { .promo-product:hover { border-color: #b91830; box-shadow: 0 10px 28px rgb(29 35 44 / 9%); } }
 @media (max-width: 1050px) { .promo-product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 780px) {

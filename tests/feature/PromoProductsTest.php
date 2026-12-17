@@ -138,6 +138,34 @@ final class PromoProductsTest extends CIUnitTestCase
         $this->assertStringNotContainsString('Pertama', $list);
     }
 
+    public function testCategoryOnHomeShowsItsRunningPromoProducts(): void
+    {
+        $service = new AdminContent($this->db);
+        $ended = $this->promo('lewat', '2020-01-01 00:00:00', '2020-02-01 00:00:00');
+        foreach ([['name' => 'Keripik <b>'], ['name' => 'Barang Lewat', 'promo_id' => $ended], ['name' => 'Barang Nonaktif', 'is_active' => '0'], ['name' => 'Jus Uji', 'category_id' => $this->categories['uji-minuman']]] as $row) {
+            [$data] = $service->validate('produk-promo', $this->fields($row), null);
+            $service->save('produk-promo', $data + ['image_key' => 'uji.png'], null, 1, $this->admins['content_editor']);
+        }
+        $home = fn (string $query): string => explode('id="promo-terbaru"', explode('id="produk"', $this->withSession([])->get($query)->getBody(), 2)[1], 2)[0];
+        $food = $home('/?kategori=uji-makanan');
+        foreach (['Sedang Promo', 'Keripik &lt;b&gt;', 'Rp20.000</del>', 'Rp14.900</strong>', 'promo/induk"'] as $text) {
+            $this->assertStringContainsString($text, $food);
+        }
+        foreach (['Barang Lewat', 'Barang Nonaktif', 'Jus Uji', 'Belum ada produk aktif', 'Produk Lainnya'] as $text) {
+            $this->assertStringNotContainsString($text, $food);
+        }
+        $this->assertStringContainsString('Jus Uji', $home('/?kategori=uji-minuman'));
+        $this->assertStringContainsString('Belum ada produk aktif', $home('/?kategori=uji-kosong'));
+        $this->assertStringNotContainsString('Sedang Promo', $home('/'));
+        $this->assertStringNotContainsString('promo-product-link', $this->get('promo/induk')->getBody());
+
+        // Regular products of the category stay, below the promo products.
+        $now = gmdate('Y-m-d H:i:s');
+        $this->db->table('products')->insert(['name' => 'Produk Biasa', 'slug' => 'produk-biasa', 'category_id' => $this->categories['uji-makanan'], 'is_active' => 1, 'created_at' => $now, 'updated_at' => $now]);
+        $food = $home('/?kategori=uji-makanan');
+        $this->assertTrue(strpos($food, 'Keripik') < strpos($food, 'Produk Lainnya') && strpos($food, 'Produk Lainnya') < strpos($food, 'Produk Biasa'));
+    }
+
     public function testPromoWithProductsCannotBeDeleted(): void
     {
         $service = new AdminContent($this->db);

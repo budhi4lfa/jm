@@ -16,5 +16,6 @@ $saving = jm_saving_percent((int) $product['normal_price'], (int) $product['prom
             <del><span class="visually-hidden">Harga normal </span><?= esc(jm_rupiah((int) $product['normal_price'])) ?></del>
             <strong><span class="visually-hidden">Harga promo </span><?= esc(jm_rupiah((int) $product['promo_price'])) ?></strong>
         </div>
+        <?php if (isset($product['promo_slug'])): ?><a class="promo-product-link" href="<?= esc(url_to('public.promo', $product['promo_slug']), 'attr') ?>"><span><span class="visually-hidden">Lihat promo </span><?= esc($product['promo_title']) ?></span> <i class="bi bi-arrow-right" aria-hidden="true"></i></a><?php endif ?>
     </div>
 </article>

@@ -30,6 +30,7 @@ class PublicContentModel extends Model
             'categories' => $categories,
             'selectedCategory' => $selectedCategory,
             'products' => $this->products(isset($selectedCategory['id']) ? (int) $selectedCategory['id'] : null),
+            'promoProducts' => isset($selectedCategory['id']) ? $this->promoProductsInCategory((int) $selectedCategory['id']) : [],
             'productsBackground' => $this->db->table('homepage_product_backgrounds')->where('id', 1)->get()->getRowArray() ?? [],
             'promos' => $this->promos(4),
             'profile' => $this->profile(),
@@ -95,6 +96,14 @@ class PublicContentModel extends Model
     {
         return $this->promoProductQuery()->select('p.*, c.name AS category_name, c.slug AS category_slug')->where('p.promo_id', $promoId)
             ->orderBy('p.display_order')->orderBy('p.id')->get()->getResultArray();
+    }
+
+    /** Products of every running promo in one category, soonest ending first. */
+    public function promoProductsInCategory(int $categoryId): array
+    {
+        return $this->promoProductQuery()->select('p.*, c.name AS category_name, c.slug AS category_slug, o.title AS promo_title, o.slug AS promo_slug')
+            ->where('p.category_id', $categoryId)
+            ->orderBy('o.ends_at')->orderBy('o.id')->orderBy('p.display_order')->orderBy('p.id')->get()->getResultArray();
     }
 
     /** @return array<int, array{count: int, categories: list<string>}> Published products per promo. */
