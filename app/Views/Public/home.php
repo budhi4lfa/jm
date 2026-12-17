@@ -85,13 +85,6 @@ $productBackgroundImage = $productsBackground['preview_image_url'] ?? $productBa
     </div>
 </section>
 
-<?php if (isset($promos[2])): $offer = $promos[2]; $banner = jm_media_url('promo', $offer['banner_key']); ?>
-<section class="blend-hero blend-promo home-discount" aria-label="Promo tambahan">
-    <div class="hero-copy"><h2 class="section-title"><?= esc($offer['title']) ?></h2><p class="hero-lead clamp-copy"><?= esc($offer['description']) ?></p><a class="btn jm-btn jm-btn-secondary" href="<?= esc(url_to('public.promo', $offer['slug']), 'attr') ?>">Lihat Promo</a></div>
-    <?php if ($banner !== null): ?><figure class="blend-media"><img src="<?= esc($banner, 'attr') ?>" alt="" loading="lazy"></figure><?php endif ?>
-</section>
-<?php endif ?>
-
 <?= $this->include('Public/Components/strengths') ?>
 <section class="jm-section" id="promo-terbaru" aria-labelledby="latest-promo-heading">
     <div class="jm-container">
