@@ -21,7 +21,7 @@
 .vendor-step-number { display: inline-grid; flex: 0 0 1.6rem; width: 1.6rem; height: 1.6rem; place-items: center; border-radius: 50%; background: var(--jm-soft); color: var(--jm-ink); font-size: .78rem; }
 .vendor-stepper li[aria-current] { color: var(--jm-red-dark); background: var(--jm-tint); }
 .vendor-stepper li[aria-current] .vendor-step-number { background: var(--jm-red); color: #fff; }
-.vendor-stepper .is-complete .vendor-step-number { background: #e7f5ed; color: #205e41; }
+.vendor-stepper .is-complete .vendor-step-number { background: var(--jm-tint); color: var(--jm-red-dark); }
 
 .vendor-group { min-width: 0; margin: 0; padding: 0; border: 0; }
 .vendor-group + .vendor-group { margin-top: 1.35rem; padding-top: 1.25rem; border-top: 1px solid var(--jm-border); }
@@ -72,10 +72,10 @@
 .vendor-consent input { flex: 0 0 auto; margin-top: .32rem; accent-color: var(--jm-red); }
 
 .vendor-success { max-width: 43rem; overflow: hidden; margin-inline: auto; padding: 0; text-align: center; background: #fff; }
-.vendor-success-banner { display: grid; min-height: 7rem; place-items: center; background: #24854e; }
+.vendor-success-banner { display: grid; min-height: 7rem; place-items: center; background: var(--jm-red); }
 .vendor-success-content { padding: clamp(1rem, 3vw, 1.75rem); }
-.vendor-success h1 { color: #205e41; }
-.vendor-success-icon { display: grid; width: 3.5rem; height: 3.5rem; place-items: center; border-radius: 50%; color: #205e41; background: #fff; font-size: 1.6rem; font-weight: 720; }
+.vendor-success h1 { color: var(--jm-ink); }
+.vendor-success-icon { display: grid; width: 3.5rem; height: 3.5rem; place-items: center; border-radius: 50%; color: var(--jm-red-dark); background: #fff; font-size: 1.6rem; font-weight: 720; }
 .vendor-success h1 + p { margin: .55rem 0 1rem; color: var(--jm-muted); }
 .vendor-receipt { display: grid; gap: .75rem; margin: 0 0 .65rem; padding: .9rem; border: 1px solid var(--jm-border); border-radius: 11px; background: #fff; }
 .vendor-receipt dd { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .12rem .6rem; margin: .15rem 0 0; }
