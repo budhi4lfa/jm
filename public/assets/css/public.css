@@ -243,7 +243,6 @@ section[id] { scroll-margin-top: 6rem; }
 .public-site .category-section { padding-top: 1.3rem; padding-bottom: 2rem; }
 .section-eyebrow { color: var(--jm-muted); font-size: .75rem; letter-spacing: .09em; text-transform: uppercase; font-weight: 700; margin-bottom: .35rem; }
 .home-offers { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 1.25rem 2.75rem; }
-.home-offers > :only-child { grid-column: 1 / -1; }
 .home-offer { padding: clamp(1rem, 3vw, 2rem); border-radius: .85rem; background: #f0f1f3; overflow-wrap: anywhere; }
 .home-offer h2 { font-size: clamp(1.05rem, 2vw, 1.7rem); margin-bottom: .6rem; }
 .home-offer .offer-period { color: var(--jm-muted); font-size: .8rem; margin-bottom: .45rem; }
