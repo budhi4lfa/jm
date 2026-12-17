@@ -131,6 +131,17 @@ final class BulkContentDeleteTest extends CIUnitTestCase
         (new \App\Services\AdminActivityLog($this->db))->delete([$third], $this->roles['content_editor']);
     }
 
+    public function testAccountFormsOpenInAFreshRequest(): void
+    {
+        foreach (['admin/admin-users/edit/' . $this->roles['reviewer'], 'admin/admin-users/tambah'] as $path) {
+            // Data saved by an earlier page in the same process would hide missing view variables.
+            \Config\Services::resetSingle('renderer');
+            $page = $this->auth('super_admin')->get($path);
+            $page->assertStatus(200);
+            $this->assertStringContainsString('Simpan akun', $page->getBody());
+        }
+    }
+
     public function testAccountAndActivityFilters(): void
     {
         $this->db->table('admins')->where('id', $this->roles['reviewer'])->update(['is_active' => 0]);
