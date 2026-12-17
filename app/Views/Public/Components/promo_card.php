@@ -2,7 +2,7 @@
 $banner = jm_media_url('promo', $promo['banner_key']);
 $remaining = jm_promo_remaining($promo['ends_at']);
 ?>
-<article class="surface-card promo-card active-promo-card">
+<article class="surface-card promo-card active-promo-card" data-category="<?= esc($categorySlugs[$promo['category_id'] ?? 0] ?? '', 'attr') ?>">
     <a class="card-visual promo-visual active-promo-visual" href="<?= esc(url_to('public.promo', $promo['slug']), 'attr') ?>" aria-label="Lihat promo <?= esc($promo['title'] . ', ' . $remaining['label'], 'attr') ?>" data-has-image="<?= $banner !== null ? '1' : '0' ?>">
         <span class="active-promo-fallback" aria-hidden="true"><i class="bi bi-tags"></i><span>Jember Mart</span></span>
         <?php if ($banner !== null): ?>

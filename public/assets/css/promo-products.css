@@ -1,0 +1,41 @@
+/* Category buttons shared by Promo Aktif and Produk Promo. */
+.promo-filter { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 1.75rem; }
+.promo-filter button { min-height: 44px; padding: .5rem 1.15rem; border: 1px solid #cbd1d8; border-radius: 999px; background: #fff; color: #1d232c; font: 650 .9rem/1.25 var(--jm-font); cursor: pointer; transition: background-color .16s, border-color .16s, color .16s; }
+.promo-filter button:hover { border-color: #b91830; color: #971128; }
+.promo-filter button[aria-pressed="true"] { background: #b91830; border-color: #b91830; color: #fff; }
+.promo-filter button:focus-visible { outline: 3px solid #b91830; outline-offset: 3px; }
+.promo-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1.5rem; }
+.promo-jump { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; color: #971128; font-weight: 700; text-decoration: none; }
+.promo-jump:hover { text-decoration: underline; text-underline-offset: .2em; }
+
+.promo-products { scroll-margin-top: 5rem; background: #faf5f6; border-top: 1px solid #f1e3e6; }
+.promo-products .section-title { margin-bottom: .65rem; }
+.promo-products-intro { max-width: 65ch; margin: 0 0 2rem; color: #475467; line-height: 1.75; }
+.promo-product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+.promo-product { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid #e9dfe1; border-radius: 16px; background: #fff; transition: border-color 220ms ease, box-shadow 220ms ease; }
+.promo-product-visual { position: relative; display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; background: #fff; border-bottom: 1px solid #f1ecee; }
+.promo-product-visual img { position: absolute; inset: 0; width: 100%; height: 100%; padding: .85rem; object-fit: contain; }
+.promo-product-fallback { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 22px; background: #fbeef1; color: #b91830; font-size: 2rem; }
+.promo-product-visual[data-has-image="1"] .promo-product-fallback { display: none; }
+.promo-product-saving { position: absolute; top: 0; left: 0; padding: .45rem .8rem; border-radius: 0 0 14px; background: #b91830; color: #fff; font-size: .9rem; font-weight: 750; line-height: 1.25; }
+.promo-product-copy { display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 1.1rem 1.2rem 1.2rem; }
+.promo-product-category { color: #971128; font-size: .78rem; font-weight: 650; overflow-wrap: anywhere; }
+.promo-product h3 { margin: .3rem 0 .2rem; color: #1d232c; font-size: 1.08rem; font-weight: 700; line-height: 1.35; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.promo-product-unit { color: #56606c; font-size: .85rem; overflow-wrap: anywhere; }
+.promo-product-prices { display: flex; flex-direction: column; margin-top: auto; padding-top: .9rem; }
+.promo-product-prices del { color: #56606c; font-size: .9rem; }
+.promo-product-prices strong { color: #b91830; font-size: 1.5rem; font-weight: 800; line-height: 1.25; letter-spacing: -.02em; }
+.promo-product-remaining { display: flex; align-items: baseline; gap: .4rem; margin-top: .65rem; color: #56606c; font-size: .82rem; }
+.promo-product-remaining[data-urgent="1"] { color: #971128; font-weight: 650; }
+@media (hover: hover) { .promo-product:hover { border-color: #b91830; box-shadow: 0 10px 28px rgb(29 35 44 / 9%); } }
+@media (max-width: 1050px) { .promo-product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 780px) {
+    .promo-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+    .promo-product-copy { padding: .85rem .9rem 1rem; }
+    .promo-product h3 { font-size: 1rem; }
+    .promo-product-prices strong { font-size: 1.2rem; }
+    .promo-product-saving { padding: .35rem .65rem; font-size: .8rem; }
+    .promo-product-remaining { font-size: .78rem; }
+}
+@media (max-width: 320px) { .promo-product-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .promo-filter button, .promo-product { transition: none; } }

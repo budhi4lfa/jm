@@ -128,6 +128,17 @@ function jm_promo_remaining(string $endsAt, ?DateTimeImmutable $now = null): arr
     ];
 }
 
+function jm_rupiah(int $amount): string
+{
+    return 'Rp' . number_format($amount, 0, ',', '.');
+}
+
+/** Rounded down, so the website never promises more than the real saving. */
+function jm_saving_percent(int $normal, int $promo): int
+{
+    return $normal > 0 && $promo < $normal ? intdiv(($normal - $promo) * 100, $normal) : 0;
+}
+
 function jm_promo_card_background(array $promo): array
 {
     $result = ['mode' => 'auto', 'color' => null, 'image' => null, 'ink' => '#ffffff'];

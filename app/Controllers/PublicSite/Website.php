@@ -22,7 +22,7 @@ class Website extends BaseController
         return $this->renderPage('promos', 'Promo', [
             'hero' => $content->section('promo_hero')[0] ?? [],
             'slides' => $content->promoSlides(), 'carouselSettings' => $content->carouselSettings(),
-            'promos' => $content->promos(),
+            'promos' => $content->promos(), 'promoProducts' => $content->promoProducts(), 'categories' => $content->categories(),
         ]);
     }
 

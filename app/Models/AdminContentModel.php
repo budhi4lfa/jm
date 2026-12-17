@@ -56,7 +56,7 @@ class AdminContentModel extends Model
         $total = $query->countAllResults(false);
         $page = min(max(1, $page), max(1, (int) ceil($total / 15)));
 
-        if (in_array($resource, ['cabang', 'banner-promo'], true)) {
+        if (in_array($resource, ['cabang', 'banner-promo', 'produk-promo'], true)) {
             $query->orderBy('display_order')->orderBy('id');
         } else {
             $query->orderBy('id', 'DESC');

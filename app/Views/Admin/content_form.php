@@ -26,7 +26,7 @@ if ($heroEditor) {
 </header>
 <?php if ($homepageEditor): ?><?= $this->include('Admin/Components/homepage_tabs') ?><?php endif ?>
 <?php if (in_array($resource, ['tentang', 'cabang'], true)): ?><?= $this->include('Admin/Components/about_tabs') ?><?php endif ?>
-<?php if (in_array($resource, ['promo', 'banner-promo', 'pengaturan-carousel'], true)): ?><?= $this->include('Admin/Components/promo_tabs') ?><?php endif ?>
+<?php if (in_array($resource, ['promo', 'banner-promo', 'pengaturan-carousel', 'produk-promo'], true)): ?><?= $this->include('Admin/Components/promo_tabs') ?><?php endif ?>
 <?php if ($livePreviewEditor): ?><div class="homepage-editor"><?php elseif ($resource === 'promo'): ?><div class="promo-editor"><?php endif ?>
 <section class="admin-panel">
     <?php if ($heroEditor): ?><h2>Banner Utama Beranda</h2><?php endif ?>
@@ -64,9 +64,12 @@ if ($heroEditor) {
                         <small class="admin-muted" data-image-requirements>Minimal <?= $quality['width'] ?> × <?= $quality['height'] ?> piksel. <?= esc($quality['recommended']) ?>. Gambar asli disimpan tanpa mengecilkan resolusi.</small><p class="admin-muted" data-image-quality role="status"></p>
                     <?php elseif ($type === 'category' || $type === 'section'): ?>
                         <select class="form-select" id="<?= esc($key, 'attr') ?>" name="<?= esc($key, 'attr') ?>"<?= $required ?>>
-                            <option value="">Pilih <?= esc(strtolower($label)) ?></option>
+                            <option value=""><?= $required ? 'Pilih ' . esc(strtolower($label)) : 'Tanpa kategori khusus' ?></option>
                             <?php $options = $type === 'section' ? ['hero' => 'Banner utama beranda', 'vendor_cta' => 'Ajakan mendaftar sebagai vendor', 'strength' => 'Keunggulan perusahaan', 'promo_hero' => 'Banner halaman Promo', 'services_hero' => 'Banner halaman Layanan'] : array_column($categories, 'name', 'id'); foreach ($options as $option => $caption): ?><option value="<?= esc((string) $option, 'attr') ?>"<?= (string) $value === (string) $option ? ' selected' : '' ?>><?= esc($caption) ?></option><?php endforeach ?>
                         </select>
+                    <?php elseif ($type === 'price'): ?>
+                        <input class="form-control" type="text" inputmode="numeric" id="<?= esc($key, 'attr') ?>" name="<?= esc($key, 'attr') ?>" value="<?= esc((string) $value, 'attr') ?>" maxlength="15" placeholder="Contoh: 12.500" autocomplete="off" required>
+                        <?php if ($key === 'promo_price'): ?><small class="admin-muted" data-price-saving role="status">Harus lebih rendah dari harga normal. Persen hemat dihitung otomatis.</small><?php endif ?>
                     <?php elseif ($key === 'icon_name'): ?>
                         <?php $icons = ['' => 'Tanpa ikon khusus', 'bi-shop' => 'Toko', 'bi-box-seam' => 'Produk / paket', 'bi-truck' => 'Pengiriman', 'bi-basket' => 'Belanja', 'bi-people' => 'Kerja sama', 'bi-clipboard-check' => 'Pendaftaran', 'bi-headset' => 'Bantuan']; if ($value !== '' && ! isset($icons[$value])) { $icons[$value] = 'Ikon yang sudah digunakan'; } ?>
                         <select class="form-select" name="icon_name" id="icon_name"><?php foreach ($icons as $icon => $caption): ?><option value="<?= esc($icon, 'attr') ?>"<?= $value === $icon ? ' selected' : '' ?>><?= esc($caption) ?></option><?php endforeach ?></select>
@@ -78,6 +81,8 @@ if ($heroEditor) {
                     <?php if ($key === 'cta_url'): ?><small class="admin-muted">Halaman yang dibuka saat tombol diklik. Isi /promo untuk Promo atau /layanan#form-pengajuan untuk formulir vendor. Isi juga teks tombol di atas.</small><?php endif ?>
                     <?php if ($key === 'display_order'): ?><small class="admin-muted">Angka lebih kecil tampil lebih dulu. Contoh: 1, 2, lalu 3.</small><?php endif ?>
                     <?php if ($resource === 'promo' && $key === 'description'): ?><small class="admin-muted">Jelaskan penawaran, produk, dan syarat promo. Contoh: Diskon 10% untuk produk pilihan selama persediaan masih ada.</small><?php endif ?>
+                    <?php if ($resource === 'promo' && $key === 'category_id'): ?><small class="admin-muted">Dipakai tombol filter di halaman Promo. Promo tanpa kategori khusus hanya muncul di pilihan Semua.</small><?php endif ?>
+                    <?php if ($key === 'unit'): ?><small class="admin-muted">Contoh penulisan: 1 liter, 500 gram, atau isi 5.</small><?php endif ?>
                     <?php if ($resource === 'tentang' && $key === 'address'): ?><small class="admin-muted">Alamat kontak utama untuk footer dan Detail Kontak. Lokasi serta peta setiap cabang dikelola di tab Lokasi Cabang.</small><?php endif ?>
                     <?php if ($resource === 'cabang' && $key === 'address'): ?><small class="admin-muted">Isi alamat lengkap cabang yang benar. Jika titik lokasi belum diisi, tombol Buka peta menggunakan alamat ini untuk mencari lokasi.</small><?php endif ?>
                     <?php if ($key === 'opening_hours'): ?><small class="admin-muted">Isi hanya jika sudah diketahui, misalnya Senin–Sabtu, 08.00–21.00 WITA. Cantumkan zona waktu cabang yang sesuai.</small><?php endif ?>
@@ -85,7 +90,7 @@ if ($heroEditor) {
                 <?php if (isset($errors[$key])): ?><p class="admin-error"><?= esc($errors[$key]) ?></p><?php endif ?>
             </div>
         <?php endforeach ?>
-        <?php if ($resource === 'promo'): ?><div class="admin-field admin-span admin-form-note"><strong>Jadwal penayangan promo</strong><p class="admin-muted">Waktu menggunakan WIB (waktu Jember). Promo hanya tampil jika diaktifkan dan sudah masuk jadwal.</p><p class="admin-muted" data-promo-schedule role="status">Pilih tanggal dan jam mulai serta berakhirnya promo.</p></div><?php endif ?>
+        <?php if (in_array($resource, ['promo', 'produk-promo'], true)): ?><div class="admin-field admin-span admin-form-note"><strong>Jadwal penayangan promo</strong><p class="admin-muted">Waktu menggunakan WIB (waktu Jember). Promo hanya tampil jika diaktifkan dan sudah masuk jadwal.</p><p class="admin-muted" data-promo-schedule role="status">Pilih tanggal dan jam mulai serta berakhirnya promo.</p></div><?php endif ?>
         </div>
         <div class="admin-actions"><button type="submit" class="btn jm-btn jm-btn-primary">Simpan perubahan</button><a class="btn jm-btn jm-btn-secondary" href="<?= esc(site_url($returnPath), 'attr') ?>">Batal</a></div>
     </form>

@@ -56,6 +56,7 @@ final class BulkContentDeleteTest extends CIUnitTestCase
         $lists = [
             'promo' => ['promos', 'admin/promo', fn ($n) => ['title' => $n, 'slug' => $slug($n), 'description' => 'Uji', 'banner_key' => str_repeat('a', 32) . '.png', 'starts_at' => '2026-12-01 00:00:00', 'ends_at' => '2026-12-31 00:00:00']],
             'banner' => ['promo_slides', 'admin/promo/banner-carousel', fn ($n) => ['title' => $n]],
+            'produk-promo' => ['promo_products', 'admin/promo/produk', fn ($n) => ['name' => $n, 'category_id' => $category, 'normal_price' => 2000, 'promo_price' => 1000, 'starts_at' => '2026-12-01 00:00:00', 'ends_at' => '2026-12-31 00:00:00']],
             'layanan' => ['services', 'admin/layanan', fn ($n) => ['title' => $n, 'slug' => $slug($n), 'description' => 'Uji']],
             'cabang' => ['company_branches', 'admin/tentang/cabang', fn ($n) => ['name' => $n, 'address' => 'Alamat uji']],
             'kategori' => ['product_categories', 'admin/homepage/kategori', fn ($n) => ['name' => $n, 'slug' => $slug($n)]],

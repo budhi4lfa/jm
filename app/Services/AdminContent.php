@@ -22,6 +22,7 @@ class AdminContent extends AdminWrite
             }
         }
         if ($resource === 'promo') {
+            $input['category_id'] ??= (string) ($old['category_id'] ?? '');
             $input['card_background_mode'] ??= $old['card_background_mode'] ?? 'auto';
             $color = $input['card_background_color'] ?? $old['card_background_color'] ?? '';
             // Discard arbitrary CSS; an empty or invalid color uses the default gradient.
@@ -123,11 +124,33 @@ class AdminContent extends AdminWrite
             ->where('item_key', $data['item_key'])->where('id !=', $old['id'] ?? 0)->countAllResults()) {
             $errors['item_key'] = 'Kombinasi bagian dan kunci item sudah digunakan.';
         }
+        foreach ($definition['fields'] as $key => [$label, $type]) {
+            if ($type === 'price' && ! isset($errors[$key])) {
+                // Indonesian notation is accepted: 12500, 12.500 or Rp 12.500.
+                $price = preg_replace('/\ARp\.?\s*/i', '', $data[$key]);
+                if (preg_match('/\A(?:[1-9][0-9]{0,8}|[1-9][0-9]{0,2}(?:\.[0-9]{3}){1,2})\z/', $price) === 1) {
+                    $data[$key] = str_replace('.', '', $price);
+                } else {
+                    $errors[$key] = $label . ' harus berupa angka rupiah lebih dari nol, contoh 12500 atau 12.500.';
+                }
+            }
+        }
+        if ($resource === 'produk-promo') {
+            $data['unit'] = $data['unit'] === '' ? null : $data['unit'];
+            if (! isset($errors['normal_price']) && ! isset($errors['promo_price']) && (int) $data['promo_price'] >= (int) $data['normal_price']) {
+                $errors['promo_price'] = 'Harga promo harus lebih rendah dari harga normal.';
+            }
+        }
+        if ($resource === 'promo' && $data['category_id'] === '') {
+            $data['category_id'] = null;
+        }
         if (isset($data['category_id']) && ! $this->db->table('product_categories')->where('id', $data['category_id'])->countAllResults()) {
             $errors['category_id'] = 'Pilih kategori yang tersedia.';
         }
         if ($resource === 'promo') {
             $data['card_background_color'] = $data['card_background_color'] === '' ? null : $data['card_background_color'];
+        }
+        if (in_array($resource, ['promo', 'produk-promo'], true)) {
             if (! isset($errors['starts_at']) && ! isset($errors['ends_at'])) {
                 $zone = new \DateTimeZone('Asia/Jakarta');
                 $start = new \DateTimeImmutable($data['starts_at'], $zone);
@@ -240,9 +263,9 @@ class AdminContent extends AdminWrite
         $this->transaction(function () use ($resource, $id, $version, $admin): void {
             $definition = AdminContentModel::definition($resource);
             if ($resource === 'kategori') {
-                foreach (['products', 'vendor_products'] as $table) {
+                foreach (['products' => 'produk', 'vendor_products' => 'produk', 'promo_products' => 'produk promo', 'promos' => 'promo'] as $table => $noun) {
                     if ($this->db->table($table)->where('category_id', $id)->countAllResults()) {
-                        throw new InvalidArgumentException('Kategori masih digunakan produk. Nonaktifkan kategori atau pindahkan produk terlebih dahulu.');
+                        throw new InvalidArgumentException('Kategori masih digunakan ' . $noun . '. Nonaktifkan kategori atau pindahkan ' . $noun . ' terlebih dahulu.');
                     }
                 }
             }

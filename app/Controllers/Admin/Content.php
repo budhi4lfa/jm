@@ -140,6 +140,12 @@ class Content extends Manage
             }
         }
 
+        foreach ($definition['fields'] as $key => [$label, $type]) {
+            if ($type === 'price' && isset($row[$key])) {
+                $row[$key] = number_format((int) $row[$key], 0, ',', '.');
+            }
+        }
+
         return $this->editView($resource, $definition, $row);
     }
 

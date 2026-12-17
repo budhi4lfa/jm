@@ -91,6 +91,12 @@ class PublicContentModel extends Model
         return $query->get()->getResultArray();
     }
 
+    public function promoProducts(): array
+    {
+        return $this->promoProductQuery()->select('p.*, c.name AS category_name, c.slug AS category_slug')
+            ->orderBy('p.display_order')->orderBy('p.id')->get()->getResultArray();
+    }
+
     public function promo(string $slug): ?array
     {
         return $this->promoQuery()->where('slug', $slug)->get()->getRowArray();
@@ -123,6 +129,7 @@ class PublicContentModel extends Model
             'produk' => $this->productQuery()->where('p.image_key', $key),
             'produk-latar' => $this->db->table('homepage_product_backgrounds')->where('id', 1)->where('background_mode', 'photo')->where('image_key', $key),
             'promo' => $this->promoQuery()->where('banner_key', $key),
+            'promo-produk' => $this->promoProductQuery()->where('p.image_key', $key),
             'promo-card' => $this->promoQuery()->where('card_background_mode', 'photo')->where('card_background_key', $key),
             'promo-slide' => $this->db->table('promo_slides')->where('is_active', 1)->where('image_key', $key),
             'promo-slide-bg' => $this->db->table('promo_slides')->where('is_active', 1)->where('background_mode', 'photo')->where('background_key', $key),
@@ -164,6 +171,18 @@ class PublicContentModel extends Model
             ->where('is_active', 1)
             ->where('starts_at <=', $now)
             ->where('ends_at >=', $now);
+    }
+
+    private function promoProductQuery(): BaseBuilder
+    {
+        $now = gmdate('Y-m-d H:i:s');
+
+        return $this->db->table('promo_products p')
+            ->join('product_categories c', 'c.id = p.category_id')
+            ->where('p.is_active', 1)
+            ->where('c.is_active', 1)
+            ->where('p.starts_at <=', $now)
+            ->where('p.ends_at >=', $now);
     }
 
     private function serviceQuery(): BaseBuilder
