@@ -10,7 +10,7 @@ if ($carouselSlides === []) {
 }
 $carouselPromos = array_column($promos ?? [], null, 'id');
 ?>
-<section class="jm-container promo-page-hero" aria-label="Banner Promo Jember Mart">
+<section class="promo-page-hero" aria-label="Banner Promo Jember Mart">
     <div class="promo-carousel" data-promo-carousel data-autoplay="<?= ! empty($carouselSettings['autoplay']) ? '1' : '0' ?>" data-interval="<?= min(15, max(3, (int) ($carouselSettings['interval_seconds'] ?? 5))) * 1000 ?>"<?= ! empty($textStill) ? ' data-text-still' : '' ?> role="region" aria-roledescription="carousel" aria-label="Pilihan promo">
         <div class="promo-carousel-track">
             <?php foreach ($carouselSlides as $index => $slide):

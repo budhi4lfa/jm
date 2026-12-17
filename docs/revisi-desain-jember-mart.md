@@ -443,3 +443,7 @@ Pola pilih banyak di Pesan Masuk juga berlaku untuk Pengajuan Vendor, Promo, Ban
 - **Konten** (izin `content`): dihapus permanen seperti hapus satuan.
 - **Aktivitas Admin** (izin `activity`, hanya Super Admin; filter kata kunci dan tanggal WIB): catatan dihapus permanen. Setiap penghapusan menambah satu catatan baru berisi pelaku dan jumlahnya.
 - **Akun Admin** (filter peran dan status) tidak memiliki hapus; akun cukup dinonaktifkan.
+
+## Carousel Promo selebar layar — 18 Desember 2026
+
+Carousel memenuhi lebar layar. Gambar utama mengisi sisinya (bagian bawah di ponsel) dengan `object-fit: cover` dan memudar ke gradasi slide di belakang teks, sehingga tepi gambar dapat terpotong.

@@ -70,7 +70,6 @@ section[id] { scroll-margin-top: 6rem; }
 .centered-hero { text-align: center; }
 .centered-hero h1 { font-size: clamp(2.2rem, 4.8vw, 3.9rem); }
 .centered-hero .hero-lead { margin: .85rem auto 0; }
-.promo-page-hero { padding-top: clamp(1.6rem, 4.2vw, 3.5rem); }
 
 .category-section { padding-top: 0; }
 .category-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; }
