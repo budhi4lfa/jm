@@ -69,7 +69,7 @@ class Login extends BaseController
     private function page(string $email = '', ?string $error = null, int $status = 200): ResponseInterface
     {
         return $this->privateResponse($this->response)->setStatusCode($status)
-            ->setBody(view('Admin/login', ['email' => $email, 'error' => $error], ['saveData' => false]));
+            ->setBody(view('Admin/login', ['email' => $email, 'error' => $error, 'formPage' => $error === null ? null : url_to('admin.login')], ['saveData' => false]));
     }
 
     private function goTo(string $route): ResponseInterface

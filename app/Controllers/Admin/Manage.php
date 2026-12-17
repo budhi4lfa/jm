@@ -21,6 +21,7 @@ abstract class Manage extends BaseController
         return $this->response->setStatusCode($status)->setBody(view($template, $data + [
             'admin' => $admin, 'canReview' => AdminModel::can($admin ?? [], 'vendor'),
             'canEditContent' => AdminModel::can($admin ?? [], 'content'),
+            'formPage' => $status >= 400 && $this->request->is('post') ? current_url() : null,
         ], ['saveData' => false]));
     }
 

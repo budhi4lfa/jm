@@ -6,6 +6,7 @@
     <ul class="admin-document-list">
         <?php foreach ($items as [$title, $detail]): ?><li><div><strong><?= esc($title) ?></strong><span><?= esc($detail) ?></span></div></li><?php endforeach ?>
     </ul>
+    <?= $this->include('Admin/Components/promo_slide_warning') ?>
     <form method="post" action="<?= esc($action, 'attr') ?>" class="admin-edit-form" data-admin-submit>
         <?= csrf_field() ?><input type="hidden" name="confirm" value="1">
         <?php foreach ($versions as $id => $version): ?><input type="hidden" name="<?= esc($field, 'attr') ?>[<?= (int) $id ?>]" value="<?= (int) $version ?>"><?php endforeach ?>

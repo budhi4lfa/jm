@@ -381,6 +381,7 @@ class Tracking extends BaseController
         return $response->setBody(view('Vendor/' . $page, $data + [
             'pageTitle' => $title,
             'activePage' => 'status',
+            'formPage' => $this->request->is('post') ? url_to($page === 'revision' ? 'vendor.revision' : 'vendor.status') : null,
             'profile' => model(PublicContentModel::class)->profile(),
             'portal' => $this->portal,
         ], ['saveData' => false]));

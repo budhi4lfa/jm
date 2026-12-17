@@ -62,7 +62,8 @@ class AdminVendorReview extends AdminWrite
             $this->db->table('application_status_histories')->insert([
                 'application_id' => $id, 'admin_id' => $admin, 'actor_type' => 'admin',
                 'previous_status' => $old['status'], 'new_status' => $status,
-                'public_note' => trim($publicNote) ?: null, 'internal_note' => trim($internalNote) ?: null,
+                'public_note' => trim($publicNote) === '' ? null : trim($publicNote),
+                'internal_note' => trim($internalNote) === '' ? null : trim($internalNote),
                 'revision_targets' => $status === Application::STATUS_REVISION ? json_encode($scope) : null,
                 'created_at' => $now, 'updated_at' => $now,
             ]);

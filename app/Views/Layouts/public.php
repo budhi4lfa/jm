@@ -45,7 +45,7 @@ $shareImage = $metaImage ?? jm_media_url('logo', $profile['logo_key'] ?? null) ?
         <script src="<?= esc(base_url('assets/js/vendor.js?v=' . filemtime(FCPATH . 'assets/js/vendor.js')), 'attr') ?>" defer></script>
     <?php endif ?>
 </head>
-<body class="public-site page-<?= esc($activePage, 'attr') ?>">
+<body class="public-site page-<?= esc($activePage, 'attr') ?>"<?= empty($formPage) ? '' : ' data-form-page="' . esc($formPage, 'attr') . '"' ?>>
     <a class="skip-link" href="#main-content">Ke konten utama</a>
     <?= $this->include('Public/Components/navbar') ?>
     <main id="main-content" tabindex="-1">

@@ -470,6 +470,7 @@ class Application extends BaseController
             'categories' => $step === 2 || $step === 4 ? model(PublicContentModel::class)->categories() : [],
             'formAction' => $step === 4 ? url_to('vendor.submit') : $this->stepUrl($step),
             'previousStepUrl' => $this->stepUrl(3),
+            'formPage' => $this->request->is('post') ? $this->stepUrl($step) : null,
         ];
 
         return $this->render('step', $titles[$step], $data, $status ?? ($errors === [] ? 200 : 422));

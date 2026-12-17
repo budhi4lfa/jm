@@ -91,8 +91,9 @@ class AdminVendorManagement extends AdminWrite
         $files = new VendorFiles(config(VendorPortal::class));
         $batch = bin2hex(random_bytes(16));
         $revisionCode = strtoupper(bin2hex(random_bytes(16)));
+        $saved = null;
         try {
-            return $this->transaction(function () use ($draft, $id, $version, $actor, $files, $batch, $revisionCode): array {
+            return $this->transaction(function () use ($draft, $id, $version, $actor, $files, $batch, $revisionCode, &$saved): array {
                 $now = gmdate('Y-m-d H:i:s');
                 $timestamps = ['created_at' => $now, 'updated_at' => $now];
                 $old = null;
@@ -162,9 +163,20 @@ class AdminVendorManagement extends AdminWrite
                 ] + $timestamps);
                 $this->audit($actor, $old === null ? 'create_vendor' : 'update_vendor', 'vendor_application', $id, 'Data pengajuan vendor ' . ($old === null ? 'ditambahkan.' : 'diperbarui; keputusan perlu ditinjau ulang.'));
 
-                return ['id' => $id, 'registration_number' => $old['registration_number'] ?? $registration, 'revision_code' => $old === null ? $revisionCode : null];
+                return $saved = ['id' => $id, 'registration_number' => $old['registration_number'] ?? $registration, 'revision_code' => $old === null ? $revisionCode : null];
             });
         } catch (\Throwable $error) {
+            // The connection can drop after the database has saved everything. Check before removing the
+            // files; when the check itself fails, keep them, because saved data may refer to them.
+            if ($this->committing) {
+                $stored = $this->db->table('vendor_documents')->select('id')->like('storage_key', $batch . '/', 'after')->limit(1)->get();
+                if ($stored === false) {
+                    throw $error;
+                }
+                if ($stored->getRowArray() !== null) {
+                    return $saved;
+                }
+            }
             $files->discardArchive($batch);
             throw $error;
         } finally {

@@ -10,7 +10,7 @@
 <div class="vendor-revision-callout vendor-revision-intro">
     <div>
         <h2 class="vendor-section-title">Perbaikan yang Diminta</h2>
-        <?php if (! empty($note)): ?><p class="preserve-lines"><?= esc($note) ?></p><?php endif ?>
+        <?php if (($note ?? '') !== ''): ?><p class="preserve-lines"><?= esc($note) ?></p><?php endif ?>
         <?php require APPPATH . 'Views/Vendor/Components/revision_targets.php'; ?>
     </div>
 </div>

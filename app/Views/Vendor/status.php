@@ -48,7 +48,7 @@ $labels = VendorApplicationModel::STATUS_LABELS;
             <div class="vendor-revision-callout">
                 <div>
                     <h3>Perbaikan yang Diminta</h3>
-                    <?php if (! empty($revision['public_note'])): ?><p class="preserve-lines"><?= esc($revision['public_note']) ?></p><?php endif ?>
+                    <?php if (($revision['public_note'] ?? '') !== ''): ?><p class="preserve-lines"><?= esc($revision['public_note']) ?></p><?php endif ?>
                     <?php if (VendorRevision::hasTargets($scope)): ?>
                         <?php require APPPATH . 'Views/Vendor/Components/revision_targets.php'; ?>
                     <?php else: ?>
@@ -67,7 +67,7 @@ $labels = VendorApplicationModel::STATUS_LABELS;
                     <li>
                         <span class="vendor-timeline-dot" aria-hidden="true"></span>
                         <div><strong><?= esc($labels[$event['new_status']] ?? 'Pembaruan status') ?></strong><span class="vendor-hint"><?= esc($formatDate($event['created_at'])) ?></span></div>
-                        <?php if (! empty($event['public_note']) && $event['id'] !== ($revision['id'] ?? null)): ?><p class="preserve-lines"><?= esc($event['public_note']) ?></p><?php endif ?>
+                        <?php if (($event['public_note'] ?? '') !== '' && $event['id'] !== ($revision['id'] ?? null)): ?><p class="preserve-lines"><?= esc($event['public_note']) ?></p><?php endif ?>
                     </li>
                 <?php endforeach ?>
             </ol>

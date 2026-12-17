@@ -96,6 +96,7 @@
 .admin-map-instructions li + li { margin-top: .4rem; }
 .admin-form-note { border-left: 3px solid var(--jm-red); padding: .65rem .85rem; background: var(--jm-soft); border-radius: 5px; }
 .admin-form-note p { margin: .35rem 0 0; }
+.admin-panel > .admin-form-note { margin: 1rem 0; }
 .admin-edit-form { display: grid; gap: 1.15rem; margin-top: 1rem; }
 .admin-check { display: flex !important; align-items: center; gap: .5rem; padding-block: .3rem; font-weight: 500 !important; }
 .admin-check input { width: 1.05rem; height: 1.05rem; accent-color: var(--jm-red); flex-shrink: 0; }

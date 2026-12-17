@@ -3,7 +3,7 @@
 <head>
     <?php $pageTitle = 'Masuk Admin'; require APPPATH . 'Views/Admin/Components/head.php'; ?>
 </head>
-<body>
+<body<?= empty($formPage) ? '' : ' data-form-page="' . esc($formPage, 'attr') . '"' ?>>
     <div class="admin-login-layout">
         <aside class="admin-login-brand">
             <a class="brand" href="<?= esc(url_to('public.home'), 'attr') ?>"><span class="brand-symbol" aria-hidden="true">JM</span> Jember Mart</a>

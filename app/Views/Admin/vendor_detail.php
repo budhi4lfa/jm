@@ -54,8 +54,8 @@ $companyFields = ['name' => 'Nama usaha', 'business_type' => 'Jenis usaha', 'leg
     </section>
     <section class="admin-panel"><h2>Riwayat Status</h2><ol class="admin-history">
         <?php foreach ($histories as $history): ?><li><span class="admin-badge admin-tone-<?= esc($history['new_status'], 'attr') ?>"><?= esc($labels[$history['new_status']] ?? $history['new_status']) ?></span><p class="admin-muted"><?= esc($history['admin_name'] ?? 'Vendor') ?> · <?= esc($formatDate($history['created_at'])) ?></p>
-            <?php if ($history['public_note']): ?><p class="preserve-lines"><?= esc($history['public_note']) ?></p><?php endif ?>
-            <?php if ($history['internal_note']): ?><p class="admin-internal preserve-lines"><strong>Internal:</strong> <?= esc($history['internal_note']) ?></p><?php endif ?>
+            <?php if (($history['public_note'] ?? '') !== ''): ?><p class="preserve-lines"><?= esc($history['public_note']) ?></p><?php endif ?>
+            <?php if (($history['internal_note'] ?? '') !== ''): ?><p class="admin-internal preserve-lines"><strong>Internal:</strong> <?= esc($history['internal_note']) ?></p><?php endif ?>
             <?php $target = VendorRevision::scope($history['revision_targets']); if (VendorRevision::hasTargets($target)): ?><p class="admin-muted">Revisi: <?= esc(implode(', ', array_merge($target['company'] ? ['Identitas perusahaan'] : [], $target['products'] ? ['Produk dan foto'] : [], array_map(static fn ($key) => VendorPortal::DOCUMENTS[$key]['label'], $target['documents'])))) ?></p><?php endif ?>
         </li><?php endforeach ?>
     </ol></section>

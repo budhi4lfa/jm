@@ -1,3 +1,7 @@
+// A form with invalid input is shown as the result of a POST. Record it as a normal page,
+// so the browser's Back button returns to the form instead of asking to resubmit it.
+if (document.body.dataset.formPage) history.replaceState(history.state, '', document.body.dataset.formPage);
+
 const navToggle = document.querySelector('.nav-toggle');
 const publicNav = document.querySelector('#public-nav');
 

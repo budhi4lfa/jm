@@ -128,6 +128,10 @@ class Content extends Manage
                 return redirect()->to(site_url('admin/tentang/edit/' . $main['id']), 303);
             }
         }
+        if (! isset($row['id'])) {
+            // New content appears on the website once saved, unless the admin unticks these.
+            $row += array_intersect_key(['is_active' => 1, 'is_featured' => 1], $definition['fields']);
+        }
         foreach (['starts_at', 'ends_at'] as $key) {
             if (isset($row[$key])) {
                 $row[$key] = (new \DateTimeImmutable($row[$key], new \DateTimeZone('UTC')))
@@ -209,6 +213,7 @@ class Content extends Manage
 
         return $this->render('Admin/confirm_delete', compact('resource', 'definition', 'row') + [
             'pageTitle' => 'Hapus konten', 'contentPath' => 'admin/' . ContentConfig::path($resource),
+            'slides' => $resource === 'promo' ? $this->slidesUsing([(int) $id]) : [],
         ]);
     }
 
@@ -247,6 +252,7 @@ class Content extends Manage
                 'action' => site_url($path . '/hapus') . $query,
                 'explanation' => 'Konten akan dihapus permanen dari database dan website publik. Aktivitas penghapusan tetap tercatat.',
                 'submitLabel' => 'Ya, hapus ' . count($versions) . ' konten',
+                'slides' => $resource === 'promo' ? $this->slidesUsing(array_keys($versions)) : [],
                 'items' => array_map(static fn (array $row): array => [$row[$definition['name']], ($row['is_active'] ?? 1) ? 'Aktif' : 'Nonaktif'], $rows),
             ]);
         } else {
@@ -262,6 +268,19 @@ class Content extends Manage
         }
 
         return redirect()->to($back, 303);
+    }
+
+    /**
+     * Carousel slides whose button opens one of these promos.
+     *
+     * @param list<int> $promos
+     *
+     * @return list<string> Slide titles.
+     */
+    private function slidesUsing(array $promos): array
+    {
+        return array_column(db_connect()->table('promo_slides')->select('title')->where('button_target', 'promo')
+            ->whereIn('promo_id', $promos)->orderBy('display_order')->orderBy('id')->get()->getResultArray(), 'title');
     }
 
     /** @return array{q: string, active: string} */

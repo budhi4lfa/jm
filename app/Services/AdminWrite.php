@@ -8,6 +8,9 @@ use Throwable;
 
 class AdminWrite
 {
+    /** True once a commit was sent, so a later error no longer proves that nothing was saved. */
+    protected bool $committing = false;
+
     public function __construct(protected readonly BaseConnection $db)
     {
     }
@@ -17,9 +20,14 @@ class AdminWrite
         if (! $this->db->transBegin()) {
             throw new RuntimeException('Transaksi tidak dapat dimulai.');
         }
+        $this->committing = false;
         try {
             $result = $operation();
-            if (! $this->db->transStatus() || ! $this->db->transCommit()) {
+            if (! $this->db->transStatus()) {
+                throw new RuntimeException('Perubahan gagal disimpan.');
+            }
+            $this->committing = true;
+            if (! $this->db->transCommit()) {
                 throw new RuntimeException('Perubahan gagal disimpan.');
             }
 
