@@ -47,6 +47,7 @@ class AdminSession
         }
 
         session()->regenerate(true);
+        service('security')->generateHash();
         $now = time();
         session()->set(self::KEY, [
             'id' => (int) $admin['id'], 'version' => (int) $admin['session_version'],
@@ -62,6 +63,7 @@ class AdminSession
         $admin = $this->current();
         session()->remove(self::KEY);
         session()->regenerate(true);
+        service('security')->generateHash();
         if ($admin !== null) {
             $this->record((int) $admin['id'], 'logout', 'Keluar dari panel admin.');
         }

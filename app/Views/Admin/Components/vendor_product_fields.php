@@ -10,7 +10,7 @@
         <?php elseif ($type === 'textarea'): ?>
             <textarea class="form-control" rows="3" id="<?= esc($inputId, 'attr') ?>" name="products[<?= esc((string) $slot, 'attr') ?>][<?= esc($key, 'attr') ?>]" maxlength="<?= $max ?>"<?= $required ?>><?= esc($product[$key] ?? '') ?></textarea>
         <?php else: ?>
-            <input class="form-control" id="<?= esc($inputId, 'attr') ?>" name="products[<?= esc((string) $slot, 'attr') ?>][<?= esc($key, 'attr') ?>]" value="<?= esc((string) ($product[$key] ?? ''), 'attr') ?>" maxlength="<?= $max ?>"<?= $type === 'price' ? ' inputmode="decimal"' : '' ?><?= $required ?>>
+            <input class="form-control" id="<?= esc($inputId, 'attr') ?>" name="products[<?= esc((string) $slot, 'attr') ?>][<?= esc($key, 'attr') ?>]" value="<?= esc((string) ($product[$key] ?? ''), 'attr') ?>" maxlength="<?= $max ?>"<?= $type === 'price' ? ' inputmode="decimal" placeholder="Contoh: 12.500"' : '' ?><?= $required ?>>
         <?php endif ?></div>
     <?php endforeach ?>
     <div class="admin-field admin-span"><label for="photo-<?= esc((string) $slot, 'attr') ?>">Foto produk<?= ! empty($product['id']) ? ' (pilih untuk mengganti)' : ' *' ?></label><input class="form-control" type="file" id="photo-<?= esc((string) $slot, 'attr') ?>" name="photos[<?= esc((string) $slot, 'attr') ?>]" accept="image/jpeg,image/png,image/webp"><small class="admin-muted">JPG, PNG, atau WebP maksimal 3 MB. Foto yang sudah tersimpan tetap digunakan jika tidak diganti.</small></div>

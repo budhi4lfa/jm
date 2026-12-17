@@ -262,8 +262,12 @@ class Application extends BaseController
         }
 
         foreach (array_keys($draft['products']) as $slot) {
+            // A form opened earlier in another tab may not know this product yet; keep it.
+            if (! is_array($input) || ! is_array($input[$slot] ?? null)) {
+                continue;
+            }
             $old = $draft['products'][$slot]['photo'] ?? null;
-            $fields = VendorForm::readFields(is_array($input) ? ($input[$slot] ?? null) : null, VendorForm::PRODUCT_FIELDS);
+            $fields = VendorForm::readFields($input[$slot], VendorForm::PRODUCT_FIELDS);
             $photo = $this->replaceFile($draft, $this->request->getFile("products.{$slot}.photo"), $old, true, $errors, "products.{$slot}.photo");
             $draft['products'][$slot] = $fields + ['photo' => $photo];
         }

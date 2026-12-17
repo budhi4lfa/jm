@@ -26,11 +26,14 @@ class VendorForm
         'category_id' => ['Kategori produk', 20, true, 'category'],
         'description' => ['Deskripsi produk atau layanan', 3000, true, 'textarea'],
         'brand' => ['Merek produk', 120, false],
-        'offer_price' => ['Harga penawaran (Rp)', 16, true, 'price'],
+        'offer_price' => ['Harga penawaran (Rp)', 20, true, 'price'],
         'unit' => ['Satuan produk', 50],
         'supply_capacity' => ['Kapasitas atau jumlah pasokan', 120],
         'additional_info' => ['Informasi tambahan', 2000, false, 'textarea'],
     ];
+
+    // Plain number (12500 or 12500,50) or Indonesian thousands (12.500 or 1.250.000,50), up to 13 digits.
+    public const PRICE_PATTERN = '[0-9]{1,13}([.,][0-9]{1,2})?|([1-9][0-9]{0,2}([.][0-9]{3}){1,3}|[1-9]([.][0-9]{3}){4})(,[0-9]{1,2})?';
 
     public static function readFields(mixed $input, array $fields): array
     {
@@ -61,7 +64,9 @@ class VendorForm
     public static function productForStorage(array $product): array
     {
         $product = array_intersect_key($product, self::PRODUCT_FIELDS);
-        $product['offer_price'] = str_replace(',', '.', $product['offer_price']);
+        // A dot followed by three digits separates thousands; validation allows at most two decimals.
+        $price = preg_replace('/\.(?=[0-9]{3})/', '', $product['offer_price']);
+        $product['offer_price'] = str_replace(',', '.', $price);
         $product['brand'] = $product['brand'] === '' ? null : $product['brand'];
         $product['additional_info'] = $product['additional_info'] === '' ? null : $product['additional_info'];
 
@@ -120,8 +125,8 @@ class VendorForm
                 'tel' => preg_match('/\A\+?[0-9][0-9 ()-]*[0-9]\z/', $value) !== 1
                     || preg_match('/\A[0-9]{7,20}\z/', preg_replace('/[^0-9]/', '', $value)) !== 1
                     ? 'Masukkan nomor telepon yang valid.' : null,
-                'price' => preg_match('/\A[0-9]{1,13}(?:[.,][0-9]{1,2})?\z/', $value) !== 1
-                    || preg_match('/[1-9]/', $value) !== 1 ? 'Masukkan harga lebih dari nol dengan maksimal dua angka desimal.' : null,
+                'price' => preg_match('/\A(?:' . self::PRICE_PATTERN . ')\z/', $value) !== 1
+                    || preg_match('/[1-9]/', $value) !== 1 ? 'Masukkan harga lebih dari nol, contoh 12500 atau 12.500.' : null,
                 default => null,
             };
             if ($formatError !== null) {

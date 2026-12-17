@@ -6,7 +6,7 @@ $type = in_array($kind, ['email', 'tel'], true) ? $kind : 'text';
 $attribute = match ($kind) {
     'postal' => ' inputmode="numeric" pattern="[0-9]{5}" autocomplete="postal-code"',
     'nib', 'npwp' => ' inputmode="numeric"',
-    'price' => ' inputmode="decimal" pattern="[0-9]{1,13}([.,][0-9]{1,2})?"',
+    'price' => ' inputmode="decimal" pattern="' . esc(\App\Services\VendorForm::PRICE_PATTERN, 'attr') . '" placeholder="Contoh: 12.500" title="Contoh: 12500 atau 12.500"',
     'email' => ' autocomplete="email"',
     'tel' => ' autocomplete="tel"',
     default => '',

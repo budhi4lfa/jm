@@ -71,7 +71,9 @@ class Security extends BaseConfig
      *
      * Regenerate CSRF Token on every submission.
      */
-    public bool $regenerate = true;
+    // One token per session, renewed at login and logout (AdminSession). A new token
+    // on every POST would make forms that are open in another tab fail with 403.
+    public bool $regenerate = false;
 
     /**
      * --------------------------------------------------------------------------
