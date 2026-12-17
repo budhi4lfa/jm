@@ -56,14 +56,6 @@ $home = url_to('public.home');
     </div>
 </section>
 
-<?php if ($promos !== []): ?>
-<section class="jm-container home-offers jm-grid" aria-label="Promo beranda">
-    <?php foreach (array_slice($promos, 0, 2) as $offer): ?>
-        <?php $cardPreview = false; require APPPATH . 'Views/Public/Components/home_promo_card.php'; ?>
-    <?php endforeach ?>
-</section>
-<?php endif ?>
-
 <?php
 $productBackground = jm_products_section_background($productsBackground ?? []);
 $productBackgroundImage = $productsBackground['preview_image_url'] ?? $productBackground['image'];

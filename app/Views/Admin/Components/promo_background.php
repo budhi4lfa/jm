@@ -9,7 +9,7 @@ $backgroundQuality = \Config\AdminContent::imageRequirements('promo', 'card_back
 ?>
 <fieldset class="admin-field admin-span promo-background-settings">
     <legend>Latar kartu promo di Beranda</legend>
-    <p class="admin-muted">Latar ini digunakan pada kartu Ambil Promo dan Promo Terbaru di Beranda. Lihat hasil keduanya di pratinjau sebelum menyimpan.</p>
+    <p class="admin-muted">Latar ini digunakan pada kartu Promo Terbaru di Beranda. Lihat hasilnya di pratinjau sebelum menyimpan.</p>
     <label for="card_background_mode">Pilih tampilan latar</label>
     <select class="form-select" id="card_background_mode" name="card_background_mode">
         <?php foreach (['auto' => 'Otomatis — gradien merah hitam', 'color' => 'Warna pilihan', 'photo' => 'Foto'] as $mode => $caption): ?><option value="<?= $mode ?>"<?= $backgroundMode === $mode ? ' selected' : '' ?>><?= esc($caption) ?></option><?php endforeach ?>

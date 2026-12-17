@@ -33,6 +33,9 @@ section[id] { scroll-margin-top: 6rem; }
 .skip-link { position: absolute; z-index: 10; top: .6rem; left: 1rem; padding: .65rem 1rem; transform: translateY(-160%); background: white; border-radius: .5rem; }
 .skip-link:focus { transform: none; }
 
+html:not(.homepage-preview-document) > .public-site { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+html:not(.homepage-preview-document) > .public-site > main { flex: 1 0 auto; }
+
 .site-header { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--jm-border); }
 .header-inner { display: flex; min-height: 74px; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
 .brand { display: inline-flex; align-items: center; gap: .65rem; color: inherit; text-decoration: none; font-size: 1.15rem; font-weight: 750; letter-spacing: -.035em; }
@@ -256,13 +259,8 @@ section[id] { scroll-margin-top: 6rem; }
     .public-site .site-nav { grid-column: 2; }
 }
 .public-site .home-hero h1 { font-size: clamp(2.3rem, 4.5vw, 3.75rem); }
-.public-site .category-section { padding-top: clamp(2rem, 4vw, 3.25rem); padding-bottom: 2rem; }
+.public-site .category-section { padding-block: clamp(2rem, 4vw, 3.25rem); }
 .section-eyebrow { color: var(--jm-muted); font-size: .75rem; letter-spacing: .09em; text-transform: uppercase; font-weight: 700; margin-bottom: .35rem; }
-.home-offers { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 1.25rem 2.75rem; }
-.home-offer { padding: clamp(1rem, 3vw, 2rem); border-radius: .85rem; background: #f0f1f3; overflow-wrap: anywhere; }
-.home-offer h2 { font-size: clamp(1.05rem, 2vw, 1.7rem); margin-bottom: .6rem; }
-.home-offer .offer-period { color: var(--jm-muted); font-size: .8rem; margin-bottom: .45rem; }
-.home-offer .btn { margin-top: .55rem; }
 .public-site .footer-grid { grid-template-columns: minmax(0, 1.75fr) repeat(3, minmax(0, 1fr)); gap: 1.4rem 2.1rem; }
 .public-site .site-footer { background: linear-gradient(165deg, #e81e2c, #ae0b3a); }
 .public-site .footer-grid h2 { color: #ffe06f; }
@@ -302,7 +300,6 @@ section[id] { scroll-margin-top: 6rem; }
     .public-site .footer-grid, .public-site.page-promos .promo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 480px) {
-    .home-offers { grid-template-columns: minmax(0, 1fr); }
     .public-site .site-nav { gap: 0; }
     .public-site.page-promos .promo-grid { grid-template-columns: minmax(0, 1fr); }
 }

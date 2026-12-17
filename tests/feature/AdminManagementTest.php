@@ -555,9 +555,9 @@ final class AdminManagementTest extends CIUnitTestCase
             $this->assertSame('color', $background['mode']);
             $this->assertSame($ink, $background['ink']);
         }
-        $html = view('Public/Components/home_promo_card', ['offer' => ['title' => '<script>bad()</script>', 'slug' => 'promo-uji',
+        $html = view('Public/Components/promo_banner', ['promo' => ['title' => '<script>bad()</script>', 'slug' => 'promo-uji', 'description' => '', 'banner_key' => null,
             'starts_at' => '2026-01-01', 'ends_at' => '2026-02-01', 'card_background_mode' => 'color',
-            'card_background_color' => '#fff;url(evil)'], 'cardPreview' => false], ['saveData' => false]);
+            'card_background_color' => '#fff;url(evil)'], 'promoBannerPreview' => false], ['saveData' => false]);
         $this->assertStringContainsString('data-background="auto"', $html);
         $this->assertStringNotContainsString('<script>', $html);
         $this->assertStringNotContainsString('url(evil)', $html);

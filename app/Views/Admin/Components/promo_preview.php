@@ -16,12 +16,9 @@ try {
 <aside class="admin-panel promo-preview" aria-label="Pratinjau kartu promo">
     <h2>Pratinjau kartu promo</h2>
     <p class="admin-muted">Perubahan terlihat langsung di sini dan diterapkan ke Beranda setelah disimpan.</p>
-    <div data-promo-card-preview inert>
-        <?php $offer = $row + ['title' => '']; $cardPreview = true; $cardPreviewImage = $backgroundSaved; $cardPreviewPeriod = $previewPeriod; require APPPATH . 'Views/Public/Components/home_promo_card.php'; ?>
-    </div>
     <h3 class="promo-preview-caption">Promo Terbaru</h3>
     <div data-promo-latest-preview inert>
-        <?php $promo = $row + ['title' => '', 'description' => '']; $promoBannerPreview = true; require APPPATH . 'Views/Public/Components/promo_banner.php'; ?>
+        <?php $cardPreviewImage = $backgroundSaved; $cardPreviewPeriod = $previewPeriod; $promo = $row + ['title' => '', 'description' => '']; $promoBannerPreview = true; require APPPATH . 'Views/Public/Components/promo_banner.php'; ?>
     </div>
     <p class="admin-muted promo-preview-note" data-promo-preview-status role="status">Belum ada perubahan yang disimpan.</p>
 </aside>

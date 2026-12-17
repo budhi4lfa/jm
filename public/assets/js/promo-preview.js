@@ -1,6 +1,6 @@
 (() => {
     const form = document.querySelector('[data-promo-editor]');
-    const cards = [...document.querySelectorAll('[data-promo-card-preview] .home-promo-card, [data-promo-latest-preview] .home-promo-card')];
+    const cards = [...document.querySelectorAll('[data-promo-latest-preview] .home-promo-card')];
     if (!form || !cards.length) return;
     const mode = form.elements.namedItem('card_background_mode');
     const color = form.elements.namedItem('card_background_color');
@@ -55,12 +55,12 @@
                     note = 'Pratinjau menggunakan foto dengan lapisan gelap agar teks terbaca.';
                 } else note = 'Foto belum tersedia; kartu menggunakan gradien merah hitam.';
             }
-            card.querySelector('h2, h3').textContent = form.elements.namedItem('title').value.trim() || 'Judul promo';
+            card.querySelector('h3').textContent = form.elements.namedItem('title').value.trim() || 'Judul promo';
             const summary = card.querySelector('.latest-promo-summary');
             if (summary) summary.textContent = form.elements.namedItem('description').value;
             const start = formatDate(form.elements.namedItem('starts_at').value);
             const end = formatDate(form.elements.namedItem('ends_at').value);
-            card.querySelector('.offer-period, .latest-promo-period').textContent = start && end ? (start === end ? start : `${start} – ${end}`) : 'Periode promo';
+            card.querySelector('.latest-promo-period').textContent = start && end ? (start === end ? start : `${start} – ${end}`) : 'Periode promo';
         });
         status.textContent = `${note} Perubahan diterapkan setelah disimpan.`;
     };

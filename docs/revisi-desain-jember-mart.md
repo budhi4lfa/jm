@@ -455,3 +455,5 @@ Gaya carousel Promo dipakai juga di hero Beranda, kartu Promo Terbaru di Beranda
 Kartu Promo Terbaru tersusun dua ke samping mulai lebar 641 px dan satu per baris di ponsel. Tata letak tiap kartu mengikuti lebarnya sendiri (container query): banner di samping teks bila lebar, di bawah teks bila sempit. Kartu terakhir yang sendirian di barisnya mengisi seluruh baris.
 
 Blok lebar yang menampilkan promo aktif ketiga di Beranda (di bawah Produk Terbaru) dihapus dari tampilan. Data promonya tidak berubah dan tetap muncul di Promo Terbaru dan halaman Promo.
+
+Dua kartu kecil "Ambil Promo" di bawah Kategori Produk juga dihapus, beserta komponennya dan pratinjaunya di form promo. Pengaturan Latar kartu promo sekarang hanya berlaku untuk kartu Promo Terbaru.
