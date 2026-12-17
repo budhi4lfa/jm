@@ -214,7 +214,7 @@ final class PromoProductsTest extends CIUnitTestCase
     {
         $product = $this->catalog('Keripik <b>');
         $this->addItem($product);
-        $this->catalog('Produk Biasa', ['normal_price' => null]);
+        $this->catalog('Produk Biasa', ['normal_price' => null, 'description' => 'Uraian <i>biasa</i>']);
         $this->catalog('Jus Uji', ['category_id' => $this->categories['uji-minuman']]);
         $food = $this->home('/?kategori=uji-makanan');
         foreach (['Sedang Promo', 'Keripik &lt;b&gt;', 'Rp20.000</del>', 'Rp14.900</strong>', 'promo/induk"', 'Produk Lainnya'] as $text) {
@@ -222,6 +222,9 @@ final class PromoProductsTest extends CIUnitTestCase
         }
         $this->assertTrue(strpos($food, 'Keripik') < strpos($food, 'Produk Lainnya') && strpos($food, 'Produk Lainnya') < strpos($food, 'Produk Biasa'));
         $this->assertSame(1, substr_count($food, 'Keripik'));
+        // Products outside a promo use the same card.
+        $this->assertSame([2, 0], [substr_count($food, '<article class="promo-product"'), substr_count($food, 'product-card')]);
+        $this->assertStringContainsString('Uraian &lt;i&gt;biasa&lt;/i&gt;', $food);
         $this->assertStringNotContainsString('Jus Uji', $food);
         $this->assertStringContainsString('Belum ada produk aktif', $this->home('/?kategori=uji-kosong'));
         $this->assertStringNotContainsString('promo-product-link', $this->get('promo/induk')->getBody());

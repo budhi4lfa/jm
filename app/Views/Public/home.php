@@ -69,6 +69,7 @@ $productBackgroundImage = $productsBackground['preview_image_url'] ?? $productBa
         // Inside a category, products in a running promo come first. After the promo they return to the list below.
         $promoProducts = $selectedCategory === null ? [] : array_filter($products, static fn (array $product): bool => isset($product['promo_slug']));
         $products = array_diff_key($products, $promoProducts);
+        $showDescription = true;
         ?>
         <?php if ($promoProducts !== []): ?>
             <h3 class="products-subheading">Sedang Promo</h3>
@@ -81,6 +82,12 @@ $productBackgroundImage = $productsBackground['preview_image_url'] ?? $productBa
         <?php endif ?>
         <?php if ($products === [] && $promoProducts === []): ?>
             <p class="empty-state"><?= $selectedCategory === null ? 'Produk pilihan belum tersedia.' : 'Belum ada produk aktif dalam kategori ini.' ?></p>
+        <?php elseif ($products !== [] && $selectedCategory !== null): ?>
+            <div class="promo-product-grid">
+                <?php foreach ($products as $product): ?>
+                    <?php require APPPATH . 'Views/Public/Components/promo_product_card.php'; ?>
+                <?php endforeach ?>
+            </div>
         <?php elseif ($products !== []): ?>
             <div class="jm-grid product-grid" data-product-count="<?= count($products) === 1 ? 'one' : (count($products) === 2 ? 'two' : 'many') ?>">
                 <?php foreach ($products as $product): ?>

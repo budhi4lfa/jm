@@ -1,0 +1,3 @@
+<?php if (mb_strlen($productDescription) > 280): $productExcerpt = preg_replace('/\s+\S*$/u', '', mb_substr($productDescription, 0, 160)); ?>
+            <details class="product-description"><summary><span class="product-description-preview"><?= esc($productExcerpt) ?>…</span><span class="product-description-toggle"><span class="product-description-more">Baca deskripsi lengkap</span><span class="product-description-less">Ringkas deskripsi</span><i class="bi bi-chevron-down" aria-hidden="true"></i></span></summary><p class="preserve-lines"><?= esc($productDescription) ?></p></details>
+<?php elseif ($productDescription !== ''): ?><p class="preserve-lines"><?= esc($productDescription) ?></p><?php endif ?>

@@ -21,6 +21,7 @@
 .promo-product-category { color: #971128; font-size: .78rem; font-weight: 650; overflow-wrap: anywhere; }
 .promo-product h3 { margin: .3rem 0 .2rem; color: #1d232c; font-size: 1.08rem; font-weight: 700; line-height: 1.35; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .promo-product-unit { color: #56606c; font-size: .85rem; overflow-wrap: anywhere; }
+.promo-product-copy > .preserve-lines, #produk .promo-product .product-description p, #produk .promo-product .product-description-preview { margin: .5rem 0 0; color: #475467; font-size: .88rem; line-height: 1.6; overflow-wrap: anywhere; }
 .promo-product-prices { display: flex; flex-direction: column; margin-top: auto; padding-top: .9rem; }
 .promo-product-prices del { color: #56606c; font-size: .9rem; }
 .promo-product-prices strong { color: #b91830; font-size: 1.5rem; font-weight: 800; line-height: 1.25; letter-spacing: -.02em; }
