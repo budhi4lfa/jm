@@ -451,3 +451,5 @@ Carousel memenuhi lebar layar. Gambar utama mengisi sisinya (bagian bawah di pon
 ## Gaya banner menyatu di halaman lain — 18 Desember 2026
 
 Gaya carousel Promo dipakai juga di hero Beranda, blok promo tambahan dan kartu Promo Terbaru di Beranda, serta hero Layanan (kelas `.blend-hero` dan `.blend-media`). Banner promo (`.blend-promo`) memudar lebih pendek agar tulisan di dalam gambarnya tetap terbaca. Hero Tentang Kami dengan latar "Foto" juga memudarkan fotonya ke gradasi, menggantikan lapisan gelap. Blok promo pilihan di bawah carousel halaman Promo sengaja tetap memakai tampilan dua kolom berlatar abu-abu.
+
+Kartu Promo Terbaru tersusun dua ke samping mulai lebar 641 px dan satu per baris di ponsel. Tata letak tiap kartu mengikuti lebarnya sendiri (container query): banner di samping teks bila lebar, di bawah teks bila sempit. Kartu terakhir yang sendirian di barisnya mengisi seluruh baris.
