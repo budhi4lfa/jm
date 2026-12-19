@@ -63,7 +63,6 @@ $productBackgroundImage = $productsBackground['preview_image_url'] ?? $productBa
 <section class="jm-section products-section" id="produk"<?= jm_preview_edit(! empty($isHomepagePreview), 'latar-produk', ['id' => 1], 'background_mode') ?> aria-labelledby="products-heading" data-product-category="<?= esc($selectedCategory['slug'] ?? '', 'attr') ?>" data-products-background="<?= esc($productBackground['mode'], 'attr') ?>"<?= $productBackground['color'] !== null ? ' style="--products-background:' . esc($productBackground['color'], 'attr') . ';--products-ink:' . $productBackground['ink'] . '"' : '' ?>>
     <?php if ($productBackground['mode'] === 'photo'): ?><img class="products-section-photo"<?= $productBackgroundImage !== null ? ' src="' . esc($productBackgroundImage, 'attr') . '"' : '' ?> alt="" loading="lazy" width="1920" height="1080"<?= ! empty($productsBackground['draft_image']) ? ' data-draft-image' : '' ?>><?php endif ?>
     <div class="jm-container">
-        <p class="section-eyebrow">Produk</p>
         <h2 id="products-heading" class="section-title"<?= $selectedCategory === null ? jm_section_title_attrs(! empty($isHomepagePreview), 'home_products') : '' ?>><?= esc($selectedCategory['name'] ?? jm_section_title('home_products')) ?></h2>
         <?php
         // Inside a category, products in a running promo come first. After the promo they return to the list below.

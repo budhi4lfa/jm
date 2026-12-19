@@ -23,7 +23,6 @@ class SectionTitles
         'promo_active' => ['Promo', 'Judul Promo Aktif', 'Promo Aktif', 120],
         'promo_active_intro' => ['Promo', 'Pengantar Promo Aktif', 'Temukan penawaran yang sedang berlangsung. Lihat detail untuk informasi dan ketentuan setiap promo.', 300],
         'promo_products' => ['Detail promo', 'Judul barang promo', 'Barang yang Promo', 120],
-        'services_eyebrow' => ['Layanan', 'Label kecil di atas judul banner', 'Jember Mart', 60],
         'services_list' => ['Layanan', 'Judul daftar layanan', 'Layanan yang Tersedia di Jember Mart', 120],
         'services_list_intro' => ['Layanan', 'Pengantar daftar layanan', 'Kenali layanan yang tersedia dan temukan informasi yang Anda perlukan untuk berbelanja atau menjalin kerja sama.', 300],
         'services_apply' => ['Layanan', 'Judul panduan pengajuan', 'Panduan Pengajuan Produk ke Jember Mart', 120],

@@ -4,7 +4,6 @@
 
 <section class="blend-hero services-hero" aria-labelledby="service-heading">
     <div class="hero-copy"<?= jm_preview_edit(! empty($isHomepagePreview), 'homepage', $hero, 'title') ?>>
-        <p class="section-eyebrow"<?= jm_section_title_attrs(! empty($isHomepagePreview), 'services_eyebrow') ?>><?= esc(jm_section_title('services_eyebrow')) ?></p>
         <?= jm_animated_title('h1', $hero['title'] ?? 'Layanan Lengkap untuk Mitra Ritel Anda', $titleAnimations['services'] ?? \Config\TitleAnimation::DEFAULT, $titleAnimations['words']['services'] ?? 'Layanan', 'service-heading') ?>
         <p class="hero-lead preserve-lines"<?= jm_preview_edit(! empty($isHomepagePreview), 'homepage', $hero, 'body') ?>><?= esc($hero['body'] ?? 'Jelajahi layanan yang tersedia dan informasi kemitraan untuk calon vendor.') ?></p>
         <div class="button-row">
@@ -58,7 +57,7 @@
 
 <section class="jm-section" id="form-pengajuan" aria-labelledby="service-application-heading">
     <div class="jm-container">
-        <div class="service-intro"><p class="section-eyebrow">Proses pengajuan</p><h2 id="service-application-heading" class="section-title"<?= jm_section_title_attrs(! empty($isHomepagePreview), 'services_apply') ?>><?= esc(jm_section_title('services_apply')) ?></h2></div>
+        <div class="service-intro"><h2 id="service-application-heading" class="section-title"<?= jm_section_title_attrs(! empty($isHomepagePreview), 'services_apply') ?>><?= esc(jm_section_title('services_apply')) ?></h2></div>
         <div class="service-application-grid">
             <ol class="service-guide">
                 <li><div><strong>Identitas Perusahaan</strong><p>Lengkapi identitas usaha dan kontak penanggung jawab.</p></div></li>
