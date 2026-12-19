@@ -51,7 +51,7 @@ class AdminContent extends AdminWrite
             }
             $value = $input[$key] ?? ($type === 'checkbox' ? '0' : '');
             $data[$key] = is_string($value) ? trim(mb_scrub($value, 'UTF-8')) : '';
-            $rules[$key] = ['label' => $label, 'rules' => $rule];
+            $rules[$key] = ['label' => str_replace('(WIB)', '(' . jm_timezone_code() . ')', $label), 'rules' => $rule];
         }
         if (isset($data['slug']) && $data['slug'] === '') {
             $data['slug'] = $old['slug'] ?? $this->availableSlug($resource, $data[$definition['name']], $definition);
@@ -110,6 +110,12 @@ class AdminContent extends AdminWrite
             }
             if (($data['cta_label'] === '') !== ($data['cta_url'] === '') || ($data['cta_url'] !== '' && jm_cta_url($data['cta_url']) === null)) {
                 $errors['cta_url'] = 'Isi teks dan tujuan tombol bersama-sama. Gunakan path lokal, contoh /layanan.';
+            }
+            if (! in_array($data['section_key'] ?? '', ['hero', 'services_hero'], true)) {
+                $data['cta2_label'] = $data['cta2_url'] = '';
+            }
+            if (($data['cta2_label'] === '') !== ($data['cta2_url'] === '') || ($data['cta2_url'] !== '' && jm_cta_url($data['cta2_url']) === null)) {
+                $errors['cta2_url'] = 'Isi teks dan tujuan tombol kedua bersama-sama. Gunakan path lokal, contoh /pengajuan-vendor.';
             }
         }
         if (isset($data['slug'])) {
@@ -175,8 +181,11 @@ class AdminContent extends AdminWrite
             $data['card_background_color'] = $data['card_background_color'] === '' ? null : $data['card_background_color'];
         }
         if ($resource === 'promo') {
-            if (! isset($errors['starts_at']) && ! isset($errors['ends_at'])) {
-                $zone = new \DateTimeZone('Asia/Jakarta');
+            $inputZone = $input['input_timezone'] ?? 'WIB';
+            if (! SiteTimezone::valid($inputZone) || $inputZone !== jm_timezone_code()) {
+                $errors['_form'] = 'Zona waktu website telah berubah. Muat ulang formulir dan periksa jadwal promo sebelum menyimpan.';
+            } elseif (! isset($errors['starts_at']) && ! isset($errors['ends_at'])) {
+                $zone = jm_timezone();
                 $start = new \DateTimeImmutable($data['starts_at'], $zone);
                 $end = new \DateTimeImmutable($data['ends_at'], $zone);
                 if ($end <= $start) {
@@ -247,6 +256,10 @@ class AdminContent extends AdminWrite
             throw new RuntimeException('Gambar gagal disimpan.');
         }
         (new ImageOptimizer())->shrink($folder . '/' . $key, $quality['width'], $quality['height']);
+        if (! (new ImageMetadata())->strip($folder . '/' . $key)) {
+            @unlink($folder . '/' . $key);
+            throw new InvalidArgumentException('Data tersembunyi di foto ini, misalnya lokasi, tidak dapat dibersihkan. Buka foto di aplikasi gambar, simpan ulang sebagai JPG atau PNG, lalu unggah lagi.');
+        }
 
         return $key;
     }

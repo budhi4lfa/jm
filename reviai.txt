@@ -25,9 +25,34 @@ Revisi 3 :
 2. ditambahkan animasi yang cocok & menarik untuk halaman jembermart
 3. Kasih jeda pada carousel promo
 
-Yg belum :
+revisi 4 : 
+1. tambahkan filter hapus pesan
+2. Jumlah pengajuan dan unggahan per jaringan dibatasi. Captcha belum
+3. tambahin isi layanan nya agar profesional
 
 1. Stok asset gambar
 2. 
 
+
+revisi 5:
+1. bagian carousel promo lebih bagus full, dan bagian gambar juga full tapi dia menyatu dengan gradasinya. untuk tulisan dan animasinya sudah bagus
+2. Halaman Promo bagian promo aktif maks 5 kotak biar gak terlalu ke makan tempat
+3. footer bagian cek status pengajuan belom berwarna
+4. gambar promo masukkan ke card nya lalu card mengisi ke samping
+5.ketika di klik lihat detail bagian promo aktif akan muncul barang yg promo
+6. berikan penjelasan dari halaman berikut lalu berikan Langkah- langkahnya untuk crud
+7. saya ingin user tau bagian mana yang dirubah jadi nanti Ketika di klik dikasih petunjuk pada preview bagian a yang dirubah
+8. buatkan laporan misal di pengajuan vendor
+9. di halaman promo belum ada preview website nya
+10.ketika di klik edit ini jangan buka halaman baru
+
+revisi 6: 
+1. tambahin icon mouse untuk bisa geser di preview
+2. Hapus metadata foto, misalnya lokasi GPS, sebelum fotonya tampil ke publik. Ini perubahan kecil dan paling layak duluan.
+3. Scan virus buat dokumen vendor, tergantung hosting-nya nanti.
+4. Pas online, arahkan domain ke folder public/.
+
+setelah hosting:
+1.Pengaman folder gua coba di Apache sementara. Scan virus baru dites pakai server tiruan, belum pakai ClamAV asli.
+Pas pilih hosting, tanyakan dua hal: apakah Document Root bisa diubah, dan apakah PHP boleh terhubung ke ClamAV (clamd). Dokumentasi ClamAV menyarankan RAM minimal 3 GB, jadi biasanya butuh VPS.
 

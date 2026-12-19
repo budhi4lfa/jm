@@ -35,6 +35,7 @@ class Login extends BaseController
         }
 
         session()->remove('jembermart_admin_attempts');
+        cache()->save($this->knownKey($email), 1, 30 * DAY);
 
         return $this->goTo('admin.dashboard');
     }
@@ -59,11 +60,19 @@ class Login extends BaseController
         $attempts['count']++;
         session()->set('jembermart_admin_attempts', $attempts);
 
-        $throttler = service('throttler');
-        $ip = $this->request->getIPAddress();
+        $network = $this->network();
 
-        return $throttler->check('admin_ip_' . hash('sha256', $ip), 20, 300)
-            && $throttler->check('admin_login_' . hash('sha256', $ip . '|' . $email), 6, 300);
+        return $this->throttle('admin_ip_' . $network, 20, 300)
+            && $this->throttle('admin_login_' . hash('sha256', $network . '|' . $email), 6, 300)
+            // Guesses spread over many addresses share this limit. An address that signed in to this account
+            // in the last 30 days skips it, so outsiders cannot lock the owner out.
+            && (cache()->get($this->knownKey($email)) !== null
+                || $this->throttle('admin_account_' . hash('sha256', $email), 30, 900));
+    }
+
+    private function knownKey(string $email): string
+    {
+        return 'admin_known_' . hash('sha256', $this->network() . '|' . $email);
     }
 
     private function page(string $email = '', ?string $error = null, int $status = 200): ResponseInterface

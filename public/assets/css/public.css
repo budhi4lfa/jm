@@ -142,8 +142,17 @@ html:not(.homepage-preview-document) > .public-site > main { flex: 1 0 auto; }
 .branch-copy { min-width: 0; flex: 1 1 15rem; overflow-wrap: anywhere; }
 .branch-copy p + p { margin-top: .4rem; }
 .branch-grid .map-card iframe { height: 280px; }
+/* Admin preview only: the preview frame blocks scripts, so the Google map is shown as a labelled stand-in. */
+.map-preview-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; height: clamp(220px, 32vw, 370px); padding: 1rem; border-radius: 9px; text-align: center; color: #202a38; background-color: #eef1f5; background-image: linear-gradient(#dfe4eb 1px, transparent 1px), linear-gradient(90deg, #dfe4eb 1px, transparent 1px); background-size: 28px 28px; }
+.branch-grid .map-preview-placeholder { height: 280px; }
+.map-preview-placeholder .bi { font-size: 2.2rem; color: var(--jm-red, #b91830); }
+.map-preview-placeholder span { font-weight: 700; }
+.map-preview-placeholder small { color: #4b5563; }
 .branch-card:only-child iframe { height: clamp(220px, 32vw, 370px); }
 .latest-promo-list { display: grid; gap: 1.25rem; }
+/* Faint line pattern of the Jember Mart logo from Promo Terbaru down to the footer. */
+.logo-pattern { background: #fff url("../images/pola-logo-jember-mart.svg?v=2") center top / 460px auto; }
+@media (max-width: 640px) { .logo-pattern { background-size: 330px auto; } }
 /* Each card follows its own width: banner below the text when narrow, beside it when wide. */
 .latest-promo-banner { container-type: inline-size; position: relative; isolation: isolate; overflow: hidden; display: grid; border-radius: 1rem; }
 .latest-promo-copy { display: grid; align-items: center; min-width: 0; padding: 1.5rem; border: 1px solid #e5e7eb; border-radius: 1rem; background: #f3f4f6; }
@@ -243,9 +252,6 @@ html:not(.homepage-preview-document) > .public-site > main { flex: 1 0 auto; }
 }
 .public-site .site-header { position: relative; }
 .homepage-preview-document { overflow: hidden; }
-.homepage-preview-document .header-inner { flex-wrap: nowrap; }
-.homepage-preview-document .site-nav { flex-basis: auto; align-items: center; flex-direction: row; flex-wrap: nowrap; gap: .7rem; border: 0; }
-.homepage-preview-document .brand, .homepage-preview-document .site-nav a { white-space: nowrap; }
 .public-site .header-inner { min-height: 62px; }
 .public-site .brand-symbol { width: 32px; height: 32px; flex-basis: 32px; border-radius: 7px; }
 .public-site .nav-item-link { font-size: .86rem; }

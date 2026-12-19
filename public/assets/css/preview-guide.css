@@ -1,0 +1,89 @@
+[data-preview-edit], [data-preview-local-field] { cursor: help; }
+[data-preview-edit]:hover:not(:has([data-preview-edit]:hover)), [data-preview-edit]:focus-visible,
+[data-preview-local-field]:hover, [data-preview-local-field]:focus-visible,
+.preview-edit-selected { outline: 3px solid #c91632 !important; outline-offset: -3px; }
+.preview-edit-field { outline: 3px solid #c91632 !important; outline-offset: 4px; scroll-margin-block: 6rem; }
+.preview-edit-hint { margin: 0; padding: .75rem; background: #fff4f5; color: #7b172b; font-size: .84rem; line-height: 1.55; }
+.homepage-preview iframe { pointer-events: auto; }
+.homepage-preview-document iframe { pointer-events: none; }
+.homepage-preview-document [aria-hidden="true"][data-preview-edit] { cursor: help; }
+.preview-edit-info { position: fixed; z-index: 1080; right: 1.25rem; bottom: 1.25rem; width: min(25rem, calc(100vw - 2.5rem)); max-height: min(70vh, 32rem); overflow: auto; padding: 1rem; border: 2px solid #b91830; border-radius: 12px; background: #fff; color: #202a38; box-shadow: 0 8px 35px #202a3833; overflow-wrap: anywhere; }
+.preview-edit-info[hidden], .preview-edit-announcement[hidden] { display: none; }
+.preview-edit-info-head { display: flex; justify-content: space-between; align-items: start; gap: .75rem; }
+.preview-edit-info h2 { margin: 0; font-size: 1.1rem; line-height: 1.5; }
+.preview-edit-info p { margin: .65rem 0; font-size: .9rem; line-height: 1.6; }
+.preview-edit-info .preview-edit-location { color: #a21530; font-weight: 650; }
+.preview-edit-info .admin-text-button { min-height: 2.75rem; flex-shrink: 0; }
+.preview-edit-info .btn { margin-top: .35rem; }
+.preview-edit-announcement { position: fixed; z-index: 1070; left: 50%; bottom: 1rem; transform: translateX(-50%); max-width: calc(100vw - 2rem); padding: .7rem 1rem; border: 1px solid #b91830; border-radius: 8px; background: #fff; color: #202a38; box-shadow: 0 3px 15px #202a3822; font-size: .9rem; pointer-events: none; }
+@media (max-width: 600px) {
+    .admin-body.preview-edit-open { padding-bottom: 50vh; }
+    .preview-edit-info { left: .75rem; right: .75rem; bottom: .75rem; width: auto; max-height: 48vh; padding: .85rem; }
+    .preview-edit-info .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .preview-edit-field { scroll-behavior: auto; } }
+.preview-zoom-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .6rem .75rem; border-bottom: 1px solid #dce2e9; background: #f8fafc; color: #202a38; }
+.preview-zoom-controls button { min-height: 2.75rem; min-width: 2.75rem; padding: .4rem .6rem; border: 1px solid #cbd1d8; border-radius: 7px; background: #fff; color: #98152c; font: 650 .8rem/1.3 var(--jm-font); }
+.preview-zoom-controls button:hover { background: #fff0f3; border-color: #b91830; }
+.preview-zoom-controls button:focus-visible { outline: 3px solid #b91830; outline-offset: 2px; }
+.preview-zoom-controls output { min-width: 3rem; text-align: center; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.preview-zoom-controls .preview-pan-button { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; padding-inline: .4rem; }
+.preview-zoom-controls .preview-pan-button[aria-pressed="true"] { background: #b91830; border-color: #b91830; color: #fff; }
+.preview-pan-layer { position: absolute; inset: 0; z-index: 5; cursor: grab; user-select: none; touch-action: pan-x pan-y; }
+.preview-pan-layer.is-dragging { cursor: grabbing; }
+.preview-pan-layer[hidden], .preview-edit-hint[hidden] { display: none; }
+.preview-pan-mode > .homepage-preview-scroll, .preview-pan-mode > .preview-zoom-viewport { overscroll-behavior: contain; }
+.preview-zoom-viewport { width: 100%; min-width: 0; overflow: auto; max-height: 34rem; }
+[data-preview-zoom-surface] { position: relative; min-height: 1px; }
+[data-preview-zoom-content] { position: absolute; top: 0; left: 0; transform-origin: top left; }
+.preview-inline-viewer { min-width: 0; border: 1px solid #dce2e9; border-radius: 8px; overflow: hidden; margin-block: .65rem; background: #fff; }
+.preview-image-viewer { max-width: 26rem; }
+.preview-image-viewer .preview-zoom-viewport { height: 16rem; }
+.preview-image-viewer [data-preview-zoom-content] > img { display: block; width: 100%; max-width: none; height: auto; max-height: none; margin: 0; border-radius: 0; }
+.preview-fullscreen-backdrop { position: fixed; inset: 0; z-index: 1050; background: #111c2dcc; }
+.preview-fullscreen-backdrop[hidden], [data-preview-viewer][hidden] { display: none; }
+.admin-body.preview-fullscreen-open { overflow: hidden; }
+.preview-is-fullscreen { display: flex !important; flex-direction: column; position: fixed !important; z-index: 1060; inset: .75rem; width: auto !important; max-width: none !important; height: calc(100dvh - 1.5rem); max-height: none !important; margin: 0 !important; padding: .75rem; border-radius: 10px; background: #fff; box-shadow: 0 12px 50px #0005; overflow: hidden !important; }
+.preview-is-fullscreen > :not(.homepage-preview-scroll):not(.preview-zoom-viewport) { flex-shrink: 0; }
+.preview-is-fullscreen > .homepage-preview-scroll, .preview-is-fullscreen > .preview-zoom-viewport { flex: 1 1 auto; min-height: 0; height: auto; max-height: none; }
+.promo-preview-stack { min-width: 0; display: grid; gap: 1rem; }
+.promo-preview-stack > .homepage-preview, .promo-preview-stack > .promo-preview { position: static; }
+/* Layar penuh: ringkas kontrol agar area preview mendapat ruang terbesar. */
+.preview-is-fullscreen .preview-size-note, .preview-is-fullscreen .preview-edit-hint, .preview-is-fullscreen > p.admin-muted { display: none; }
+.preview-is-fullscreen .preview-display-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem .75rem; padding: .5rem .75rem; }
+.preview-is-fullscreen .preview-display-controls > div { flex: 1 1 11rem; max-width: 18rem; }
+.preview-is-fullscreen .preview-display-controls .preview-follow-control { flex: 0 1 auto; min-height: 2.4rem; }
+.preview-is-fullscreen .preview-display-controls > a { margin-left: auto; align-self: center; }
+@media (max-width: 600px) {
+    .preview-is-fullscreen { inset: .25rem; height: calc(100dvh - .5rem); padding: .4rem; }
+    .preview-is-fullscreen .preview-zoom-controls { flex-wrap: nowrap; overflow-x: auto; gap: .25rem; padding: .4rem; }
+    .preview-is-fullscreen .preview-zoom-controls button { flex: 0 0 auto; min-width: 2.25rem; padding-inline: .25rem; }
+    .preview-is-fullscreen .preview-zoom-controls output { min-width: 2.2rem; }
+    .preview-is-fullscreen .preview-pan-button span { display: none; }
+    .preview-is-fullscreen .preview-zoom-controls [data-preview-fullscreen] { position: sticky; right: 0; }
+    .preview-is-fullscreen .preview-display-controls { gap: .4rem .5rem; padding: .4rem .5rem; }
+    .preview-is-fullscreen .preview-display-controls > div { flex: 1 1 0; }
+    .preview-is-fullscreen .preview-display-controls label { margin-bottom: .15rem; font-size: .72rem; }
+    .preview-is-fullscreen .preview-display-controls .preview-follow-control { flex: 1 1 100%; min-height: 2.2rem; font-size: .78rem; }
+}
+/* Panel samping "Edit bagian ini": editor bagian lain tanpa pindah halaman. */
+.admin-drawer-backdrop { position: fixed; inset: 0; z-index: 1080; background: #111c2d99; }
+.admin-drawer { position: fixed; z-index: 1090; top: 0; right: 0; bottom: 0; width: min(44rem, 100vw); display: flex; flex-direction: column; background: #fff; box-shadow: -12px 0 40px #0004; outline: none; }
+.admin-drawer[hidden], .admin-drawer-backdrop[hidden] { display: none; }
+.admin-drawer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; padding: .85rem 1rem; border-bottom: 1px solid #dce2e9; background: #fff; }
+.admin-drawer-head h2 { margin: 0; font-size: 1.05rem; color: #202a38; overflow-wrap: anywhere; }
+.admin-drawer-head p { margin: .15rem 0 0; font-size: .82rem; }
+.admin-drawer-head .btn { flex-shrink: 0; min-height: 2.75rem; }
+.admin-drawer iframe { flex: 1 1 auto; width: 100%; border: 0; background: #f4f6f9; opacity: 0; transition: opacity .15s; }
+.admin-drawer iframe.is-ready { opacity: 1; }
+.admin-body.admin-drawer-open { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .admin-drawer iframe { transition: none; } }
+/* Isi panel: hanya formulir, tanpa menu, header, tab, panduan, dan preview. */
+.admin-embedded .admin-sidebar, .admin-embedded .admin-topbar, .admin-embedded .skip-link, .admin-embedded .admin-heading,
+.admin-embedded .homepage-tabs, .admin-embedded .about-tabs, .admin-embedded .admin-page-guide,
+.admin-embedded [data-home-preview], .admin-embedded .promo-preview, .admin-embedded .promo-preview-stack { display: none !important; }
+.admin-embedded .admin-layout, .admin-embedded .admin-workspace { display: block; min-height: 0; margin: 0; padding: 0; }
+.admin-embedded .admin-content { padding: 1rem; max-width: none; }
+.admin-embedded .homepage-editor, .admin-embedded .promo-editor { display: block; }
+/* Inside the side panel the save button sits at the bottom, so the "Kolom edit" notice moves to the top. */
+.admin-embedded .preview-edit-announcement { top: .75rem; bottom: auto; }

@@ -31,7 +31,7 @@ class AdminContentModel extends Model
     {
         $query = $this->source($resource)->where('id', $id);
         if ($resource === 'homepage') {
-            $query->where('section_key !=', \Config\TitleAnimation::SECTION);
+            $query->whereNotIn('section_key', [\Config\TitleAnimation::SECTION, \App\Services\SiteTimezone::SECTION, \Config\SectionTitles::SECTION]);
         }
 
         return $query->get()->getRowArray();
@@ -45,7 +45,7 @@ class AdminContentModel extends Model
         }
         $query = $this->source($resource)->whereIn('id', $ids);
         if ($resource === 'homepage') {
-            $query->where('section_key !=', \Config\TitleAnimation::SECTION);
+            $query->whereNotIn('section_key', [\Config\TitleAnimation::SECTION, \App\Services\SiteTimezone::SECTION, \Config\SectionTitles::SECTION]);
         }
 
         return $query->orderBy('id', 'DESC')->get()->getResultArray();
@@ -56,8 +56,8 @@ class AdminContentModel extends Model
         $definition = self::definition($resource);
         $query = $this->source($resource);
         if ($resource === 'homepage') {
-            // Title animations share this table but have their own page.
-            $query->where('section_key !=', \Config\TitleAnimation::SECTION);
+            // Settings share this table but have their own pages and permissions.
+            $query->whereNotIn('section_key', [\Config\TitleAnimation::SECTION, \App\Services\SiteTimezone::SECTION, \Config\SectionTitles::SECTION]);
         }
         if ($search !== '') {
             $query->like($definition['name'], $search);

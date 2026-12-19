@@ -27,7 +27,7 @@ class AdminDashboardModel extends Model
     public function monthlyApplications(): array
     {
         $utc = new DateTimeZone('UTC');
-        $local = new DateTimeZone('Asia/Jakarta');
+        $local = jm_timezone();
         $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
         $first = (new DateTimeImmutable('first day of this month', $local))->setTime(0, 0)->modify('-5 months');
         $series = [];

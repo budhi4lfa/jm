@@ -4,6 +4,7 @@
 <header class="admin-heading admin-panel-head"><div><p class="admin-muted">Pilih barang untuk promo</p><h1><?= esc($promo['title']) ?></h1><a class="text-link" href="<?= esc(site_url('admin/promo'), 'attr') ?>">← Kembali ke daftar promo</a></div>
     <a class="btn jm-btn jm-btn-secondary" href="<?= esc(site_url('admin/homepage/produk/tambah'), 'attr') ?>"><i class="bi bi-plus-lg" aria-hidden="true"></i> Tambah barang baru</a>
 </header>
+<?= $this->setVar('guide', \Config\AdminGuide::page('promo-pick'))->include('Admin/Components/page_guide') ?>
 <?php require APPPATH . 'Views/Admin/Components/promo_tabs.php'; ?>
 <section class="admin-panel">
     <p class="admin-muted">Centang barang yang ikut promo ini (<?= esc(jm_promo_period($promo)) ?>), lalu isi diskonnya. Harga promo dihitung dari harga normal dan bisa diubah per barang di tab Produk Promo. Setelah promo berakhir, barang tetap tampil di kategorinya dengan harga normal.</p>

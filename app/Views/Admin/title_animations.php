@@ -2,10 +2,12 @@
 <?= $this->extend('Layouts/admin') ?>
 <?= $this->section('dashboard') ?>
 <header class="admin-heading"><h1>Animasi Judul</h1><p class="admin-muted">Pilih animasi judul dan kata yang diberi marker merah untuk Beranda, Tentang Kami, dan Layanan. Contohnya langsung diputar di bawah pilihan.</p></header>
+<?= $this->setVar('guide', \Config\AdminGuide::page('title-animations'))->include('Admin/Components/page_guide') ?>
 <section class="admin-panel">
     <p class="admin-muted">Animasi diputar sekali saat judul terlihat. Pengunjung yang mengaktifkan “kurangi gerakan” di perangkatnya langsung melihat judul jadi. Animasi teks di banner carousel Promo diatur terpisah di <a href="<?= esc(site_url('admin/promo/banner-carousel'), 'attr') ?>">Banner Carousel</a>.</p>
     <?php if ($errors !== []): ?><div class="admin-error" role="alert"><strong>Periksa data berikut:</strong><ul><?php foreach ($errors as $error): ?><li><?= esc($error) ?></li><?php endforeach ?></ul></div><?php endif ?>
-    <form method="post" action="<?= esc(site_url('admin/animasi-judul'), 'attr') ?>" data-admin-submit data-title-animation-editor data-marker-effects="<?= implode(' ', TitleAnimation::MARKER_EFFECTS) ?>">
+    <p class="preview-edit-hint">Klik contoh judul untuk melihat keterangannya sebelum memilih “Edit bagian ini”.</p>
+    <form method="post" action="<?= esc(site_url('admin/animasi-judul'), 'attr') ?>" data-edit-resource="animasi-judul" data-edit-id="0" data-admin-submit data-title-animation-editor data-marker-effects="<?= implode(' ', TitleAnimation::MARKER_EFFECTS) ?>">
         <?= csrf_field() ?><input type="hidden" name="record_version" value="<?= (int) $version ?>">
         <button class="btn jm-btn jm-btn-secondary title-animation-all" type="button" data-title-recommend-all hidden><i class="bi bi-stars" aria-hidden="true"></i> Pakai semua rekomendasi</button>
         <div class="admin-form-grid">
@@ -22,7 +24,7 @@
                     <p class="admin-error" role="alert" data-title-words-error hidden>Pilih minimal satu kata.</p>
                 </fieldset>
                 <p class="admin-muted" data-title-words-off hidden>Animasi ini tidak memakai marker merah. Pilih Fade up + marker merah atau Marker highlight untuk menentukan katanya.</p>
-                <div class="title-animation-demo<?= $page === 'about' ? ' is-dark' : '' ?>" aria-hidden="true">
+                <div class="title-animation-demo<?= $page === 'about' ? ' is-dark' : '' ?>" data-preview-local-field="animation[<?= $page ?>]" data-preview-location="<?= esc($label . ' → Animasi judul', 'attr') ?>">
                     <?php foreach (array_keys(TitleAnimation::EFFECTS) as $effect): ?><div data-title-demo="<?= $effect ?>"<?= $selected[$page] === $effect ? '' : ' hidden' ?>><?= jm_animated_title('p', $titles[$page], $effect, $selected['words'][$page]) ?></div><?php endforeach ?>
                 </div>
                 <p class="admin-muted" id="animation-<?= $page ?>-hint"><strong>★ Rekomendasi: <?= esc(TitleAnimation::EFFECTS[$recommended][0]) ?>.</strong> <?= esc($reason) ?></p>

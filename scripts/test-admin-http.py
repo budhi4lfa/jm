@@ -292,7 +292,8 @@ def branches_and_promos_journey():
     for fields in [alpha, beta]:
         assert post(path + '/tambah', form(path + '/tambah', editor) | fields, opener=editor)[0] == 200
     home = request('', opener=anonymous)[1]
-    assert b'Belum ada promo yang sedang berlangsung.' in home and b'vendor-callout' not in home
+    # The active vendor invitation sits below Promo Terbaru on the homepage.
+    assert b'Belum ada promo yang sedang berlangsung.' in home and home.find(b'class="vendor-callout"') > home.find(b'id="promo-terbaru"') > 0
     now = datetime.now(timezone(timedelta(hours=7)))
     for i in range(6):
         fields = {'title': f'Promo Terbaru Uji {i}', 'slug': f'promo-terbaru-uji-{i}', 'description': 'Penawaran sintetis untuk pengujian tampilan.', 'starts_at': (now + timedelta(days=1) if i == 5 else now - timedelta(days=i+1)).strftime('%Y-%m-%dT%H:%M'), 'ends_at': (now + timedelta(days=3)).strftime('%Y-%m-%dT%H:%M'), 'is_active': '1', 'record_version': '1'}

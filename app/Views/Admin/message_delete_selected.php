@@ -1,6 +1,7 @@
 <?= $this->extend('Layouts/admin') ?>
 <?= $this->section('dashboard') ?>
 <header class="admin-heading"><h1>Hapus <?= count($rows) ?> pesan</h1></header>
+<?= $this->setVar('guide', \Config\AdminGuide::deletion('messages', 'Ya, hapus ' . count($rows) . ' pesan'))->include('Admin/Components/page_guide') ?>
 <section class="admin-panel">
     <p>Hapus <?= count($rows) ?> pesan berikut? Pesan dihapus permanen dan tidak dapat dikembalikan. Aktivitas penghapusan tetap tercatat.</p>
     <ul class="admin-document-list">

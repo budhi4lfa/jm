@@ -116,7 +116,8 @@ class VendorForm
             }
 
             $formatError = match ($field[3] ?? '') {
-                'email' => filter_var($value, FILTER_VALIDATE_EMAIL) === false ? 'Masukkan alamat email yang valid.' : null,
+                // A quoted name such as "<a@x>,<b@y>"@z is valid syntax but reads as several recipients.
+                'email' => filter_var($value, FILTER_VALIDATE_EMAIL) === false || str_contains($value, '"') ? 'Masukkan alamat email yang valid.' : null,
                 'nib' => preg_match('/\A[0-9 .-]+\z/', $value) !== 1 || strlen(preg_replace('/[^0-9]/', '', $value)) !== 13
                     ? 'NIB harus berisi 13 angka. Kosongkan jika belum ada.' : null,
                 'npwp' => preg_match('/\A[0-9 .-]+\z/', $value) !== 1 || ! in_array(strlen(preg_replace('/[^0-9]/', '', $value)), [15, 16], true)

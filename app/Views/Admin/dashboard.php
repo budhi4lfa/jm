@@ -7,9 +7,10 @@ $labels = ['total' => 'Total pengajuan'] + VendorApplicationModel::STATUS_LABELS
 $icons = ['total' => 'bi-inboxes', 'pending_review' => 'bi-clock', 'in_review' => 'bi-search', 'needs_revision' => 'bi-pencil-square', 'approved' => 'bi-check-circle', 'rejected' => 'bi-x-circle'];
 $dashboardUrl = url_to('admin.dashboard');
 $localDate = static fn (string $value): string => (new DateTimeImmutable($value, new DateTimeZone('UTC')))
-    ->setTimezone(new DateTimeZone('Asia/Jakarta'))->format('d/m/Y H:i') . ' WIB';
+    ->setTimezone(jm_timezone())->format('d/m/Y H:i') . ' ' . jm_timezone_code();
 ?>
 <header class="admin-heading"><h1>Ringkasan</h1></header>
+<?= $this->setVar('guide', \Config\AdminGuide::page('dashboard', ['admin' => $admin]))->include('Admin/Components/page_guide') ?>
 
 <?php if ($canReview): ?>
     <section class="admin-stat-grid" aria-label="Jumlah pengajuan vendor">
@@ -48,7 +49,7 @@ $localDate = static fn (string $value): string => (new DateTimeImmutable($value,
         <?php endif ?>
     </section>
     <section class="admin-panel" aria-labelledby="admin-chart-title">
-        <div class="admin-panel-head"><div><h2 id="admin-chart-title">Pengajuan per Bulan</h2><p class="admin-muted">Enam bulan terakhir · WIB</p></div></div>
+        <div class="admin-panel-head"><div><h2 id="admin-chart-title">Pengajuan per Bulan</h2><p class="admin-muted">Enam bulan terakhir · <?= esc(jm_timezone_code()) ?></p></div></div>
         <?php $chartMax = max(1, ...array_column($months, 'count')); ?>
         <ol class="admin-chart">
             <?php foreach ($months as $month): ?>

@@ -20,8 +20,8 @@ use Throwable;
 
 class Tracking extends BaseController
 {
-    private const TRACKING = 'vendor_tracking_access';
-    private const REVISION = 'vendor_revision_draft';
+    public const TRACKING = 'vendor_tracking_access';
+    public const REVISION = 'vendor_revision_draft';
     private const ATTEMPTS = 'vendor_tracking_attempts';
 
     protected $helpers = ['url', 'form', 'public_site'];
@@ -120,6 +120,12 @@ class Tracking extends BaseController
         $draft = $this->revisionDraft($application, $scope);
         if ($draft === null || ! hash_equals($draft['id'], $this->postText('draft_id', 32))) {
             return $this->goTo('vendor.revision');
+        }
+        // Shares the hourly and daily allowance of the application form.
+        $uploads = $this->request->getFiles();
+        if (VendorFiles::inRequest($uploads) && ! ($this->throttle('vendor_upload_' . $this->network(), $this->portal->uploadsPerHour, HOUR)
+            && $this->throttle('vendor_upload_mb_' . $this->network(), $this->portal->uploadMegabytesPerDay, DAY, VendorFiles::requestMegabytes($uploads)))) {
+            return $this->revisionPage($application, $scope, $note, $draft, ['submit' => 'Terlalu banyak unggahan dari jaringan ini. Coba lagi dalam beberapa menit.'], 429);
         }
 
         $errors = $this->readRevision($draft);
@@ -318,9 +324,9 @@ class Tracking extends BaseController
         $attempts[$action] = $bucket;
         session()->set(self::ATTEMPTS, $attempts);
 
-        $key = 'vendor_' . $action . '_' . hash('sha256', $this->request->getIPAddress());
+        $key = 'vendor_' . $action . '_' . $this->network();
 
-        return service('throttler')->check($key, $limit, 300);
+        return $this->throttle($key, $limit, 300);
     }
 
     private function postText(string $key, int $limit): string

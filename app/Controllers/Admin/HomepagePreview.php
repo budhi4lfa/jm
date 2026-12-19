@@ -12,7 +12,11 @@ class HomepagePreview extends Manage
 {
     public function index(): ResponseInterface
     {
-        return $this->response->setBody($this->page(model(PublicContentModel::class)->homepage()));
+        $section = $this->request->getGet('section');
+        if (in_array($section, ['services_hero', 'promo_hero'], true)) {
+            return $this->response->setBody($this->sectionPage($section));
+        }
+        return $this->response->setBody($this->page(model(PublicContentModel::class)->homepage($this->text($this->request->getGet('kategori'), 120))));
     }
 
     public function renderDraft(): ResponseInterface
@@ -34,6 +38,7 @@ class HomepagePreview extends Manage
             $draft['normal_price'] = null;
         }
         $draft['id'] = $id > 0 ? $id : PHP_INT_MAX;
+        $draft['preview_record_id'] = $id;
         $draft['image_key'] = $old['image_key'] ?? null;
         $draft['draft_image'] = $this->request->getPost('preview_image') === '1';
         if ($this->request->getPost('remove_image_key') === '1' && ! $draft['draft_image']) {
@@ -43,7 +48,12 @@ class HomepagePreview extends Manage
             $draft['preview_image_url'] = site_url('admin/' . ContentConfig::path($resource) . '/gambar/' . $id . '/image_key');
         }
 
-        $data = model(PublicContentModel::class)->homepage();
+        if ($resource === 'homepage' && in_array($draft['section_key'], ['services_hero', 'promo_hero'], true)) {
+            return $this->response->setJSON(['html' => $this->sectionPage($draft['section_key'], $draft), 'token' => csrf_hash()]);
+        }
+
+        $requestedCategory = $this->text($this->request->getPost('preview_category'), 120);
+        $data = model(PublicContentModel::class)->homepage($requestedCategory);
         if ($resource === 'latar-produk') {
             $data['productsBackground'] = $draft;
         } elseif ($resource === 'homepage') {
@@ -62,18 +72,31 @@ class HomepagePreview extends Manage
                 $categories = $this->applyDraft($categories, $draft);
             }
             $data['categories'] = $categories;
+            $data['selectedCategory'] = null;
+            foreach ($categories as $candidate) {
+                if ($candidate['slug'] === $requestedCategory || ($resource === 'kategori' && $requestedCategory !== ''
+                    && ($old['slug'] ?? '') === $requestedCategory && (int) $candidate['id'] === $id)) {
+                    $data['selectedCategory'] = $candidate;
+                    break;
+                }
+            }
+            $categoryId = $data['selectedCategory']['id'] ?? null;
             $names = array_column($categories, 'name', 'id');
-            $products = db_connect()->table('products')->where('is_active', 1)->where('is_featured', 1)->get()->getResultArray();
+            $slugs = array_column($categories, 'slug', 'id');
+            $query = db_connect()->table('products')->where('is_active', 1);
+            $query->where($categoryId === null ? 'is_featured' : 'category_id', $categoryId ?? 1);
+            $products = $query->get()->getResultArray();
             if ($resource === 'produk') {
-                $products = $this->applyDraft($products, $draft['is_featured'] === '1' ? $draft : array_replace($draft, ['is_active' => 0]));
+                $visible = $categoryId === null ? $draft['is_featured'] === '1' : (int) $draft['category_id'] === (int) $categoryId;
+                $products = $this->applyDraft($products, $visible ? $draft : array_replace($draft, ['is_active' => 0]));
             }
             $data['products'] = [];
             foreach ($this->ordered($products) as $product) {
                 if (isset($names[$product['category_id']])) {
-                    $data['products'][] = $product + ['category_name' => $names[$product['category_id']]];
+                    $data['products'][] = $product + ['category_name' => $names[$product['category_id']], 'category_slug' => $slugs[$product['category_id']]];
                 }
             }
-            $data['products'] = model(PublicContentModel::class)->withPromos(array_slice($data['products'], 0, 8));
+            $data['products'] = model(PublicContentModel::class)->withPromos($categoryId === null ? array_slice($data['products'], 0, 8) : $data['products']);
         }
 
         return $this->response->setJSON(['html' => $this->page($data), 'token' => csrf_hash()]);
@@ -98,5 +121,19 @@ class HomepagePreview extends Manage
     private function page(array $data): string
     {
         return view('Public/home', $data + ['pageTitle' => 'Pratinjau Beranda', 'activePage' => 'home', 'isHomepagePreview' => true, 'titleAnimations' => model(PublicContentModel::class)->titleAnimations()], ['saveData' => false]);
+    }
+
+    private function sectionPage(string $section, ?array $draft = null): string
+    {
+        $content = model(PublicContentModel::class);
+        $hero = $draft ?? ($content->section($section)[0] ?? ['section_key' => $section]);
+        $view = $section === 'services_hero' ? 'services' : 'promos';
+        return view('Public/' . $view, [
+            'hero' => $hero, 'profile' => $content->profile(), 'services' => $content->services(),
+            'promos' => $content->promos(), 'slides' => [], 'carouselSettings' => [],
+            'productSummary' => $content->promoProductSummary(), 'categories' => $content->categories(),
+            'pageTitle' => 'Pratinjau banner', 'activePage' => $view, 'isHomepagePreview' => true,
+            'titleAnimations' => $content->titleAnimations(),
+        ], ['saveData' => false]);
     }
 }

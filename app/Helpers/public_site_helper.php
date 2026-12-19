@@ -1,5 +1,37 @@
 <?php
 
+function jm_preview_edit(bool $enabled, string $resource, array $row, string $field): string
+{
+    if (! $enabled) {
+        return '';
+    }
+    $target = \Config\PreviewGuide::target($resource, $row, $field);
+    return $target === [] ? '' : ' data-preview-edit="' . esc(json_encode($target, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), 'attr') . '"';
+}
+
+/** Judul bagian halaman publik yang bisa diubah dari admin (Kelola Homepage → Judul Bagian). */
+function jm_section_title(string $key): string
+{
+    static $cache = [];
+    $request = spl_object_id(service('request'));
+    if (! isset($cache[$request])) {
+        $row = null;
+        try {
+            $row = db_connect()->table('homepage_contents')->select('body')->where('section_key', \Config\SectionTitles::SECTION)
+                ->where('item_key', 'main')->get()->getRowArray();
+        } catch (\Throwable) { /* Defaults keep public pages working before the first save. */ }
+        $cache = [$request => \Config\SectionTitles::resolve($row['body'] ?? null)];
+    }
+
+    return $cache[$request][$key] ?? '';
+}
+
+/** Lets the admin preview point to the title field and update the text while typing. */
+function jm_section_title_attrs(bool $preview, string $key): string
+{
+    return $preview ? ' data-section-title="' . esc($key, 'attr') . '"' . jm_preview_edit(true, 'judul-bagian', [], $key) : '';
+}
+
 function jm_media_key_is_valid(string $key): bool
 {
     return preg_match('/\A[a-z0-9][a-z0-9_-]{0,119}\.(?:jpe?g|png|webp)\z/i', $key) === 1;
@@ -94,10 +126,10 @@ function jm_cta_url(?string $url): ?string
     return site_url(ltrim($url, '/'));
 }
 
-function jm_promo_period(array $promo): string
+function jm_promo_period(array $promo, ?DateTimeZone $zone = null): string
 {
     $utc = new DateTimeZone('UTC');
-    $local = new DateTimeZone('Asia/Jakarta');
+    $local = $zone ?? jm_timezone();
     $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     $format = static function (string $timestamp) use ($utc, $local, $months): string {
         $day = (new DateTimeImmutable($timestamp, $utc))->setTimezone($local);
@@ -111,13 +143,13 @@ function jm_promo_period(array $promo): string
 }
 
 /**
- * Days left until a promo ends, counted in WIB calendar days like jm_promo_period().
+ * Days left until a promo ends, counted in the website's local calendar days.
  *
  * @return array{label: string, urgent: bool}
  */
 function jm_promo_remaining(string $endsAt, ?DateTimeImmutable $now = null): array
 {
-    $local = new DateTimeZone('Asia/Jakarta');
+    $local = jm_timezone();
     $today = ($now ?? new DateTimeImmutable())->setTimezone($local)->setTime(0, 0);
     $lastDay = (new DateTimeImmutable($endsAt, new DateTimeZone('UTC')))->setTimezone($local)->setTime(0, 0);
     $days = max(0, (int) $today->diff($lastDay)->format('%r%a'));

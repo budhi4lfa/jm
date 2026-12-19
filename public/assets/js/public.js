@@ -5,6 +5,26 @@ if (document.body.dataset.formPage) history.replaceState(history.state, '', docu
 const navToggle = document.querySelector('.nav-toggle');
 const publicNav = document.querySelector('#public-nav');
 
+// Admin previews can follow the public category currently being viewed in another tab.
+if (document.body.classList.contains('page-home')) {
+    const productSection = document.querySelector('#produk[data-product-category]');
+    if (productSection) {
+        const publishPreviewContext = () => {
+            if (document.visibilityState === 'hidden') return;
+            try {
+                localStorage.setItem('jembermart.frontend.preview', JSON.stringify({
+                    category: productSection.dataset.productCategory, width: innerWidth, updatedAt: Date.now(),
+                }));
+            } catch { /* Browsing and editing also work when browser storage is disabled. */ }
+        };
+        publishPreviewContext();
+        window.addEventListener('pageshow', publishPreviewContext);
+        window.addEventListener('focus', publishPreviewContext);
+        window.addEventListener('resize', publishPreviewContext);
+        document.addEventListener('visibilitychange', publishPreviewContext);
+    }
+}
+
 document.querySelectorAll('.about-hero-photo').forEach(image => {
     const fallback = () => { image.hidden = true; const hero = image.closest('.about-hero'); hero.dataset.aboutBackground = 'auto'; hero.dataset.aboutOverlay = '0'; };
     image.addEventListener('error', fallback);
@@ -69,6 +89,8 @@ if (contactForm) {
     const fields = [...contactForm.querySelectorAll('input[required], textarea[required]')];
     const button = contactForm.querySelector('button[type="submit"]');
     const buttonLabel = contactForm.querySelector('[data-contact-submit-label]');
+    const result = contactForm.querySelector('[data-contact-status]');
+    let sending = false;
     contactForm.noValidate = true;
     const validate = (field) => {
         const label = {name: 'nama lengkap', email: 'email', message: 'pesan'}[field.name];
@@ -84,23 +106,70 @@ if (contactForm) {
         field.setAttribute('aria-invalid', String(Boolean(error)));
         return !error;
     };
-    const setSending = (sending) => {
-        button.disabled = sending;
-        buttonLabel.textContent = sending ? 'Mengirim…' : 'Kirim pesan';
+    const setSending = (value) => {
+        sending = value;
+        button.disabled = value;
+        buttonLabel.textContent = value ? 'Mengirim…' : 'Kirim pesan';
+        contactForm.setAttribute('aria-busy', String(value));
+    };
+    const showResult = (message, success = false) => {
+        result.querySelector('[data-contact-status-message]').textContent = message;
+        result.querySelector('[data-contact-status-icon]').className = `bi ${success ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill'}`;
+        result.classList.toggle('contact-status-error', !success);
+        result.setAttribute('role', success ? 'status' : 'alert');
+        result.hidden = false;
+        result.focus({preventScroll: true});
     };
     fields.forEach(field => field.addEventListener('input', () => {
         if (field.getAttribute('aria-invalid') === 'true') validate(field);
     }));
-    contactForm.addEventListener('submit', (event) => {
+    contactForm.addEventListener('submit', async (event) => {
+        if (sending) { event.preventDefault(); return; }
         const invalid = fields.filter(field => !validate(field));
         if (invalid.length) { event.preventDefault(); invalid[0].focus(); return; }
+        if (!window.fetch || !window.FormData) { setSending(true); return; }
+        event.preventDefault();
+        const payload = new FormData(contactForm);
+        result.hidden = true;
         setSending(true);
+        try {
+            const response = await fetch(contactForm.action, {
+                method: 'POST', body: payload, credentials: 'same-origin',
+                headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'},
+            });
+            if (!response.headers.get('content-type')?.includes('application/json')) {
+                showResult(response.status === 403
+                    ? 'Sesi formulir berakhir. Salin pesan Anda, lalu muat ulang halaman sebelum mengirim kembali.'
+                    : 'Status pengiriman belum dapat dipastikan. Isian Anda tetap tersimpan; periksa koneksi sebelum mencoba kembali.');
+                return;
+            }
+            const data = await response.json();
+            const csrf = contactForm.elements.namedItem(contactForm.dataset.csrfName);
+            if (csrf && typeof data.token === 'string') csrf.value = data.token;
+            if (response.ok && data.sent === true) {
+                // Keep any edits made while the previous message was being sent.
+                fields.forEach(field => { if (field.value === payload.get(field.name)) field.value = ''; });
+                showResult(contactForm.dataset.contactSuccess, true);
+            } else {
+                fields.forEach(field => {
+                    const error = data.errors?.[field.name];
+                    if (typeof error !== 'string') return;
+                    const hint = document.getElementById(`${field.id}-error`);
+                    hint.textContent = error;
+                    hint.hidden = false;
+                    field.setAttribute('aria-invalid', 'true');
+                });
+                showResult(typeof data.error === 'string' ? data.error : 'Pesan belum dapat dikirim. Silakan coba kembali beberapa saat lagi.');
+            }
+        } catch {
+            showResult('Status pengiriman belum dapat dipastikan. Isian Anda tetap tersimpan; periksa koneksi sebelum mencoba kembali.');
+        } finally {
+            setSending(false);
+        }
     });
     // The browser may restore this page with the button still disabled.
     window.addEventListener('pageshow', () => setSending(false));
-    const result = contactForm.querySelector('[data-contact-status]');
-    if (result) {
-        result.scrollIntoView({block: 'center'});
+    if (!result.hidden) {
         result.focus({preventScroll: true});
     }
 }

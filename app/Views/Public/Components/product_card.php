@@ -11,18 +11,18 @@ $productIcon = match (true) {
 };
 $productDescription = $product['description'] ?? '';
 ?>
-<article class="surface-card product-card">
-    <div class="card-visual product-visual" aria-hidden="true" data-product-image="<?= $productHasImage ? '1' : '0' ?>">
+<article class="surface-card product-card"<?= jm_preview_edit(! empty($isHomepagePreview), 'produk', $product, 'name') ?>>
+    <div class="card-visual product-visual"<?= jm_preview_edit(! empty($isHomepagePreview), 'produk', $product, 'image_key') ?> aria-hidden="true" data-product-image="<?= $productHasImage ? '1' : '0' ?>">
         <span class="product-image-fallback"><i class="bi <?= $productIcon ?>"></i><span><?= esc($categoryName) ?></span></span>
         <?php if ($productHasImage): ?><img<?= $productImage !== null ? ' src="' . esc($productImage, 'attr') . '"' : '' ?> alt="" loading="lazy" width="1000" height="1000"<?= ! empty($product['draft_image']) ? ' data-draft-image' : '' ?>><?php endif ?>
     </div>
     <div class="card-copy">
-        <p class="category-caption"><?= esc($categoryName) ?></p>
-        <h3><?= esc($product['name']) ?></h3>
-        <?php require APPPATH . 'Views/Public/Components/product_description.php'; ?>
+        <p class="category-caption"<?= jm_preview_edit(! empty($isHomepagePreview), 'produk', $product, 'category_id') ?>><?= esc($categoryName) ?></p>
+        <h3<?= jm_preview_edit(! empty($isHomepagePreview), 'produk', $product, 'name') ?>><?= esc($product['name']) ?></h3>
+        <div<?= jm_preview_edit(! empty($isHomepagePreview), 'produk', $product, 'description') ?>><?php require APPPATH . 'Views/Public/Components/product_description.php'; ?></div>
         <?php if ((int) ($product['normal_price'] ?? 0) > 0): ?>
-            <?php if (trim($product['unit'] ?? '') !== ''): ?><p class="product-unit"><?= esc($product['unit']) ?></p><?php endif ?>
-            <div class="product-price">
+            <?php if (trim($product['unit'] ?? '') !== ''): ?><p class="product-unit"<?= jm_preview_edit(! empty($isHomepagePreview), 'produk', $product, 'unit') ?>><?= esc($product['unit']) ?></p><?php endif ?>
+            <div class="product-price"<?= jm_preview_edit(! empty($isHomepagePreview), 'produk', $product, 'normal_price') ?>>
                 <?php if (isset($product['promo_price'])): ?><del><span class="visually-hidden">Harga normal </span><?= esc(jm_rupiah((int) $product['normal_price'])) ?></del><?php endif ?>
                 <strong><?php if (isset($product['promo_price'])): ?><span class="visually-hidden">Harga promo </span><?php endif ?><?= esc(jm_rupiah((int) ($product['promo_price'] ?? $product['normal_price']))) ?></strong>
             </div>

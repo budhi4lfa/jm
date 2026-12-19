@@ -12,11 +12,11 @@ $logo = jm_media_url('logo', $profile['logo_key'] ?? null);
     <div class="jm-container header-inner">
         <a class="brand" href="<?= esc(url_to('public.home'), 'attr') ?>">
             <?php if ($logo !== null): ?>
-                <img class="brand-symbol brand-image" src="<?= esc($logo, 'attr') ?>" alt="" width="40" height="40">
+                <img class="brand-symbol brand-image"<?= jm_preview_edit(! empty($isHomepagePreview), 'tentang', $profile, 'logo_key') ?> src="<?= esc($logo, 'attr') ?>" alt="" width="40" height="40">
             <?php else: ?>
-                <span class="brand-symbol" aria-hidden="true">JM</span>
+                <span class="brand-symbol" aria-hidden="true"<?= jm_preview_edit(! empty($isHomepagePreview), 'tentang', $profile, 'logo_key') ?>>JM</span>
             <?php endif ?>
-            <span><?= esc($profile['display_name'] ?? 'Jember Mart') ?></span>
+            <span<?= jm_preview_edit(! empty($isHomepagePreview), 'tentang', $profile, 'display_name') ?>><?= esc($profile['display_name'] ?? 'Jember Mart') ?></span>
         </a>
         <button class="nav-toggle" type="button" aria-controls="public-nav" aria-expanded="false" hidden>
             <span class="nav-toggle-icon" aria-hidden="true"></span><span>Menu</span>

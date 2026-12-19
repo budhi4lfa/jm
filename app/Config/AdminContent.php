@@ -70,6 +70,8 @@ class AdminContent extends BaseConfig
             'image_key' => ['Gambar', 'image', ''],
             'cta_label' => ['Teks tombol', 'text', 'permit_empty|max_length[100]'],
             'cta_url' => ['Tujuan tombol', 'text', 'permit_empty|max_length[255]'],
+            'cta2_label' => ['Teks tombol kedua', 'text', 'permit_empty|max_length[100]'],
+            'cta2_url' => ['Tujuan tombol kedua', 'text', 'permit_empty|max_length[255]'],
             'display_order' => ['Urutan tampilan', 'number', 'required|integer|greater_than_equal_to[0]|less_than_equal_to[99999]'],
             'is_active' => ['Aktif', 'checkbox', 'required|in_list[0,1]'],
         ]],

@@ -19,6 +19,14 @@ use CodeIgniter\Config\BaseService;
  */
 class Services extends BaseService
 {
+    public static function siteTimezone(bool $getShared = true): \App\Services\SiteTimezone
+    {
+        if ($getShared) {
+            return static::getSharedInstance('siteTimezone');
+        }
+        return new \App\Services\SiteTimezone(db_connect());
+    }
+
     /*
      * public static function example($getShared = true)
      * {

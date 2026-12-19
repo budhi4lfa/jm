@@ -31,6 +31,7 @@ class ContactMessageModel extends Model
     /** @param array{q: string, status: string, from: string, to: string} $filters */
     public function listing(array $filters, int $page): array
     {
+        $zone = jm_timezone();
         $query = $this->db->table($this->table);
         if ($filters['q'] !== '') {
             $query->groupStart()->like('name', $filters['q'])->orLike('email', $filters['q'])->orLike('message', $filters['q'])->groupEnd();
@@ -40,7 +41,7 @@ class ContactMessageModel extends Model
         }
         foreach (['from' => '>=', 'to' => '<='] as $key => $operator) {
             if ($filters[$key] !== '') {
-                $time = new \DateTimeImmutable($filters[$key] . ($key === 'from' ? ' 00:00:00' : ' 23:59:59'), new \DateTimeZone('Asia/Jakarta'));
+                $time = new \DateTimeImmutable($filters[$key] . ($key === 'from' ? ' 00:00:00' : ' 23:59:59'), $zone);
                 $query->where('created_at ' . $operator, $time->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s'));
             }
         }

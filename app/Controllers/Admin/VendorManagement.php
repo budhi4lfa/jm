@@ -34,6 +34,9 @@ class VendorManagement extends Manage
                 session()->setFlashdata('admin_notice', 'Pengajuan berhasil disimpan dan menunggu peninjauan.');
                 if ($receipt['revision_code'] !== null) {
                     session()->setFlashdata('manual_vendor_receipt', $receipt);
+                    if ($old !== null) {
+                        session()->setFlashdata('admin_notice', 'Pengajuan berhasil disimpan. Email vendor berubah, jadi kode revisi lama tidak berlaku lagi. Sampaikan kode baru di bawah kepada vendor.');
+                    }
                 }
                 return redirect()->to(url_to('admin.vendor.detail', $receipt['id']), 303);
             } catch (InvalidArgumentException $error) {

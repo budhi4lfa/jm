@@ -25,6 +25,9 @@ if (AdminModel::can($admin, 'admin_users')) {
 if (AdminModel::can($admin, 'activity')) {
     $links['admin/aktivitas'] = ['Aktivitas Admin', 'bi-clock-history'];
 }
+if (AdminModel::can($admin, 'settings')) {
+    $links['admin/pengaturan-waktu'] = ['Pengaturan Waktu', 'bi-globe'];
+}
 ?>
 <aside class="admin-sidebar" id="admin-sidebar">
     <a class="brand" href="<?= esc(url_to('admin.dashboard'), 'attr') ?>"><span class="brand-symbol" aria-hidden="true">JM</span> Jember Mart</a>

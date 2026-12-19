@@ -2,10 +2,14 @@
 
 namespace App\Services;
 
+use CodeIgniter\HTTP\DownloadResponse;
 use CodeIgniter\HTTP\Files\UploadedFile;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\VendorPortal;
+use FilesystemIterator;
 use InvalidArgumentException;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use RuntimeException;
 
 class VendorFiles
@@ -55,14 +59,32 @@ class VendorFiles
             }
         }
 
+        // Before the lock below: a scan can take seconds.
+        (new VirusScanner($this->config->clamavAddress))->check($temporaryPath);
+
         $token = bin2hex(random_bytes(16));
         $key = $token . '.' . self::MIME_EXTENSIONS[$mime][0];
         $name = mb_scrub($upload->getClientName(), 'UTF-8');
         $name = preg_replace('/[\x00-\x1f\x7f\/\\\\]+/u', '_', $name);
         $directory = $this->directory('staging', $draft);
-        $this->ensureDirectory($directory);
-        if (! $upload->move($directory, $key)) {
-            throw new RuntimeException('Could not move the vendor upload.');
+        // Uploads at the same moment must count and move one after another, or together they could exceed the limit.
+        $lock = @fopen(WRITEPATH . 'cache/vendor_storage.lock', 'c');
+        if ($lock === false || ! flock($lock, LOCK_EX)) {
+            log_message('error', 'Vendor upload storage could not be locked.');
+        }
+        try {
+            if (! $this->hasRoomFor($size)) {
+                log_message('critical', 'Vendor upload storage is full. Free some space or raise vendorportal.maxStorageBytes.');
+                throw new InvalidArgumentException('Penyimpanan berkas sedang penuh. Silakan hubungi Jember Mart atau coba lagi nanti.');
+            }
+            $this->ensureDirectory($directory);
+            if (! $upload->move($directory, $key)) {
+                throw new RuntimeException('Could not move the vendor upload.');
+            }
+        } finally {
+            if ($lock !== false) {
+                fclose($lock);
+            }
         }
         @chmod($directory, 0700);
         @chmod($directory . '/' . $key, 0600);
@@ -70,10 +92,88 @@ class VendorFiles
         return [
             'token' => $token,
             'key' => $key,
-            'original_name' => mb_substr(trim($name), 0, 180) ?: $key,
+            'original_name' => self::safeName($name, $mime),
             'mime_type' => $mime,
             'size_bytes' => $size,
         ];
+    }
+
+    /** True when the request carries at least one file, including a failed one. */
+    public static function inRequest(array $files): bool
+    {
+        $found = false;
+        array_walk_recursive($files, static function ($file) use (&$found): void {
+            $found = $found || ($file instanceof UploadedFile && $file->getError() !== UPLOAD_ERR_NO_FILE);
+        });
+
+        return $found;
+    }
+
+    /** Total size of the files in the request, rounded up to whole megabytes. */
+    public static function requestMegabytes(array $files): int
+    {
+        $bytes = 0;
+        array_walk_recursive($files, static function ($file) use (&$bytes): void {
+            $bytes += $file instanceof UploadedFile && $file->getError() === UPLOAD_ERR_OK ? (int) $file->getSize() : 0;
+        });
+
+        return max(1, (int) ceil($bytes / 1048576));
+    }
+
+    /** Shorten the name before its extension, so the extension always matches the checked file type. */
+    public static function safeName(string $name, string $mime): string
+    {
+        $allowed = self::MIME_EXTENSIONS[$mime] ?? ['bin'];
+        $name = trim($name);
+        $dot = strrpos($name, '.');
+        $extension = $dot === false ? '' : strtolower(substr($name, $dot + 1));
+        if (in_array($extension, $allowed, true)) {
+            $name = substr($name, 0, $dot);
+        } else {
+            $extension = $allowed[0];
+        }
+
+        return (mb_substr($name, 0, 179 - strlen($extension)) ?: 'berkas') . '.' . $extension;
+    }
+
+    /** The response type comes from the checked file type, never from the name that the vendor typed. */
+    public static function fileResponse(ResponseInterface $response, string $path, string $name, string $mime): DownloadResponse
+    {
+        $download = $response->download($path, null, true)->setFileName(self::safeName($name, $mime));
+        $download->setContentType(isset(self::MIME_EXTENSIONS[$mime]) ? $mime : 'application/octet-stream', '');
+
+        return $download;
+    }
+
+    /** Bytes used by every vendor file on disk: open drafts and submitted applications. */
+    public function storedBytes(): int
+    {
+        $total = 0;
+        foreach (['staging', 'vendor'] as $area) {
+            $root = WRITEPATH . 'uploads/' . $area;
+            if (! is_dir($root)) {
+                continue;
+            }
+            $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS),
+                RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD);
+            foreach ($files as $file) {
+                // Another request may remove a draft file during the count.
+                $total += (int) @filesize($file->getPathname());
+            }
+        }
+
+        return $total;
+    }
+
+    private function hasRoomFor(int $size): bool
+    {
+        if ($this->storedBytes() + $size > $this->config->maxStorageBytes) {
+            return false;
+        }
+        // Some shared hosts disable this function; the total limit still applies there.
+        $free = function_exists('disk_free_space') ? @disk_free_space(WRITEPATH) : false;
+
+        return $free === false || $free - $size >= $this->config->minFreeBytes;
     }
 
     public function stagedPath(string $draft, array $file): string
@@ -99,7 +199,7 @@ class VendorFiles
             return null;
         }
 
-        $download = $response->download($path, null, true)->setFileName($file['original_name']);
+        $download = self::fileResponse($response, $path, $file['original_name'], $file['mime_type']);
         if ($file['mime_type'] !== 'application/pdf') {
             $download->inline();
         }

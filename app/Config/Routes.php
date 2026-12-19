@@ -20,15 +20,21 @@ $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], static functio
     $routes->post('login', 'Login::authenticate');
     $routes->get('/', 'Dashboard::index', ['filter' => 'adminAuth:dashboard']);
     $routes->get('dashboard', 'Dashboard::index', ['as' => 'admin.dashboard', 'filter' => 'adminAuth:dashboard']);
+    $routes->get('pengaturan-waktu', 'TimeSettings::index', ['as' => 'admin.time_settings', 'filter' => 'adminAuth:settings']);
+    $routes->post('pengaturan-waktu', 'TimeSettings::save', ['filter' => 'adminAuth:settings']);
     $routes->get('aktivitas', 'Activity::index', ['as' => 'admin.activity', 'filter' => 'adminAuth:activity']);
     $routes->post('aktivitas/hapus', 'Activity::deleteSelected', ['filter' => 'adminAuth:activity']);
     $routes->get('homepage', 'Content::homepage', ['filter' => 'adminAuth:content']);
     $routes->get('animasi-judul', 'TitleAnimations::index', ['filter' => 'adminAuth:content']);
     $routes->post('animasi-judul', 'TitleAnimations::save', ['filter' => 'adminAuth:content']);
     $routes->get('homepage/bagian', 'Content::index/homepage', ['filter' => 'adminAuth:content']);
+    $routes->get('homepage/judul-bagian', 'SectionTitles::index', ['as' => 'admin.section_titles', 'filter' => 'adminAuth:content']);
+    $routes->post('homepage/judul-bagian', 'SectionTitles::save', ['filter' => 'adminAuth:content']);
     $routes->get('homepage/preview', 'HomepagePreview::index', ['as' => 'admin.homepage.preview', 'filter' => 'adminAuth:content']);
     $routes->post('homepage/preview', 'HomepagePreview::renderDraft', ['filter' => 'adminAuth:content']);
-    $routes->get('preview/(tentang|layanan)', 'Content::savedPreview/$1', ['as' => 'admin.content.preview', 'filter' => 'adminAuth:content']);
+    $routes->get('preview/(tentang|layanan|promo)', 'Content::savedPreview/$1', ['as' => 'admin.content.preview', 'filter' => 'adminAuth:content']);
+    $routes->get('preview/promo/(:num)', 'Content::previewPromo/$1', ['filter' => 'adminAuth:content']);
+    $routes->post('preview/promo/(:num)', 'Content::previewPromo/$1', ['filter' => 'adminAuth:content']);
     $routes->post('preview/tentang', 'Content::previewAbout', ['filter' => 'adminAuth:content']);
     $routes->get('promo/banner-carousel/preview/(:num)', 'Content::previewCarousel/$1', ['filter' => 'adminAuth:content']);
     $routes->post('promo/banner-carousel/preview/(:num)', 'Content::previewCarousel/$1', ['filter' => 'adminAuth:content']);
@@ -36,6 +42,7 @@ $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], static functio
 
     $routes->group('pengajuan-vendor', ['filter' => 'adminAuth:vendor'], static function (RouteCollection $routes): void {
         $routes->get('/', 'Vendors::index', ['as' => 'admin.vendors']);
+        $routes->get('rekap', 'Vendors::recap', ['as' => 'admin.vendor.recap']);
         $routes->get('tambah', 'VendorManagement::form', ['filter' => 'adminAuth:vendor_manage']);
         $routes->post('tambah', 'VendorManagement::save', ['filter' => 'adminAuth:vendor_manage']);
         $routes->get('edit/(:num)', 'VendorManagement::form/$1', ['filter' => 'adminAuth:vendor_manage']);
@@ -46,6 +53,7 @@ $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], static functio
         $routes->post('pulihkan/(:num)', 'VendorManagement::restore/$1', ['filter' => 'adminAuth:vendor_manage']);
         $routes->post('kode-revisi/(:num)', 'VendorManagement::renewCode/$1', ['filter' => 'adminAuth:vendor_manage']);
         $routes->get('detail/(:num)', 'Vendors::detail/$1', ['as' => 'admin.vendor.detail']);
+        $routes->get('detail/(:num)/laporan', 'Vendors::report/$1', ['as' => 'admin.vendor.report']);
         $routes->post('detail/(:num)/status', 'Vendors::status/$1');
         $routes->get('detail/(:num)/dokumen/(:num)', 'Vendors::document/$1/$2', ['as' => 'admin.vendor.document']);
     });
@@ -110,6 +118,7 @@ $routes->group('', ['namespace' => 'App\Controllers\Vendor'], static function (R
     $routes->get('pengajuan-vendor/berkas/(:segment)', 'Application::file/$1', ['as' => 'vendor.file']);
     $routes->post('pengajuan-vendor/submit', 'Application::submit', ['as' => 'vendor.submit']);
     $routes->get('pengajuan-berhasil', 'Application::success', ['as' => 'vendor.success']);
+    $routes->post('pengajuan-vendor/hapus-data', 'Application::forget', ['as' => 'vendor.forget']);
     $routes->get('cek-status', 'Tracking::index', ['as' => 'vendor.status']);
     $routes->post('cek-status', 'Tracking::lookup');
     $routes->get('cek-status/revisi', 'Tracking::revision', ['as' => 'vendor.revision']);

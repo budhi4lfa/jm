@@ -1,6 +1,7 @@
 <?= $this->extend('Layouts/admin') ?>
 <?= $this->section('dashboard') ?>
 <header class="admin-heading"><h1>Hapus pesan</h1></header>
+<?= $this->setVar('guide', \Config\AdminGuide::deletion('messages', 'Ya, hapus pesan'))->include('Admin/Components/page_guide') ?>
 <section class="admin-panel">
     <p>Hapus pesan dari <strong><?= esc($row['name']) ?></strong> (<?= esc($row['email']) ?>)? Pesan dihapus permanen dan tidak dapat dikembalikan. Aktivitas penghapusan tetap tercatat.</p>
     <form method="post" action="<?= esc(site_url('admin/pesan-masuk/' . $row['id'] . '/hapus'), 'attr') ?>" class="admin-edit-form" data-admin-submit>

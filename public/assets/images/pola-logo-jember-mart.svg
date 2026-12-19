@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="460" height="380" viewBox="0 0 460 380" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Pola garis tipis dari logo Jember Mart, digambar sendiri. Warna pucat solid agar tulisan bisa berupa garis tepi. -->
+  <defs>
+    <path id="huruf" d="M8 0V15Q8 22 4 22Q0 22 0 17M26 0H17V22H26M17 11H25M35 22V0L41.500 13L48 0V22M57 0V22H62A5.500 5.500 0 0 0 62 11H57M62 11A5.500 5.500 0 0 0 62 0H57M85 0H76V22H85M76 11H84M94 22V0H99A5.750 5.750 0 0 1 99 11.500H94M99 11.500L104 22M119 22V0L125.500 13L132 0V22M141 22L147.500 0L154 22M143.500 15H151.500M163 22V0H168A5.750 5.750 0 0 1 168 11.500H163M168 11.500L173 22M182 0H193M187.500 0V22"/>
+    <path id="bingkai" d="M-108-24Q-108-30-102-31Q0-46 102-31Q108-30 108-24V24Q108 30 102 31Q0 46-102 31Q-108 30-108 24Z"/>
+    <g id="papan">
+      <use xlink:href="#bingkai" stroke="#f6d9dd" stroke-width="2"/>
+      <use xlink:href="#bingkai" stroke="#f6d9dd" stroke-width="2" transform="scale(1.070 1.140)"/>
+      <g transform="translate(-96.500 -11)">
+        <use xlink:href="#huruf" stroke="#f6d9dd" stroke-width="7.600"/>
+        <use xlink:href="#huruf" stroke="#fff" stroke-width="4.400"/>
+      </g>
+    </g>
+    <g id="logo">
+      <g stroke="#f6d9dd" stroke-width="2"><circle r="153"/><circle r="143"/><circle r="132"/></g>
+      <use xlink:href="#papan"/>
+    </g>
+  </defs>
+  <use xlink:href="#logo" transform="translate(115 95) rotate(-12) scale(.5)"/>
+  <use xlink:href="#logo" transform="translate(345 95) rotate(10) scale(.5)"/>
+  <use xlink:href="#logo" transform="translate(0 285) rotate(8) scale(.5)"/>
+  <use xlink:href="#logo" transform="translate(230 285) rotate(-10) scale(.5)"/>
+  <use xlink:href="#logo" transform="translate(460 285) rotate(8) scale(.5)"/>
+</svg>

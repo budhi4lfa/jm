@@ -105,6 +105,7 @@ class AdminVendorManagement extends AdminWrite
                     }
                 }
                 $company = VendorForm::companyForStorage($draft['company']);
+                $newCode = $old === null;
                 if ($old === null) {
                     $this->db->table('companies')->insert($company + $timestamps);
                     $companyId = (int) $this->db->insertID();
@@ -117,11 +118,13 @@ class AdminVendorManagement extends AdminWrite
                     $id = (int) $this->db->insertID();
                 } else {
                     $previousCompany = $this->db->table('companies')->where('id', $old['company_id'])->get()->getRowArray();
+                    // A replaced contact may still know the old code.
+                    $newCode = strtolower($previousCompany['email']) !== $company['email'];
                     $this->db->table('companies')->where('id', $old['company_id'])->update($company + ['updated_at' => $now]);
                     $this->db->table('vendor_applications')->where('id', $id)->where('version', $version)->update([
                         'status' => Application::STATUS_PENDING, 'version' => $version + 1, 'updated_at' => $now,
-                        'access_version' => (int) $old['access_version'] + (strtolower($previousCompany['email']) !== $company['email'] ? 1 : 0),
-                    ]);
+                        'access_version' => (int) $old['access_version'] + ($newCode ? 1 : 0),
+                    ] + ($newCode ? ['revision_code_hash' => password_hash($revisionCode, PASSWORD_DEFAULT)] : []));
                     if ($this->db->affectedRows() !== 1) {
                         throw new InvalidArgumentException('Data telah diperbarui. Muat ulang halaman.');
                     }
@@ -163,7 +166,7 @@ class AdminVendorManagement extends AdminWrite
                 ] + $timestamps);
                 $this->audit($actor, $old === null ? 'create_vendor' : 'update_vendor', 'vendor_application', $id, 'Data pengajuan vendor ' . ($old === null ? 'ditambahkan.' : 'diperbarui; keputusan perlu ditinjau ulang.'));
 
-                return $saved = ['id' => $id, 'registration_number' => $old['registration_number'] ?? $registration, 'revision_code' => $old === null ? $revisionCode : null];
+                return $saved = ['id' => $id, 'registration_number' => $old['registration_number'] ?? $registration, 'revision_code' => $newCode ? $revisionCode : null];
             });
         } catch (\Throwable $error) {
             // The connection can drop after the database has saved everything. Check before removing the

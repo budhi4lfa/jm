@@ -22,6 +22,7 @@
             <a class="btn jm-btn jm-btn-primary" href="<?= esc(url_to('vendor.status'), 'attr') ?>">Cek status pengajuan</a>
             <a class="btn jm-btn jm-btn-secondary" href="<?= esc(url_to('public.home'), 'attr') ?>">Kembali ke beranda</a>
         </div>
+        <?php require APPPATH . 'Views/Vendor/Components/forget.php'; ?>
     </div>
 </section>
 <?= $this->endSection() ?>

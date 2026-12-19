@@ -47,12 +47,47 @@ class Content extends Manage
         if ($resource === 'tentang') {
             $view = 'about';
             $data += ['pageTitle' => 'Tentang Kami', 'strengths' => $content->section('strength'), 'branches' => $content->branches()];
+        } elseif ($resource === 'promo') {
+            $view = 'promos';
+            $data += ['pageTitle' => 'Promo', 'hero' => $content->section('promo_hero')[0] ?? [],
+                'slides' => $content->promoSlides(), 'carouselSettings' => $content->carouselSettings(),
+                'promos' => $content->promos(), 'productSummary' => $content->promoProductSummary(), 'categories' => $content->categories()];
         } else {
             $view = 'services';
             $data += ['pageTitle' => 'Layanan', 'hero' => $content->section('services_hero')[0] ?? [], 'services' => $content->services()];
         }
 
         return $this->response->setBody(view('Public/' . $view, $data + ['activePage' => $view], ['saveData' => false]));
+    }
+
+    public function previewPromo(string $id = '0'): ResponseInterface
+    {
+        $old = (int) $id ? $this->found(model(AdminContentModel::class)->record('promo', (int) $id)) : [];
+        $promo = $old + ['id' => 0, 'title' => 'Judul promo', 'slug' => '', 'description' => '', 'banner_key' => null,
+            'starts_at' => gmdate('Y-m-d H:i:s'), 'ends_at' => gmdate('Y-m-d H:i:s', time() + 86400)];
+        if ($this->request->is('post')) {
+            [$data, $errors] = (new AdminContent(db_connect()))->validate('promo', $this->request->getPost(), $old ?: null);
+            foreach (['starts_at', 'ends_at'] as $field) {
+                if (isset($errors[$field]) || isset($errors['_form'])) $data[$field] = $promo[$field];
+            }
+            $promo = array_replace($promo, $data);
+            $promo['draft_banner_image'] = $this->request->getPost('preview_image') === '1';
+        }
+        $promo['preview_record_id'] = (int) $id;
+        $promo['preview_location'] = 'Promo → Detail promo';
+        $promo['title'] = trim($promo['title']) ?: 'Judul promo';
+        $promo['preview_banner_url'] = ! empty($old['banner_key']) && jm_media_url('promo', $old['banner_key']) !== null
+            ? site_url('admin/promo/gambar/' . (int) $id . '/banner_key') : null;
+        $products = (int) $id ? db_connect()->table('promo_items i')->select('p.*, i.promo_price, c.name AS category_name, c.slug AS category_slug')
+            ->join('products p', 'p.id = i.product_id')->join('product_categories c', 'c.id = p.category_id')
+            ->where('i.promo_id', (int) $id)->where('i.is_active', 1)->where('p.is_active', 1)->where('c.is_active', 1)
+            ->where('i.promo_price < p.normal_price')->orderBy('i.display_order')->orderBy('i.id')->get()->getResultArray() : [];
+        $content = model(PublicContentModel::class);
+        $html = view('Public/promo', compact('promo', 'products') + [
+            'profile' => $content->profile(), 'categories' => $content->categories(), 'pageTitle' => 'Pratinjau detail promo',
+            'activePage' => 'promos', 'isHomepagePreview' => true,
+        ], ['saveData' => false]);
+        return $this->request->is('post') ? $this->response->setJSON(['html' => $html, 'token' => csrf_hash()]) : $this->response->setBody($html);
     }
 
     public function index(string $resource): ResponseInterface
@@ -62,7 +97,8 @@ class Content extends Manage
         ['q' => $search, 'active' => $active, 'category' => $category] = $filters = $this->contentFilters($categories);
         $result = model(AdminContentModel::class)->listing($resource, $search, $active, max(1, (int) $this->text($this->request->getGet('page'))), (int) $category);
 
-        return $this->render('Admin/content_list', $result + compact('resource', 'definition', 'search', 'active', 'category', 'categories') + [
+        return $this->render('Admin/content_list', $result + compact('resource', 'definition', 'search', 'active', 'category', 'categories') + $this->previewOptions($resource) + [
+            'isContentForm' => false,
             'pageTitle' => 'Kelola ' . $definition['label'], 'query' => $this->query($filters),
             'promoTitles' => $resource === 'produk-promo' ? array_column(db_connect()->table('promos')->select('id, title')->get()->getResultArray(), 'title', 'id') : [],
             'shownSlides' => $resource === 'banner-promo' ? array_column(model(PublicContentModel::class)->promoSlides(), 'id') : [],
@@ -98,6 +134,7 @@ class Content extends Manage
     {
         $old = (int) $id ? $this->found(model(AdminContentModel::class)->record('banner-promo', (int) $id)) : [];
         $slide = $old + ['title' => 'Promo Jember Mart', 'description' => '', 'image_alt' => '', 'background_mode' => 'auto', 'text_position' => 'left', 'button_label' => 'Jelajahi', 'button_target' => 'list'];
+        $slide['preview_record_id'] = (int) $id;
         if ($this->request->is('post')) {
             [$data] = (new AdminContent(db_connect()))->validate('banner-promo', $this->request->getPost(), $old ?: null);
             $slide = array_replace($slide, $data);
@@ -111,7 +148,7 @@ class Content extends Manage
             }
         }
         $html = view('Admin/carousel_preview_document', ['slides' => [$slide], 'promos' => model(PublicContentModel::class)->promos(), 'carouselSettings' => [],
-            'textStill' => $this->request->is('post') && $this->request->getPost('preview_animate') !== '1'], ['saveData' => false]);
+            'isHomepagePreview' => true, 'textStill' => $this->request->is('post') && $this->request->getPost('preview_animate') !== '1'], ['saveData' => false]);
         return $this->request->is('post') ? $this->response->setJSON(['html' => $html, 'token' => csrf_hash()]) : $this->response->setBody($html);
     }
 
@@ -141,7 +178,7 @@ class Content extends Manage
         foreach (['starts_at', 'ends_at'] as $key) {
             if (isset($row[$key])) {
                 $row[$key] = (new \DateTimeImmutable($row[$key], new \DateTimeZone('UTC')))
-                    ->setTimezone(new \DateTimeZone('Asia/Jakarta'))->format('Y-m-d\TH:i');
+                    ->setTimezone(jm_timezone())->format('Y-m-d\TH:i');
             }
         }
 
@@ -168,6 +205,9 @@ class Content extends Manage
             }
         }
         $row['record_version'] = $this->version();
+        if ($resource === 'promo') {
+            $row['input_timezone'] = $input['input_timezone'] ?? 'WIB';
+        }
         if (in_array($resource, ['tentang', 'cabang'], true) && array_key_exists('map_coordinates', $input)) {
             $row['map_coordinates'] = $this->text($input['map_coordinates'], 100);
         }
@@ -200,7 +240,12 @@ class Content extends Manage
                 $service->save($resource, $data, $old, $this->version(), $this->actor());
                 session()->setFlashdata('admin_notice', 'Perubahan berhasil disimpan.');
 
-                return redirect()->to(site_url('admin/' . ContentConfig::path($resource === 'pengaturan-carousel' ? 'banner-promo' : $resource)), 303);
+                $destination = site_url('admin/' . ContentConfig::path($resource === 'pengaturan-carousel' ? 'banner-promo' : $resource));
+                $context = $this->text($this->request->getGet('preview_category'), 120);
+                if ($resource === 'kategori' && ($old['slug'] ?? null) === $context) $context = $data['slug'];
+                $category = $this->previewOptions($resource, $context)['previewCategory'];
+                if ($category !== '') $destination .= '?preview_category=' . rawurlencode($category);
+                return redirect()->to($destination, 303);
             }
         } catch (InvalidArgumentException $error) {
             $errors['_form'] = $error->getMessage();
@@ -305,7 +350,7 @@ class Content extends Manage
         } elseif (count($rows) !== count($versions)) {
             session()->setFlashdata('admin_error', 'Sebagian konten sudah dihapus. Periksa daftar terbaru, lalu pilih kembali.');
         } elseif ($this->request->getPost('confirm') !== '1') {
-            return $this->render('Admin/delete_selected', compact('versions', 'back') + [
+            return $this->render('Admin/delete_selected', compact('versions', 'back', 'resource') + [
                 'pageTitle' => 'Hapus konten', 'field' => 'items', 'noun' => 'konten ' . $definition['label'],
                 'action' => site_url($path . '/hapus') . $query,
                 'explanation' => ($resource === 'produk-promo' ? 'Barang hanya dikeluarkan dari promo dan tetap ada di daftar Produk.' : 'Konten akan dihapus permanen dari database dan website publik.') . ' Aktivitas penghapusan tetap tercatat.',
@@ -358,11 +403,33 @@ class Content extends Manage
 
     private function editView(string $resource, array $definition, array $row, array $errors = [], int $status = 200, bool $heroEditor = false): ResponseInterface
     {
-        return $this->render('Admin/content_form', compact('resource', 'definition', 'row', 'errors', 'heroEditor') + [
+        $recordCategory = $resource === 'produk' ? (int) ($row['category_id'] ?? 0) : ($resource === 'kategori' ? (int) ($row['id'] ?? 0) : null);
+        return $this->render('Admin/content_form', compact('resource', 'definition', 'row', 'errors', 'heroEditor') + $this->previewOptions($resource, recordCategory: $recordCategory) + [
+            'isContentForm' => true,
             'pageTitle' => $heroEditor ? 'CMS · Kelola Homepage' : (isset($row['id']) ? 'Edit ' : 'Tambah ') . $definition['label'],
             'categories' => db_connect()->table('product_categories')->select('id, name, is_active')->orderBy('name')->get()->getResultArray(),
             'productOptions' => $resource === 'produk-promo' ? $this->catalog(false) : [],
             'carouselPromoOptions' => in_array($resource, ['banner-promo', 'produk-promo'], true) ? db_connect()->table('promos')->select('id, title, is_active')->orderBy('title')->get()->getResultArray() : [],
         ], $status);
+    }
+
+    private function previewOptions(string $resource, ?string $requested = null, ?int $recordCategory = null): array
+    {
+        $productPreview = in_array($resource, ['homepage', 'kategori', 'produk', 'latar-produk'], true);
+        $automatic = $requested === null && $this->request->getGet('preview_category') === null;
+        $previewCategories = in_array($resource, ['homepage', 'kategori', 'produk', 'latar-produk'], true)
+            ? model(PublicContentModel::class)->categories() : [];
+        $requested ??= $this->text($this->request->getGet('preview_category'), 120);
+        if ($automatic && $productPreview) {
+            $recordCategory ??= (int) $this->text($this->request->getGet('category'));
+            $populated = array_column(db_connect()->table('products')->select('category_id')->where('is_active', 1)->groupBy('category_id')->get()->getResultArray(), 'category_id');
+            foreach ($previewCategories as $candidate) {
+                if ((int) $candidate['id'] === $recordCategory) { $requested = $candidate['slug']; break; }
+                if ($requested === '' && in_array($candidate['id'], $populated)) $requested = $candidate['slug'];
+            }
+        }
+        $previewCategory = in_array($requested, array_column($previewCategories, 'slug'), true) ? $requested : '';
+        $previewFollowFrontend = $automatic && $productPreview;
+        return compact('previewCategories', 'previewCategory', 'previewFollowFrontend');
     }
 }

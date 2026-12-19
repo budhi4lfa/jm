@@ -8,11 +8,12 @@ $changes = $row['status'] === Message::STATUS_REPLIED
     : [Message::STATUS_REPLIED => 'Tandai sudah dibalas', Message::STATUS_UNREAD => 'Tandai belum dibaca'];
 ?>
 <header class="admin-heading"><a class="text-link" href="<?= esc(site_url('admin/pesan-masuk'), 'attr') ?>">← Kembali ke Pesan Masuk</a><h1>Pesan dari <?= esc($row['name']) ?></h1><span class="admin-badge admin-tone-<?= esc(Message::STATUS_TONES[$row['status']], 'attr') ?>"><?= esc(Message::STATUS_LABELS[$row['status']]) ?></span></header>
+<?= $this->setVar('guide', \Config\AdminGuide::page('message-detail', ['replied' => $row['status'] === Message::STATUS_REPLIED]))->include('Admin/Components/page_guide') ?>
 <section class="admin-panel">
     <dl class="admin-details">
         <dt>Nama lengkap</dt><dd><?= esc($row['name']) ?></dd>
         <dt>Email</dt><dd><?= esc($row['email']) ?></dd>
-        <dt>Dikirim</dt><dd><?= esc((new DateTimeImmutable($row['created_at'], new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Asia/Jakarta'))->format('d/m/Y H:i')) ?> WIB</dd>
+        <dt>Dikirim</dt><dd><?= esc((new DateTimeImmutable($row['created_at'], new DateTimeZone('UTC')))->setTimezone(jm_timezone())->format('d/m/Y H:i')) ?> <?= esc(jm_timezone_code()) ?></dd>
     </dl>
     <h2 class="admin-message-title">Isi pesan</h2>
     <p class="admin-message-body"><?= esc($row['message']) ?></p>

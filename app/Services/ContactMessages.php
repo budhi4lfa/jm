@@ -24,6 +24,10 @@ class ContactMessages extends AdminWrite
             $data[$field] = trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $value));
         }
         $data['name'] = preg_replace('/\s+/u', ' ', $data['name']);
+        // One character over the limit is enough to be rejected; the rest must not reach the session.
+        foreach (['name' => self::NAME_MAX, 'email' => self::EMAIL_MAX, 'message' => self::MESSAGE_MAX] as $field => $limit) {
+            $data[$field] = mb_substr($data[$field], 0, $limit + 1);
+        }
         $labels = ['name' => 'Nama lengkap', 'email' => 'Email', 'message' => 'Pesan'];
         $rules = [
             'name' => 'required|max_length[' . self::NAME_MAX . ']',

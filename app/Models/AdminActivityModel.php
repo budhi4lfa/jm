@@ -35,13 +35,14 @@ class AdminActivityModel extends Model
 
     private function filtered(array $filters): BaseBuilder
     {
+        $zone = jm_timezone();
         $query = $this->db->table('admin_activity_logs l')->join('admins a', 'a.id = l.admin_id');
         if (($filters['q'] ?? '') !== '') {
             $query->groupStart()->like('a.name', $filters['q'])->orLike('l.summary', $filters['q'])->groupEnd();
         }
         foreach (['from' => '>=', 'to' => '<='] as $key => $operator) {
             if (($filters[$key] ?? '') !== '') {
-                $time = new \DateTimeImmutable($filters[$key] . ($key === 'from' ? ' 00:00:00' : ' 23:59:59'), new \DateTimeZone('Asia/Jakarta'));
+                $time = new \DateTimeImmutable($filters[$key] . ($key === 'from' ? ' 00:00:00' : ' 23:59:59'), $zone);
                 $query->where('l.created_at ' . $operator, $time->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s'));
             }
         }

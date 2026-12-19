@@ -95,7 +95,7 @@ final class BranchesAndPromosTest extends CIUnitTestCase
         $this->assertSame($profile, $this->db->table('company_profiles')->where('id', $profile['id'])->get()->getRowArray());
     }
 
-    public function testHomepageShowsFourLatestCurrentPromosAndNoVendorCallout(): void
+    public function testHomepageShowsFourLatestCurrentPromosThenTheVendorCallout(): void
     {
         $now = time();
         for ($i = 0; $i < 6; $i++) {
@@ -106,7 +106,10 @@ final class BranchesAndPromosTest extends CIUnitTestCase
         }
         $this->assertSame(['Promo Uji 0', 'Promo Uji 1', 'Promo Uji 2', 'Promo Uji 3'], array_column((new PublicContentModel($this->db))->homepage()['promos'], 'title'));
         $body = $this->get('/')->getBody();
-        $this->assertStringNotContainsString('vendor-callout', $body);
+        // The active vendor invitation sits below Promo Terbaru, and disappears when it is switched off.
+        $this->assertGreaterThan(strpos($body, 'id="promo-terbaru"'), strpos($body, 'class="vendor-callout"'));
+        $this->db->table('homepage_contents')->where('section_key', 'vendor_cta')->update(['is_active' => 0]);
+        $this->assertStringNotContainsString('vendor-callout', $this->get('/')->getBody());
         preg_match('/<section[^>]*id="promo-terbaru"[^>]*>(.*?)<\/section>/s', $body, $section);
         $this->assertSame(4, substr_count($section[1], 'class="latest-promo-banner'));
         $this->assertStringNotContainsString('<img', $section[1]);

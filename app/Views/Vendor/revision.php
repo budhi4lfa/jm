@@ -65,4 +65,5 @@
         <p class="vendor-progress" role="status" hidden data-vendor-progress>Memproses revisi…</p>
     </form>
 <?php endif ?>
+<?php require APPPATH . 'Views/Vendor/Components/forget.php'; ?>
 <?= $this->endSection() ?>

@@ -1,25 +1,25 @@
 <?= $this->extend('Layouts/public') ?>
 <?= $this->section('content') ?>
-<?php $heroImage = jm_media_url('bagian', $hero['image_key'] ?? null); ?>
+<?php $hero += ['section_key' => 'services_hero']; $heroImage = $hero['preview_image_url'] ?? jm_media_url('bagian', $hero['image_key'] ?? null); ?>
 
 <section class="blend-hero services-hero" aria-labelledby="service-heading">
-    <div class="hero-copy">
-        <p class="section-eyebrow">Jember Mart</p>
+    <div class="hero-copy"<?= jm_preview_edit(! empty($isHomepagePreview), 'homepage', $hero, 'title') ?>>
+        <p class="section-eyebrow"<?= jm_section_title_attrs(! empty($isHomepagePreview), 'services_eyebrow') ?>><?= esc(jm_section_title('services_eyebrow')) ?></p>
         <?= jm_animated_title('h1', $hero['title'] ?? 'Layanan Lengkap untuk Mitra Ritel Anda', $titleAnimations['services'] ?? \Config\TitleAnimation::DEFAULT, $titleAnimations['words']['services'] ?? 'Layanan', 'service-heading') ?>
-        <p class="hero-lead preserve-lines"><?= esc($hero['body'] ?? 'Jelajahi layanan yang tersedia dan informasi kemitraan untuk calon vendor.') ?></p>
+        <p class="hero-lead preserve-lines"<?= jm_preview_edit(! empty($isHomepagePreview), 'homepage', $hero, 'body') ?>><?= esc($hero['body'] ?? 'Jelajahi layanan yang tersedia dan informasi kemitraan untuk calon vendor.') ?></p>
         <div class="button-row">
-            <a class="btn jm-btn jm-btn-primary" href="#daftar-layanan">Lihat layanan</a>
-            <a class="btn jm-btn jm-btn-secondary" href="<?= esc(url_to('public.vendor'), 'attr') ?>">Ajukan Produk</a>
+            <a class="btn jm-btn jm-btn-primary"<?= jm_preview_edit(! empty($isHomepagePreview), 'homepage', $hero, 'cta_label') ?> href="<?= esc(jm_cta_url($hero['cta_url'] ?? null) ?? '#daftar-layanan', 'attr') ?>"><?= esc(trim($hero['cta_label'] ?? '') ?: 'Lihat layanan') ?></a>
+            <a class="btn jm-btn jm-btn-secondary"<?= jm_preview_edit(! empty($isHomepagePreview), 'homepage', $hero, 'cta2_label') ?> href="<?= esc(jm_cta_url($hero['cta2_url'] ?? null) ?? url_to('public.vendor'), 'attr') ?>"><?= esc(trim($hero['cta2_label'] ?? '') ?: 'Ajukan Produk') ?></a>
         </div>
     </div>
-    <figure class="blend-media services-media">
-        <img src="<?= esc($heroImage ?? base_url('assets/images/ritel-ilustrasi.webp'), 'attr') ?>" alt="<?= $heroImage === null ? 'Ilustrasi suasana belanja' : 'Banner layanan Jember Mart' ?>" width="1440" height="960" fetchpriority="high">
+    <figure class="blend-media services-media"<?= jm_preview_edit(! empty($isHomepagePreview), 'homepage', $hero, 'image_key') ?>>
+        <img src="<?= esc($heroImage ?? base_url('assets/images/ritel-ilustrasi.webp'), 'attr') ?>" alt="<?= $heroImage === null ? 'Ilustrasi suasana belanja' : 'Banner layanan Jember Mart' ?>" width="1440" height="960" fetchpriority="high"<?= ! empty($hero['draft_image']) ? ' data-draft-image' : '' ?>>
     </figure>
 </section>
 
 <section class="jm-section section-soft" id="daftar-layanan" aria-labelledby="service-list-heading">
     <div class="jm-container">
-        <div class="service-intro"><h2 id="service-list-heading" class="section-title">Layanan yang Tersedia di Jember Mart</h2><p>Kenali layanan yang tersedia dan temukan informasi yang Anda perlukan untuk berbelanja atau menjalin kerja sama.</p></div>
+        <div class="service-intro"><h2 id="service-list-heading" class="section-title"<?= jm_section_title_attrs(! empty($isHomepagePreview), 'services_list') ?>><?= esc(jm_section_title('services_list')) ?></h2><p<?= jm_section_title_attrs(! empty($isHomepagePreview), 'services_list_intro') ?>><?= esc(jm_section_title('services_list_intro')) ?></p></div>
         <?php if ($services === []): ?>
             <div class="empty-state services-empty"><span aria-hidden="true"><i class="bi bi-shop"></i></span><p>Daftar layanan belum tersedia.</p><p>Informasi layanan akan ditampilkan setelah tersedia.</p></div>
         <?php else: ?>
@@ -30,12 +30,12 @@
                     $icon = $service['icon_name'] ?? '';
                     $icon = in_array($icon, ['bi-shop', 'bi-box-seam', 'bi-truck', 'bi-basket', 'bi-people', 'bi-clipboard-check', 'bi-headset', 'bi-bag', 'bi-cart', 'bi-credit-card', 'bi-phone', 'bi-tags', 'bi-clock', 'bi-gift', 'bi-geo-alt'], true) ? $icon : 'bi-shop';
                     ?>
-                    <article class="surface-card service-card service-list-card">
-                        <div class="service-list-media" data-has-image="<?= $serviceImage !== null ? '1' : '0' ?>">
+                    <article class="surface-card service-card service-list-card"<?= jm_preview_edit(! empty($isHomepagePreview), 'layanan', $service, 'title') ?>>
+                        <div class="service-list-media"<?= jm_preview_edit(! empty($isHomepagePreview), 'layanan', $service, 'image_key') ?> data-has-image="<?= $serviceImage !== null ? '1' : '0' ?>">
                             <span class="service-list-fallback" aria-hidden="true"><i class="bi <?= esc($icon, 'attr') ?>"></i><span>Layanan Jember Mart</span></span>
                             <?php if ($serviceImage !== null): ?><img src="<?= esc($serviceImage, 'attr') ?>" alt="" width="1280" height="720" loading="lazy"><?php endif ?>
                         </div>
-                        <div class="service-list-copy"><h3><?= esc($service['title']) ?></h3>
+                        <div class="service-list-copy"<?= jm_preview_edit(! empty($isHomepagePreview), 'layanan', $service, 'description') ?>><h3<?= jm_preview_edit(! empty($isHomepagePreview), 'layanan', $service, 'title') ?>><?= esc($service['title']) ?></h3>
                             <?php if (mb_strlen($service['description']) > 320): $serviceExcerpt = mb_substr($service['description'], 0, 180); $serviceExcerpt = preg_replace('/\s+\S*$/u', '', $serviceExcerpt); ?>
                                 <details class="service-description"><summary><span class="service-description-preview"><?= esc($serviceExcerpt) ?>…</span><span class="service-description-toggle"><span class="service-description-more">Baca deskripsi lengkap</span><span class="service-description-less">Ringkas deskripsi</span><i class="bi bi-chevron-down" aria-hidden="true"></i></span></summary><p class="preserve-lines"><?= esc($service['description']) ?></p></details>
                             <?php else: ?><p class="preserve-lines"><?= esc($service['description']) ?></p><?php endif ?>
@@ -58,7 +58,7 @@
 
 <section class="jm-section" id="form-pengajuan" aria-labelledby="service-application-heading">
     <div class="jm-container">
-        <div class="service-intro"><p class="section-eyebrow">Proses pengajuan</p><h2 id="service-application-heading" class="section-title">Panduan Pengajuan Produk ke Jember Mart</h2></div>
+        <div class="service-intro"><p class="section-eyebrow">Proses pengajuan</p><h2 id="service-application-heading" class="section-title"<?= jm_section_title_attrs(! empty($isHomepagePreview), 'services_apply') ?>><?= esc(jm_section_title('services_apply')) ?></h2></div>
         <div class="service-application-grid">
             <ol class="service-guide">
                 <li><div><strong>Identitas Perusahaan</strong><p>Lengkapi identitas usaha dan kontak penanggung jawab.</p></div></li>
@@ -74,7 +74,7 @@
 </section>
 <section class="jm-section section-soft">
     <div class="jm-container service-application-grid">
-        <div><h2 class="section-title">Syarat Pengajuan Produk</h2>
+        <div><h2 class="section-title"<?= jm_section_title_attrs(! empty($isHomepagePreview), 'services_requirements') ?>><?= esc(jm_section_title('services_requirements')) ?></h2>
             <ul class="service-requirements"><li>Siapkan identitas usaha dan KTP penanggung jawab.</li><li>Siapkan foto untuk setiap produk yang diajukan.</li><li>Lampirkan NIB, NPWP, atau sertifikat jika tersedia.</li><li>Periksa kembali kelengkapan dan kebenaran data.</li></ul>
         </div>
         <div class="surface-card icon-card"><h3>Butuh Bantuan?</h3><p>Hubungi Jember Mart untuk informasi pengajuan atau cek perkembangan dengan nomor registrasi Anda.</p>

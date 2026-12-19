@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use CodeIgniter\Model;
+use CodeIgniter\Database\BaseBuilder;
 
 class AdminVendorModel extends Model
 {
@@ -10,8 +11,33 @@ class AdminVendorModel extends Model
 
     public function listing(array $filters, int $page, bool $archived = false): array
     {
-        $query = $this->db->table('vendor_applications a')->select('a.*, c.name AS company_name, c.email')
-            ->join('companies c', 'c.id = a.company_id');
+        $query = $this->filteredApplications($filters, $archived)->select('a.*, c.name AS company_name, c.email');
+        $total = $query->countAllResults(false);
+        $page = min(max(1, $page), max(1, (int) ceil($total / 15)));
+
+        return ['rows' => $query->orderBy('a.submitted_at', 'DESC')->orderBy('a.id', 'DESC')->limit(15, ($page - 1) * 15)->get()->getResultArray(), 'total' => $total, 'page' => $page];
+    }
+
+    /** A printed recap contains every matching application, not just the current list page. */
+    public function recap(array $filters, bool $archived = false): array
+    {
+        $rows = $this->filteredApplications($filters, $archived)
+            ->select('a.registration_number, a.status, a.submitted_at, c.name AS company_name, c.contact_name, c.phone, c.email')
+            ->orderBy('a.submitted_at', 'DESC')->orderBy('a.id', 'DESC')->get()->getResultArray();
+        $counts = array_fill_keys(array_keys(VendorApplicationModel::STATUS_LABELS), 0);
+        foreach ($rows as $row) {
+            if (isset($counts[$row['status']])) {
+                $counts[$row['status']]++;
+            }
+        }
+
+        return compact('rows', 'counts') + ['total' => count($rows)];
+    }
+
+    private function filteredApplications(array $filters, bool $archived): BaseBuilder
+    {
+        $zone = jm_timezone();
+        $query = $this->db->table('vendor_applications a')->join('companies c', 'c.id = a.company_id');
         $query->where($archived ? 'a.deleted_at IS NOT NULL' : 'a.deleted_at IS NULL', null, false);
         if ($filters['q'] !== '') {
             $query->groupStart()->like('a.registration_number', $filters['q'])->orLike('c.name', $filters['q'])->orLike('c.email', $filters['q'])->groupEnd();
@@ -21,14 +47,11 @@ class AdminVendorModel extends Model
         }
         foreach (['from' => '>=', 'to' => '<='] as $key => $operator) {
             if ($filters[$key] !== '') {
-                $time = new \DateTimeImmutable($filters[$key] . ($key === 'from' ? ' 00:00:00' : ' 23:59:59'), new \DateTimeZone('Asia/Jakarta'));
+                $time = new \DateTimeImmutable($filters[$key] . ($key === 'from' ? ' 00:00:00' : ' 23:59:59'), $zone);
                 $query->where('a.submitted_at ' . $operator, $time->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s'));
             }
         }
-        $total = $query->countAllResults(false);
-        $page = min(max(1, $page), max(1, (int) ceil($total / 15)));
-
-        return ['rows' => $query->orderBy('a.submitted_at', 'DESC')->orderBy('a.id', 'DESC')->limit(15, ($page - 1) * 15)->get()->getResultArray(), 'total' => $total, 'page' => $page];
+        return $query;
     }
 
     /** @param list<int> $ids */

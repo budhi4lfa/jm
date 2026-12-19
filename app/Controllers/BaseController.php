@@ -46,4 +46,32 @@ abstract class BaseController extends Controller
         // Preload any models, libraries, etc, here.
         // $this->session = service('session');
     }
+
+    /** The framework's limiter reads and saves its count in two steps, so requests at the same moment must take turns. */
+    protected function throttle(string $key, int $capacity, int $seconds, int $cost = 1): bool
+    {
+        $lock = @fopen(WRITEPATH . 'cache/throttle.lock', 'c');
+        if ($lock === false || ! flock($lock, LOCK_EX)) {
+            log_message('error', 'Attempt limit could not be locked.');
+        }
+        try {
+            return service('throttler')->check($key, $capacity, $seconds, $cost);
+        } finally {
+            if ($lock !== false) {
+                fclose($lock);
+            }
+        }
+    }
+
+    /** Hash of the visitor's address, kept only temporarily. One IPv6 customer owns a whole /64, so that counts as one. */
+    protected function network(): string
+    {
+        $address = $this->request->getIPAddress();
+        $packed = @inet_pton($address);
+        if ($packed !== false && strlen($packed) === 16 && ! str_starts_with($packed, str_repeat("\0", 10) . "\xFF\xFF")) {
+            $address = bin2hex(substr($packed, 0, 8));
+        }
+
+        return hash('sha256', $address);
+    }
 }

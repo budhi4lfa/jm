@@ -114,6 +114,10 @@
 .vendor-revision-code .jm-btn { margin-top: .8rem; }
 .vendor-revision-code .vendor-hint, .vendor-existing-file { margin-top: .35rem; overflow-wrap: anywhere; }
 
+.vendor-forget { margin-top: 1.1rem; text-align: left; }
+.vendor-forget summary { padding: .5rem 0; color: var(--jm-red-dark); font-size: .92rem; font-weight: 650; cursor: pointer; }
+.vendor-forget form { margin-top: .7rem; }
+
 @media (max-width: 600px) {
     .vendor-intro-grid, .vendor-form-grid, .vendor-review-grid { grid-template-columns: minmax(0, 1fr); }
     .vendor-lookup { grid-template-columns: minmax(0, 1fr); }

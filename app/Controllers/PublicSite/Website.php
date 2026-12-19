@@ -58,6 +58,7 @@ class Website extends BaseController
         return view('Public/' . $template, $data + [
             'pageTitle' => $title,
             'activePage' => $activePage ?? $template,
+            'isHomepagePreview' => false,
             'profile' => model(PublicContentModel::class)->profile(),
             'titleAnimations' => model(PublicContentModel::class)->titleAnimations(),
         ], ['saveData' => false]);

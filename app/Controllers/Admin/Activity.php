@@ -34,14 +34,14 @@ class Activity extends Manage
         } elseif (count($rows) !== count($versions)) {
             session()->setFlashdata('admin_error', 'Sebagian catatan sudah dihapus. Periksa daftar terbaru, lalu pilih kembali.');
         } elseif ($this->request->getPost('confirm') !== '1') {
-            $zone = new \DateTimeZone('Asia/Jakarta');
+            $zone = jm_timezone();
             return $this->render('Admin/delete_selected', compact('versions', 'back') + [
                 'pageTitle' => 'Hapus Aktivitas Admin', 'field' => 'activities', 'noun' => 'catatan aktivitas',
                 'action' => site_url('admin/aktivitas/hapus') . $query,
                 'explanation' => 'Catatan aktivitas dihapus permanen dan tidak dapat dikembalikan. Penghapusan ini akan dicatat sebagai aktivitas baru.',
                 'submitLabel' => 'Ya, hapus ' . count($versions) . ' catatan',
                 'items' => array_map(static fn (array $row): array => [$row['summary'] ?? $row['action'], $row['admin_name'] . ' · '
-                    . (new \DateTimeImmutable($row['created_at'], new \DateTimeZone('UTC')))->setTimezone($zone)->format('d/m/Y H:i') . ' WIB'], $rows),
+                    . (new \DateTimeImmutable($row['created_at'], new \DateTimeZone('UTC')))->setTimezone($zone)->format('d/m/Y H:i') . ' ' . jm_timezone_code()], $rows),
             ]);
         } else {
             try {

@@ -20,6 +20,7 @@ final class ContactMessagesTest extends CIUnitTestCase
         parent::setUp();
         helper(['form', 'url', 'public_site']);
         cache()->clean();
+        \Config\Services::resetSingle('throttler');
         $now = gmdate('Y-m-d H:i:s');
         foreach (['super_admin', 'content_editor', 'reviewer'] as $role) {
             $this->db->table('admins')->insert(['name' => $role, 'email' => $role . '@message.test', 'role' => $role, 'password_hash' => 'unused', 'is_active' => 1, 'created_at' => $now, 'updated_at' => $now]);
@@ -30,6 +31,8 @@ final class ContactMessagesTest extends CIUnitTestCase
     protected function tearDown(): void
     {
         cache()->clean();
+        \Config\Services::resetSingle('throttler');
+        service('superglobals')->unsetServer('REMOTE_ADDR');
         parent::tearDown();
     }
 
@@ -76,6 +79,61 @@ final class ContactMessagesTest extends CIUnitTestCase
         $this->assertCount(1, $this->rows());
     }
 
+    public function testAjaxSubmissionSavesWithoutRedirectOrFlashMessage(): void
+    {
+        $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'application/json']);
+        $result = $this->send();
+        $result->assertStatus(200);
+        $data = json_decode($result->getJSON(), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertTrue($data['sent']);
+        $this->assertSame(csrf_hash(), $data['token']);
+        $this->assertSame('', $result->response()->getHeaderLine('Location'));
+        $this->assertStringContainsString('no-store', $result->response()->getHeaderLine('Cache-Control'));
+        $this->assertArrayNotHasKey('contact_form', $_SESSION);
+        $this->assertCount(1, $this->rows());
+        $this->assertSame('unread', $this->rows()[0]['status']);
+    }
+
+    public function testAjaxValidationAndBotErrorsDoNotSaveMessages(): void
+    {
+        $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'application/json']);
+        $result = $this->send(['email' => 'bukan-email']);
+        $result->assertStatus(422);
+        $data = json_decode($result->getJSON(), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertArrayHasKey('email', $data['errors']);
+        $this->assertArrayHasKey('token', $data);
+        $this->assertArrayNotHasKey('values', $data);
+        $this->assertSame('', $result->response()->getHeaderLine('Location'));
+        $this->send(['situs_tambahan' => 'https://spam.test'])->assertStatus(422);
+        $this->assertSame([], $this->rows());
+    }
+
+    public function testAjaxSubmissionsStillRespectTheMessageLimit(): void
+    {
+        $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'application/json']);
+        for ($i = 0; $i < 3; $i++) {
+            $this->send()->assertStatus(200);
+        }
+        $result = $this->send();
+        $result->assertStatus(429);
+        $data = json_decode($result->getJSON(), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertStringContainsString('Terlalu banyak pesan', $data['error']);
+        $this->assertArrayHasKey('token', $data);
+        $this->assertCount(3, $this->rows());
+    }
+
+    public function testAjaxSubmissionsStillRequireCsrf(): void
+    {
+        try {
+            $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'application/json'])
+                ->withSession([])->post('tentang/kontak', ['name' => 'Siti Uji', 'email' => 'siti@example.test', 'message' => 'Pesan tanpa token pengaman.']);
+            $this->fail('Pengiriman tanpa token CSRF harus ditolak.');
+        } catch (\CodeIgniter\Security\Exceptions\SecurityException) {
+            // AJAX CSRF failures are raised by the filter before the controller runs.
+        }
+        $this->assertSame([], $this->rows());
+    }
+
     public function testEachAddressCanSendThreeMessagesPerTenMinutes(): void
     {
         for ($i = 0; $i < 5; $i++) {
@@ -84,6 +142,44 @@ final class ContactMessagesTest extends CIUnitTestCase
         $this->assertCount(3, $this->rows());
         $this->assertStringContainsString('Terlalu banyak pesan', $_SESSION['contact_form']['error']);
         $this->assertSame('Siti Uji', $_SESSION['contact_form']['values']['name']);
+    }
+
+    public function testOversizedTextIsCutBeforeItReachesTheSession(): void
+    {
+        $this->send(['name' => str_repeat('n', 200_000), 'email' => str_repeat('e', 200_000), 'message' => str_repeat('é', 200_000)]);
+        $form = $_SESSION['contact_form'];
+        $this->assertSame(['name', 'email', 'message'], array_keys($form['errors']));
+        $this->assertSame([121, 255, 1501], array_map('mb_strlen', array_values($form['values'])));
+        $this->assertSame([], $this->rows());
+    }
+
+    public function testRejectedSubmissionsHaveTheirOwnLimit(): void
+    {
+        for ($i = 0; $i < 60; $i++) {
+            $this->send(['message' => 'Halo']);
+        }
+        $this->assertArrayHasKey('errors', $_SESSION['contact_form']);
+        $this->send(['message' => 'Halo']);
+        $this->assertSame(['error'], array_keys($_SESSION['contact_form']));
+    }
+
+    public function testOneIpv6NetworkCountsAsOneSenderAndTheSiteHasALimit(): void
+    {
+        $from = function (string $address): void {
+            service('superglobals')->setServer('REMOTE_ADDR', $address);
+            $this->send();
+        };
+        for ($i = 1; $i <= 5; $i++) {
+            $from('2001:db8:1:2::' . $i);
+        }
+        $this->assertCount(3, $this->rows());
+        $from('2001:db8:1:3::1');
+        $from('::ffff:10.0.0.1');
+        $from('::ffff:10.0.0.2');
+        $this->assertCount(6, $this->rows());
+        cache()->save('contact_message_site', array_fill(0, 100, time()), 3600);
+        $from('10.9.9.9');
+        $this->assertCount(6, $this->rows());
     }
 
     public function testOnlySuperAdminSeesMessages(): void

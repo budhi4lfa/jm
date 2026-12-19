@@ -64,8 +64,11 @@ class RequestSafety implements FilterInterface
 
     public static function protect(RequestInterface $request, ResponseInterface $response): ResponseInterface
     {
-        $preview = $request instanceof IncomingRequest && preg_match('~(?:\A|/)admin/(?:homepage/preview|preview/(?:tentang|layanan)|promo/banner-carousel/preview/[0-9]+)/?\z~', $request->getUri()->getPath()) === 1
+        $preview = $request instanceof IncomingRequest && preg_match('~(?:\A|/)admin/(?:homepage/preview|preview/(?:tentang|layanan|promo(?:/[0-9]+)?)|promo/banner-carousel/preview/[0-9]+)/?\z~', $request->getUri()->getPath()) === 1
             && $response->getStatusCode() === 200;
+        // Content editors open inside the admin's own side panel ("Edit bagian ini"), so only this site may frame them.
+        $preview = $preview || ($request instanceof IncomingRequest && in_array($response->getStatusCode(), [200, 422], true)
+            && preg_match('~(?:\A|/)admin/(?:homepage|promo|tentang|layanan)(?:/|\z)~', $request->getUri()->getPath()) === 1);
         $response->setHeader('X-Content-Type-Options', 'nosniff')->setHeader('X-Frame-Options', $preview ? 'SAMEORIGIN' : 'DENY')
             ->setHeader('Referrer-Policy', 'no-referrer')->setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
         if (self::privatePath($request)) {

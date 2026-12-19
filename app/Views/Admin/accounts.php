@@ -2,6 +2,7 @@
 <?= $this->section('dashboard') ?>
 <?php use App\Models\AdminModel; ?>
 <header class="admin-heading admin-panel-head"><h1>Manajemen Akun Admin &amp; Hak Akses</h1><a class="btn jm-btn jm-btn-primary" href="#tambah-admin">Tambah admin</a></header>
+<?= $this->setVar('guide', \Config\AdminGuide::page('accounts'))->include('Admin/Components/page_guide') ?>
 <div class="admin-account-summary" aria-label="Jumlah akun berdasarkan peran">
     <div class="admin-panel"><strong><?= array_sum($counts) ?></strong><span>Total Akun Admin</span></div>
     <?php foreach (AdminModel::ROLES as $key => $label): ?><div class="admin-panel"><strong><?= $counts[$key] ?></strong><span><?= esc($label) ?></span></div><?php endforeach ?>

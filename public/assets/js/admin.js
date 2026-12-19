@@ -67,22 +67,24 @@ if (promoSchedule) {
     const form = promoSchedule.closest('form');
     const start = form.elements.namedItem('starts_at');
     const end = form.elements.namedItem('ends_at');
-    const formatter = new Intl.DateTimeFormat('id-ID', {dateStyle: 'long', timeStyle: 'short', hourCycle: 'h23'});
+    const timezone = form.elements.namedItem('input_timezone').value;
+    // Format the entered wall time without applying the browser's own timezone.
+    const formatter = new Intl.DateTimeFormat('id-ID', {dateStyle: 'long', timeStyle: 'short', hourCycle: 'h23', timeZone: 'UTC'});
     const update = () => {
         end.setCustomValidity('');
         if (!start.value || !end.value) {
             promoSchedule.textContent = 'Pilih tanggal dan jam mulai serta berakhirnya promo.';
             return;
         }
-        const first = new Date(start.value);
-        const last = new Date(end.value);
+        const first = new Date(`${start.value}Z`);
+        const last = new Date(`${end.value}Z`);
         if (!Number.isFinite(first.getTime()) || !Number.isFinite(last.getTime())) return;
         if (last <= first) {
             end.setCustomValidity('Waktu berakhir harus setelah waktu mulai promo.');
             promoSchedule.textContent = 'Periksa jadwal: waktu berakhir harus setelah waktu mulai promo.';
             return;
         }
-        promoSchedule.textContent = `${formatter.format(first)} sampai ${formatter.format(last)} WIB.`;
+        promoSchedule.textContent = `${formatter.format(first)} sampai ${formatter.format(last)} ${timezone}.`;
     };
     start.addEventListener('input', update);
     end.addEventListener('input', update);

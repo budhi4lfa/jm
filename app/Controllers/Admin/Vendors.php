@@ -31,6 +31,83 @@ class Vendors extends Manage
         return $this->render('Admin/vendor_detail', $this->found(model(AdminVendorModel::class)->detail((int) $id, $canManage)) + ['pageTitle' => 'Detail Pengajuan Vendor', 'canManage' => $canManage]);
     }
 
+    public function recap(): ResponseInterface
+    {
+        $admin = (new \App\Services\AdminSession())->current() ?? [];
+        $canManage = AdminModel::can($admin, 'vendor_manage');
+        $archived = $this->request->getGet('arsip') === '1';
+        if ($archived && ! $canManage) {
+            return $this->response->setStatusCode(403)->setContentType('text/plain')->setBody('Akses ditolak. Arsip hanya tersedia untuk Super Admin.');
+        }
+        try {
+            [$filters, $errors] = $this->filters(VendorApplicationModel::STATUS_LABELS);
+        } catch (\ValueError) {
+            $filters = ['q' => '', 'status' => '', 'from' => '', 'to' => ''];
+            $errors = ['Format tanggal tidak valid.'];
+        }
+        foreach (['q', 'status', 'from', 'to', 'arsip'] as $key) {
+            $value = $this->request->getGet($key);
+            if ($value !== null && (! is_string($value) || mb_strlen($value) > 80)) {
+                $errors[] = 'Filter tidak valid. Pilih kembali status, tanggal, atau sumber data yang tersedia.';
+                break;
+            }
+        }
+        $requestedStatus = $this->text($this->request->getGet('status'));
+        if ($requestedStatus !== '' && ! isset(VendorApplicationModel::STATUS_LABELS[$requestedStatus])) {
+            $errors[] = 'Status tidak valid. Pilih salah satu status yang tersedia.';
+        }
+        if (! in_array($this->request->getGet('arsip'), [null, '', '0', '1'], true)) {
+            $errors[] = 'Sumber data tidak valid.';
+        }
+        $result = $errors === [] ? model(AdminVendorModel::class)->recap($filters, $archived) : [
+            'rows' => [], 'counts' => array_fill_keys(array_keys(VendorApplicationModel::STATUS_LABELS), 0), 'total' => 0,
+        ];
+        $query = $this->query($filters + ['arsip' => $archived ? '1' : '']);
+        if ($errors === []) {
+            (new \App\Services\AdminWrite(db_connect()))->audit((int) $admin['id'], 'view_vendor_recap', 'vendor_recap', 0,
+                'Membuka rekap pengajuan vendor: ' . $result['total'] . ' pengajuan; '
+                . ($archived ? 'Arsip' : 'daftar aktif') . '; status ' . (VendorApplicationModel::STATUS_LABELS[$filters['status']] ?? 'semua')
+                . '; tanggal ' . ($filters['from'] ?: 'awal') . ' s.d. ' . ($filters['to'] ?: 'akhir') . ' (' . jm_timezone_code() . ').');
+        }
+
+        return $this->render('Admin/vendor_recap', $result + compact('filters', 'errors', 'archived', 'canManage') + [
+            'pageTitle' => 'Rekap Pengajuan Vendor', 'reportBackUrl' => url_to('admin.vendors') . $query,
+            'reportCanPrint' => $errors === [],
+            'profile' => model(\App\Models\PublicContentModel::class)->profile(),
+            'printedAt' => new \DateTimeImmutable('now', jm_timezone()),
+        ], $errors === [] ? 200 : 422);
+    }
+
+    public function report(string $id): ResponseInterface
+    {
+        $admin = (new \App\Services\AdminSession())->current() ?? [];
+        $data = $this->found(model(AdminVendorModel::class)->detail((int) $id, AdminModel::can($admin, 'vendor_manage')));
+        $photos = $attachments = [];
+        foreach ($data['documents'] as $file) {
+            if ($file['retired_at'] !== null) {
+                continue;
+            }
+            if ($file['document_type'] === 'product_photo' && $file['vendor_product_id'] !== null) {
+                $photos[(int) $file['vendor_product_id']] ??= $file;
+            } elseif ($file['vendor_product_id'] === null && isset(\Config\VendorPortal::DOCUMENTS[$file['document_type']])) {
+                $attachments[$file['document_type']] ??= $file;
+            }
+        }
+        // Reports contain the public review record, without internal notes or access credentials.
+        $data['histories'] = array_map(static fn (array $history): array => array_intersect_key($history, array_flip([
+            'new_status', 'public_note', 'created_at', 'admin_name', 'revision_targets',
+        ])), $data['histories']);
+        unset($data['documents']);
+        (new \App\Services\AdminWrite(db_connect()))->audit((int) $admin['id'], 'view_vendor_report', 'vendor_application', (int) $id,
+            'Membuka laporan pengajuan vendor untuk cetak.');
+
+        return $this->render('Admin/vendor_report', $data + compact('photos', 'attachments') + [
+            'pageTitle' => 'Laporan Pengajuan Vendor - ' . $data['application']['registration_number'],
+            'profile' => model(\App\Models\PublicContentModel::class)->profile(),
+            'printedAt' => new \DateTimeImmutable('now', jm_timezone()),
+        ]);
+    }
+
     public function status(string $id): ResponseInterface
     {
         $this->found(model(AdminVendorModel::class)->detail((int) $id));
@@ -76,7 +153,7 @@ class Vendors extends Manage
             && (new \finfo(FILEINFO_MIME_TYPE))->file($path) === $row['mime_type'];
         (new \App\Services\AdminWrite(db_connect()))->audit($this->actor(), $preview ? 'view_document' : 'download_document', 'vendor_application', (int) $id,
             $preview ? 'Melihat foto pengajuan.' : 'Mengunduh dokumen pengajuan.');
-        $response = $this->response->download($path, null, true)->setFileName($row['original_name']);
+        $response = \App\Services\VendorFiles::fileResponse($this->response, $path, $row['original_name'], $row['mime_type']);
         if ($preview) {
             $response->inline();
         }

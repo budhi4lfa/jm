@@ -26,13 +26,17 @@ class VendorNotifier
             if ($row === null) {
                 return;
             }
-            $this->send($row['email'], 'Pengajuan diterima: ' . $registration, [
-                'Halo ' . $row['contact_name'] . ',',
-                'Pengajuan vendor atas nama ' . $row['name'] . ' sudah kami terima dan menunggu peninjauan.',
-                'Nomor registrasi: ' . $registration,
-                'Cek status dengan nomor registrasi dan email ini: ' . url_to('vendor.status'),
-                'Simpan kode revisi yang tampil setelah pengajuan dikirim. Kode itu tidak kami kirim lewat email.',
-            ]);
+            // Anyone can type any address in the public form: no text from the form, and few emails per address.
+            if (service('throttler')->check('vendor_mail_' . hash('sha256', strtolower($row['email'])), 5, DAY)) {
+                $this->send($row['email'], 'Pengajuan diterima: ' . $registration, [
+                    'Halo,',
+                    'Pengajuan vendor Anda sudah kami terima dan menunggu peninjauan.',
+                    'Nomor registrasi: ' . $registration,
+                    'Cek status dengan nomor registrasi dan email ini: ' . url_to('vendor.status'),
+                    'Simpan kode revisi yang tampil setelah pengajuan dikirim. Kode itu tidak kami kirim lewat email.',
+                    'Abaikan email ini jika Anda tidak mengirim pengajuan ke Jember Mart.',
+                ]);
+            }
             $this->notifyAdmin('Pengajuan vendor baru: ' . $registration, $row, 'Pengajuan vendor baru menunggu peninjauan.');
         });
     }
@@ -86,7 +90,7 @@ class VendorNotifier
         $email = service('email');
         $email->clear();
         $email->setFrom($settings->fromEmail, $settings->fromName !== '' ? $settings->fromName : 'Jember Mart');
-        $email->setTo($to);
+        $email->setTo([$to]);
         $email->setSubject($subject);
         $email->setMailType('text');
         $email->setMessage(implode("\n\n", $paragraphs) . "\n\nEmail ini dikirim otomatis oleh website Jember Mart.");

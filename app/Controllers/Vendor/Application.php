@@ -68,7 +68,7 @@ class Application extends BaseController
         $guideStep = is_string($requested) && in_array($requested, ['1', '2', '3', '4'], true) ? (int) $requested : 1;
 
         return $this->noStore($this->response)->setBody(view('Public/services', [
-            'pageTitle' => 'Layanan', 'activePage' => 'services', 'guideStep' => $guideStep,
+            'pageTitle' => 'Layanan', 'activePage' => 'services', 'guideStep' => $guideStep, 'isHomepagePreview' => false,
             'profile' => $content->profile(), 'hero' => $content->section('services_hero')[0] ?? [],
             'services' => $content->services(), 'titleAnimations' => $content->titleAnimations(),
         ], ['saveData' => false]));
@@ -131,7 +131,9 @@ class Application extends BaseController
             return $this->goTo($this->stepUrl($draft['max_step']));
         }
 
-        if ($this->hasUpload() && ! $this->allow('upload', $this->portal->uploadsPerHour)) {
+        $uploads = $this->request->getFiles();
+        if (VendorFiles::inRequest($uploads) && ! ($this->allow('upload', $this->portal->uploadsPerHour)
+            && $this->throttle('vendor_upload_mb_' . $this->network(), $this->portal->uploadMegabytesPerDay, DAY, VendorFiles::requestMegabytes($uploads)))) {
             return $this->renderStep($step, $draft, ['submit' => self::TOO_MANY], 429);
         }
 
@@ -224,6 +226,22 @@ class Application extends BaseController
         }
 
         return $this->render('success', 'Pengajuan Berhasil', ['receipt' => $receipt, 'activePage' => 'receipt']);
+    }
+
+    /** For shared devices: removes everything this browser session can still open. Sent applications stay. */
+    public function forget(): ResponseInterface
+    {
+        foreach ([self::DRAFT, Tracking::REVISION] as $key) {
+            $draft = session()->get($key);
+            if ($draft !== null) {
+                $this->files->discardDraft($draft['id']);
+            }
+        }
+        session()->remove([self::DRAFT, self::RECEIPT, Tracking::TRACKING, Tracking::REVISION]);
+        session()->regenerate(true);
+        session()->setFlashdata('vendor_notice', 'Data pengajuan sudah dihapus dari perangkat ini. Pengajuan yang sudah dikirim tetap kami proses.');
+
+        return $this->goTo(url_to('public.vendor'));
     }
 
     public function file(string $token): ResponseInterface
@@ -413,20 +431,9 @@ class Application extends BaseController
         return $value !== null && $value !== '';
     }
 
-    private function hasUpload(): bool
-    {
-        $found = false;
-        $files = $this->request->getFiles();
-        array_walk_recursive($files, static function ($file) use (&$found): void {
-            $found = $found || ($file instanceof UploadedFile && $file->getError() !== UPLOAD_ERR_NO_FILE);
-        });
-
-        return $found;
-    }
-
     private function allow(string $action, int $perHour): bool
     {
-        return service('throttler')->check('vendor_' . $action . '_' . hash('sha256', $this->request->getIPAddress()), $perHour, HOUR);
+        return $this->throttle('vendor_' . $action . '_' . $this->network(), $perHour, HOUR);
     }
 
     private function ownsPost(array $record): bool

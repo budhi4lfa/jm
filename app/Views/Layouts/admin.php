@@ -5,6 +5,7 @@
     <?php $pageTitle = $pageTitle ?? 'Dashboard Admin'; require APPPATH . 'Views/Admin/Components/head.php'; ?>
 </head>
 <body class="admin-body"<?= empty($formPage) ? '' : ' data-form-page="' . esc($formPage, 'attr') . '"' ?>>
+    <?= $this->include('Admin/Components/preview_edit_info') ?>
     <a class="skip-link" href="#admin-content">Ke konten utama</a>
     <div class="admin-layout">
         <?= $this->include('Admin/Components/sidebar') ?>

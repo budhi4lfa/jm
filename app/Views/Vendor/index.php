@@ -37,6 +37,7 @@
             <button class="btn jm-btn jm-btn-primary" type="submit"><?= $hasDraft ? 'Lanjutkan draf' : 'Mulai pengajuan' ?> <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
         </form>
         <?php if ($hasReceipt): ?><a class="text-link" href="<?= esc(url_to('vendor.success'), 'attr') ?>">Lihat pengajuan terakhir</a><?php endif ?>
+        <?php if ($hasDraft || $hasReceipt) { require APPPATH . 'Views/Vendor/Components/forget.php'; } ?>
     </section>
 </div>
 <?= $this->endSection() ?>

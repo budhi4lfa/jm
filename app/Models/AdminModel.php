@@ -13,7 +13,7 @@ class AdminModel extends Model
     ];
 
     private const PERMISSIONS = [
-        'super_admin' => ['dashboard', 'vendor', 'vendor_decide', 'vendor_manage', 'content', 'messages', 'admin_users', 'activity'],
+        'super_admin' => ['dashboard', 'vendor', 'vendor_decide', 'vendor_manage', 'content', 'messages', 'admin_users', 'activity', 'settings'],
         'reviewer' => ['dashboard', 'vendor', 'vendor_decide'],
         'content_editor' => ['dashboard', 'content'],
     ];

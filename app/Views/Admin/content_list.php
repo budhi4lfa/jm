@@ -3,15 +3,17 @@
 <?php
 $contentPath = 'admin/' . \Config\AdminContent::path($resource);
 $homepageList = in_array($resource, ['homepage', 'kategori', 'produk'], true);
+$hasPagePreview = $homepageList || in_array($resource, ['layanan', 'promo', 'produk-promo', 'banner-promo'], true);
 ?>
 <header class="admin-heading admin-panel-head"><div><p class="admin-muted">Kontrol website</p><h1><?= esc($definition['label']) ?></h1></div>
     <?php if ($resource !== 'tentang' || $total === 0): ?><a class="btn jm-btn jm-btn-primary" href="<?= esc(site_url($contentPath . '/tambah'), 'attr') ?>"><i class="bi bi-plus-lg" aria-hidden="true"></i> Tambah <?= esc($definition['label']) ?></a><?php endif ?>
 </header>
+<?= $this->setVar('guide', \Config\AdminGuide::content($resource, 'list'))->include('Admin/Components/page_guide') ?>
 <?php if ($homepageList): ?><?= $this->include('Admin/Components/homepage_tabs') ?><?php endif ?>
 <?php if ($resource === 'cabang'): ?><?= $this->include('Admin/Components/about_tabs') ?><?php endif ?>
 <?php if (in_array($resource, ['promo', 'banner-promo', 'produk-promo'], true)): ?><?= $this->include('Admin/Components/promo_tabs') ?><?php endif ?>
 <?php if ($resource === 'banner-promo'): ?><p class="admin-muted">Atur banner paling atas halaman Promo. Pakai untuk promo besar atau musiman: hanya <?= \App\Models\PublicContentModel::PROMO_SLIDE_LIMIT ?> slide aktif dengan urutan terkecil yang tampil. Slide tanpa gambar tetap tampil rapi menggunakan teks dan background.</p><p><a class="btn jm-btn jm-btn-secondary" href="<?= esc(site_url('admin/promo/banner-carousel/pengaturan'), 'attr') ?>">Atur geser otomatis</a> <a class="text-link" href="<?= esc(site_url('promo'), 'attr') ?>">Lihat halaman Promo ↗</a></p><?php endif ?>
-<?php if ($homepageList || $resource === 'layanan'): ?><div class="homepage-editor"><?php endif ?>
+<?php if ($hasPagePreview): ?><div class="homepage-editor"><?php endif ?>
 <section class="admin-panel">
     <?php if ($resource === 'layanan'): ?>
         <div class="admin-panel-head"><h2>Pengaturan Hero Layanan</h2><a class="text-link" href="<?= esc(site_url(isset($servicesHero['id']) ? 'admin/homepage/edit/' . $servicesHero['id'] : 'admin/homepage/tambah?bagian=services_hero'), 'attr') ?>"><?= isset($servicesHero['id']) ? 'Edit hero' : 'Tambah hero' ?></a></div>
@@ -60,5 +62,5 @@ $homepageList = in_array($resource, ['homepage', 'kategori', 'produk'], true);
     <?php endif ?>
     <?= $this->include('Admin/Components/pagination') ?>
 </section>
-<?php if ($homepageList || $resource === 'layanan'): ?><?= $this->include('Admin/Components/homepage_preview') ?></div><?php endif ?>
+<?php if ($hasPagePreview): ?><?= $this->include('Admin/Components/homepage_preview') ?></div><?php endif ?>
 <?= $this->endSection() ?>

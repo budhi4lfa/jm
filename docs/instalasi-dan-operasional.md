@@ -137,6 +137,45 @@ Konfigurasi fastcgi/PHP-FPM, TLS, certificate renewal, serta user layanan mengik
 9. Jangan mengunggah berkas berikut ke server: `.env` dan `env` dari laptop, `.git/`, `.claude/`, `build/`, `output/`, `tests/`, `scripts/`, `docs/`, serta isi `writable/session`, `writable/cache`, dan `writable/logs`. Header HSTS dikirim otomatis saat situs produksi dibuka lewat HTTPS.
 10. Lakukan uji penerimaan: pengajuan baru, cek status, revisi, keputusan admin, unduhan privat, logout, dan masing-masing peran. Audit dependency secara berkala dengan `composer audit --locked`.
 
+### Checklist hosting: domain harus ke `public/`
+
+Domain harus menunjuk ke folder `public/`, bukan ke folder utama proyek. Di cPanel, pengaturannya biasanya bernama **Document Root** pada menu Domains. Contoh: `/home/akun/jembermart/public`. Jika hosting tidak mengizinkan Document Root diubah, tanyakan ke penyedia sebelum mengunggah proyek.
+
+File `.htaccess` di folder utama adalah pengaman cadangan dan harus ikut diunggah. Jika domain salah diarahkan ke folder utama, Apache menjawab 403 untuk halaman depan, `.env`, dan `writable/`. Website memang tidak tampil sampai Document Root dibetulkan. Pengaman ini hanya berlaku di server yang membaca `.htaccess`. Nginx mengabaikannya, jadi `root` wajib benar.
+
+Setelah online, buka alamat berikut dengan domain asli:
+
+| Alamat | Hasil yang benar |
+| --- | --- |
+| `/` | Beranda tampil |
+| `/.env` | 403 atau 404 |
+| `/composer.json` | 403 atau 404 |
+| `/writable/logs/` | 403 atau 404 |
+| `/app/Config/Database.php` | 403 atau 404 |
+| `/public/` | Bukan halaman beranda |
+
+Jika `/.env` menampilkan isi file, matikan website, betulkan Document Root, lalu ganti semua password yang ada di `.env`.
+
+### Scan virus dokumen vendor (ClamAV)
+
+Fitur ini mati selama `vendorportal.clamavAddress` kosong. Untuk mengaktifkannya:
+
+1. Pastikan server menjalankan ClamAV daemon (`clamd`) dan pembaruan definisinya (`freshclam`). Dokumentasi ClamAV menyarankan RAM 3 GiB atau lebih, jadi ini umumnya cocok untuk VPS. Untuk shared hosting, tanyakan apakah PHP boleh terhubung ke `clamd`.
+2. Isi alamatnya di `.env` server, misalnya `vendorportal.clamavAddress = 'unix:///run/clamav/clamd.ctl'`. Lokasi socket mengikuti `LocalSocket` pada `clamd.conf`, dan user PHP harus boleh mengaksesnya.
+3. Jika memakai `tcp://127.0.0.1:3310`, jangan buka port itu ke internet karena `clamd` tidak memakai login.
+4. Jalankan `php spark app:check`. Baris "Pemindai virus ClamAV merespons" harus `[OK]`.
+5. Uji dari form pengajuan dengan file PDF biasa.
+
+Semua unggahan vendor, revisi, dan unggahan vendor oleh admin diperiksa sebelum disimpan. File yang terdeteksi ditolak. Jika `clamd` mati, unggahan juga ditolak sementara dan penyebabnya dicatat di `writable/logs`. Dokumen yang sudah tersimpan sebelum fitur aktif tidak diperiksa ulang.
+
+Rujukan: [ClamAV](https://docs.clamav.net/), [pemindaian dan keamanan socket](https://docs.clamav.net/manual/Usage/Scanning.html).
+
+### Batas penyimpanan berkas vendor
+
+Semua berkas vendor (draf dan pengajuan) dibatasi total 5 GB supaya form publik tidak bisa memenuhi disk server. Unggahan juga berhenti jika ruang disk tersisa kurang dari 500 MB. Website dan admin tetap berjalan; hanya unggahan baru yang ditolak, dan penyebabnya dicatat di `writable/logs`.
+
+Sesuaikan dengan kuota hosting di `.env` server, dalam byte. Contoh untuk 2 GB: `vendorportal.maxStorageBytes = 2147483648`. Isi angka yang lebih kecil dari kuota hosting. Jalankan `php spark app:check` untuk melihat pemakaiannya; statusnya menjadi `[PERIKSA]` setelah 80%. Satu jaringan dapat mengunggah sekitar 400 MB berkas vendor per hari; ubah dengan `vendorportal.uploadMegabytesPerDay` bila perlu.
+
 ## Backup dan pemulihan
 
 Backup harus mencakup database **dan** seluruh `writable/uploads` karena database hanya menyimpan storage key dokumen. Simpan `.env` secara terpisah di penyimpanan rahasia. Tidak perlu menyalin sesi/cache; source dan `composer.lock` disimpan bersama versi rilis.
@@ -157,6 +196,7 @@ Uji prosedur pemulihan pada lingkungan terpisah secara berkala. Runner MySQL uji
 
 - Berkas draf yang lebih tua dari 24 jam dibersihkan otomatis, paling sering sekali per jam, saat ada pengajuan baru dimulai. `php spark vendor:prune-drafts` menjalankan pembersihan yang sama secara manual. Dokumen pengajuan permanen tidak dihapus.
 - Foto website yang lebih besar dari 1920 piksel diperkecil otomatis saat diunggah. `php spark media:optimize` memperkecil foto lama dan menyimpan berkas aslinya di `writable/uploads/media-asli`.
+- Metadata foto website (lokasi GPS, kamera, penulis) dihapus otomatis saat diunggah tanpa mengurangi kualitas. Arah putar dan profil warna dipertahankan. Dokumen dan foto vendor tidak diubah. Jika pembersihan gagal, foto tetap tersimpan dan kegagalannya dicatat di log.
 - Kelola retensi log, backup, dan dokumen sesuai kebijakan perusahaan. Log error dapat berisi konteks database dan harus diperlakukan sebagai data privat.
 - Nonaktifkan akun admin yang tidak digunakan. Perubahan password/peran/status mengakhiri sesi lama.
 - Peta menggunakan OpenStreetMap, dan stylesheet Bootstrap/ikon menggunakan jsDelivr. Akses internet diperlukan untuk aset eksternal tersebut; sediakan salinan lokal bila lingkungan hosting membatasinya.

@@ -30,10 +30,22 @@ class CheckInstallation extends BaseCommand
         $writable = realpath(WRITEPATH);
         $report($public !== false && $writable !== false && ! str_starts_with($writable, $public . DIRECTORY_SEPARATOR), 'Penyimpanan writable berada di luar public/');
         $report(! is_file(FCPATH . '.env'), 'Tidak ada .env di public/');
+        $portal = config('VendorPortal');
+        $stored = (new \App\Services\VendorFiles($portal))->storedBytes();
+        $report($stored < $portal->maxStorageBytes * 0.8, sprintf('Berkas vendor memakai %.1f MB dari batas %.1f MB', $stored / 1048576, $portal->maxStorageBytes / 1048576));
+        $scanner = new \App\Services\VirusScanner(config('VendorPortal')->clamavAddress);
+        if ($scanner->enabled()) {
+            $report($scanner->ping(), 'Pemindai virus ClamAV merespons');
+        } else {
+            CLI::write('[INFO] Pemindaian virus dokumen vendor belum aktif (vendorportal.clamavAddress kosong).');
+        }
         if (ENVIRONMENT === 'production') {
             $report(str_starts_with(config('App')->baseURL, 'https://') && config('App')->forceGlobalSecureRequests, 'Produksi menggunakan baseURL HTTPS dan pengalihan HTTPS');
             $report(config('Cookie')->secure && config('Cookie')->httponly, 'Cookie produksi Secure dan HttpOnly');
             $report(! (bool) config('Database')->default['DBDebug'], 'Debug database produksi dinonaktifkan');
+        } else {
+            $host = trim((string) parse_url(config('App')->baseURL, PHP_URL_HOST), '[]');
+            $report(preg_match('/(\A|\.)(localhost|test)\z|\A127\.|\A::1\z/i', $host) === 1, 'Mode ' . ENVIRONMENT . ' hanya untuk komputer lokal. Di hosting, set CI_ENVIRONMENT = production di .env server');
         }
         try {
             $db = db_connect();

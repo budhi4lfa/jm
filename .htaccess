@@ -1,0 +1,13 @@
+# Pengaman: domain harus diarahkan ke folder public/, bukan ke folder ini.
+# Jika salah arah, Apache menolak semua alamat sehingga .env dan writable/ tidak terbuka.
+# Saat domain sudah mengarah ke public/, aturan di public/.htaccess yang berlaku.
+Options -Indexes
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^ - [F]
+</IfModule>
+<IfModule !mod_rewrite.c>
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</IfModule>

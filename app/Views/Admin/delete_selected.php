@@ -1,6 +1,7 @@
 <?= $this->extend('Layouts/admin') ?>
 <?= $this->section('dashboard') ?>
 <header class="admin-heading"><h1>Hapus <?= count($items) ?> <?= esc($noun) ?></h1></header>
+<?= $this->setVar('guide', \Config\AdminGuide::deletion($field, $submitLabel, $resource ?? null))->include('Admin/Components/page_guide') ?>
 <section class="admin-panel">
     <p><?= esc($explanation) ?></p>
     <ul class="admin-document-list">

@@ -5,7 +5,7 @@ use App\Models\VendorApplicationModel;
 use App\Services\VendorRevision;
 
 $formatDate = static fn (string $date): string => (new DateTimeImmutable($date, new DateTimeZone('UTC')))
-    ->setTimezone(new DateTimeZone('Asia/Jakarta'))->format('d/m/Y H:i') . ' WIB';
+    ->setTimezone(jm_timezone())->format('d/m/Y H:i') . ' ' . jm_timezone_code();
 $labels = VendorApplicationModel::STATUS_LABELS;
 ?>
 <header class="vendor-heading vendor-status-heading">
@@ -73,5 +73,6 @@ $labels = VendorApplicationModel::STATUS_LABELS;
             </ol>
         </div>
     </section>
+    <?php require APPPATH . 'Views/Vendor/Components/forget.php'; ?>
 <?php endif ?>
 <?= $this->endSection() ?>
