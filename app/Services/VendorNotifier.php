@@ -27,7 +27,7 @@ class VendorNotifier
                 return;
             }
             // Anyone can type any address in the public form: no text from the form, and few emails per address.
-            if (service('throttler')->check('vendor_mail_' . hash('sha256', strtolower($row['email'])), 5, DAY)) {
+            if (AttemptLimit::check('vendor_mail_' . hash('sha256', strtolower($row['email'])), 5, DAY)) {
                 $this->send($row['email'], 'Pengajuan diterima: ' . $registration, [
                     'Halo,',
                     'Pengajuan vendor Anda sudah kami terima dan menunggu peninjauan.',

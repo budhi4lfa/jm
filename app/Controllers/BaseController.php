@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Services\AttemptLimit;
 use CodeIgniter\Controller;
 use CodeIgniter\HTTP\CLIRequest;
 use CodeIgniter\HTTP\IncomingRequest;
@@ -47,20 +48,10 @@ abstract class BaseController extends Controller
         // $this->session = service('session');
     }
 
-    /** The framework's limiter reads and saves its count in two steps, so requests at the same moment must take turns. */
+    /** Requests at the same moment take turns, so they cannot pass the limit together. */
     protected function throttle(string $key, int $capacity, int $seconds, int $cost = 1): bool
     {
-        $lock = @fopen(WRITEPATH . 'cache/throttle.lock', 'c');
-        if ($lock === false || ! flock($lock, LOCK_EX)) {
-            log_message('error', 'Attempt limit could not be locked.');
-        }
-        try {
-            return service('throttler')->check($key, $capacity, $seconds, $cost);
-        } finally {
-            if ($lock !== false) {
-                fclose($lock);
-            }
-        }
+        return AttemptLimit::check($key, $capacity, $seconds, $cost);
     }
 
     /** Hash of the visitor's address, kept only temporarily. One IPv6 customer owns a whole /64, so that counts as one. */

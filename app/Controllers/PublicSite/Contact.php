@@ -21,7 +21,7 @@ class Contact extends BaseController
 
     public function send(): ResponseInterface
     {
-        if (! service('throttler')->check('contact_attempt_' . $this->network(), self::ATTEMPTS, self::WINDOW)) {
+        if (! $this->throttle('contact_attempt_' . $this->network(), self::ATTEMPTS, self::WINDOW)) {
             return $this->back(['error' => 'Terlalu banyak percobaan dari jaringan ini. Tunggu beberapa menit, lalu coba kembali.'], 429);
         }
         $service = new ContactMessages(db_connect());
