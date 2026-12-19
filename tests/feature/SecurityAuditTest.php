@@ -264,6 +264,16 @@ final class SecurityAuditTest extends CIUnitTestCase
         $this->assertSame(1, $this->db->table('vendor_applications')->where('id', $id)->countAllResults());
     }
 
+    public function testEveryAttemptLimitTakesTheSharedLock(): void
+    {
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(APPPATH, \FilesystemIterator::SKIP_DOTS));
+        foreach ($files as $file) {
+            if ($file->getExtension() === 'php' && $file->getFilename() !== 'AttemptLimit.php') {
+                $this->assertStringNotContainsString("service('throttler')", file_get_contents($file->getPathname()), $file->getPathname());
+            }
+        }
+    }
+
     public function testExternalStylesheetsArePinned(): void
     {
         foreach (['', 'pengajuan-vendor', 'admin/login'] as $path) {
